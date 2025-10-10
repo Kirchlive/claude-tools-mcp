@@ -242,12 +242,44 @@ async def task_orchestrate(
         if ctx:
             await ctx.info(message)
 
+        # Get agent name for next_step guidance
+        agent_name = None
+        if assigned_agent_id:
+            agent = tracker.get_agent(assigned_agent_id)
+            if agent:
+                agent_name = agent.get("name", assigned_agent_id)
+
+        # Build next_step guidance
+        if assigned_agent_id and agent_name:
+            # Truncate task description for example
+            task_preview = (
+                task_description[:50] + "..." if len(task_description) > 50 else task_description
+            )
+            next_step = {
+                "action": "execute_with_task_tool",
+                "instruction": (
+                    "Coordination complete. Now execute the assigned agent using Claude Code's Task tool. "
+                    "This MCP tool only plans—execution requires the Task tool."
+                ),
+                "example": f"Task(subagent_type='{agent_name}', description='{task_preview}', prompt='{task_description}')",
+            }
+        else:
+            next_step = {
+                "action": "assign_agent_first",
+                "instruction": (
+                    "No agent assigned yet. Either specify an agent_id or provide requirements "
+                    "for capability-based matching."
+                ),
+                "example": "task_orchestrate(task_description='...', agent_id='agent_xxx') or task_orchestrate(..., requirements=['python', 'testing'])",
+            }
+
         return {
             "status": "success",
             "task_id": task_id,
             "assigned_agent": assigned_agent_id,
             "priority": priority,
             "orchestration_plan": orchestration_plan,
+            "next_step": next_step,
             "message": (
                 f"{message} "
                 "Use Claude Code's Task tool to delegate execution to the assigned agent."

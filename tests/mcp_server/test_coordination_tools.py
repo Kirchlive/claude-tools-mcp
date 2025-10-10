@@ -494,6 +494,13 @@ class TestTaskOrchestrate:
             assert result.data["assigned_agent"] == agent_id
             assert result.data["priority"] == "medium"
 
+            # Verify next_step field exists and has correct structure
+            assert "next_step" in result.data
+            assert result.data["next_step"]["action"] == "execute_with_task_tool"
+            assert "instruction" in result.data["next_step"]
+            assert "example" in result.data["next_step"]
+            assert "Task(" in result.data["next_step"]["example"]
+
     async def test_task_orchestrate_with_agent_id(self, test_mcp):
         """Test manual task assignment to specific agent."""
         async with Client(test_mcp) as client:
@@ -520,6 +527,11 @@ class TestTaskOrchestrate:
             assert result.data["status"] == "success"
             assert result.data["assigned_agent"] == agent_id
             assert result.data["orchestration_plan"]["assignment_method"] == "manual"
+
+            # Verify next_step for manual assignment
+            assert "next_step" in result.data
+            assert result.data["next_step"]["action"] == "execute_with_task_tool"
+            assert "specialist" in result.data["next_step"]["example"]
 
     async def test_task_orchestrate_auto_assign(self, test_mcp):
         """Test automatic agent assignment based on capabilities."""
@@ -555,6 +567,11 @@ class TestTaskOrchestrate:
             assert result.data["status"] == "success"
             assert result.data["assigned_agent"] is not None
             assert result.data["orchestration_plan"]["assignment_method"] == "capability_match"
+
+            # Verify next_step for auto-assigned task
+            assert "next_step" in result.data
+            assert result.data["next_step"]["action"] == "execute_with_task_tool"
+            assert "python-dev" in result.data["next_step"]["example"]
 
     async def test_task_orchestrate_priority_levels(self, test_mcp):
         """Test all priority levels."""
@@ -637,6 +654,11 @@ class TestTaskOrchestrate:
             assert result.data["status"] == "success"
             assert result.data["assigned_agent"] is None
             assert "pending agent assignment" in result.data["message"]
+
+            # Verify next_step for unassigned task
+            assert "next_step" in result.data
+            assert result.data["next_step"]["action"] == "assign_agent_first"
+            assert "instruction" in result.data["next_step"]
 
     async def test_task_orchestrate_invalid_priority(self, test_mcp):
         """Test that invalid priority is rejected."""
@@ -992,3 +1014,115 @@ class TestCoordinationIntegration:
             # Should select specialist (higher capability score)
             assert result.data["status"] == "success"
             assert result.data["assigned_agent"] == specialist_id
+
+    async def test_complete_coordination_to_execution_workflow(self, test_mcp, tmp_path):
+        """Test the complete 2-layer workflow from coordination to execution guidance."""
+        async with Client(test_mcp) as client:
+            # Layer 1: Coordination - Set up swarm and agents
+            # Step 1: Initialize swarm
+            swarm_result = await client.call_tool(
+                "swarm_init",
+                {
+                    "name": "test-workflow-swarm",
+                    "topology": "mesh",
+                    "max_agents": 5,
+                    "strategy": "capability_match",
+                },
+            )
+            assert swarm_result.data["status"] == "success"
+            swarm_id = swarm_result.data["swarm_id"]
+
+            # Step 2: Create agent definition file (spawn_agent creates this)
+            agents_dir = tmp_path / ".claude" / "agents"
+            agents_dir.mkdir(parents=True, exist_ok=True)
+
+            agent_file_content = """---
+name: code-specialist
+description: Expert in writing Python code
+tools: Read, Write, Edit, Bash
+model: sonnet
+---
+
+You are an expert Python developer.
+
+## Your Role
+Implement code based on specifications.
+
+## Guidelines
+- Write clean, tested code
+- Follow best practices
+"""
+            agent_file = agents_dir / "code-specialist.md"
+            agent_file.write_text(agent_file_content)
+
+            # Step 3: Register the agent to the swarm
+            registration_result = await client.call_tool(
+                "agent_register",
+                {
+                    "agent_name": "code-specialist",
+                    "agent_type": "coder",
+                    "capabilities": ["python", "testing"],
+                    "swarm_id": swarm_id,
+                },
+            )
+            assert registration_result.data["status"] == "success"
+            agent_id = registration_result.data["agent_id"]
+
+            # Step 4: Orchestrate a task
+            task_result = await client.call_tool(
+                "task_orchestrate",
+                {
+                    "task_description": "Implement user authentication module",
+                    "requirements": ["python"],
+                    "swarm_id": swarm_id,
+                    "priority": "high",
+                },
+            )
+
+            # Verify coordination layer complete
+            assert task_result.data["status"] == "success"
+            assert task_result.data["assigned_agent"] == agent_id
+            assert task_result.data["priority"] == "high"
+            assert "task_id" in task_result.data
+
+            # Layer 2: Verify execution guidance
+            # Verify next_step provides clear execution guidance
+            assert "next_step" in task_result.data
+            next_step = task_result.data["next_step"]
+
+            # Check action type
+            assert next_step["action"] == "execute_with_task_tool"
+
+            # Check instruction is present
+            assert "instruction" in next_step
+            assert "Task tool" in next_step["instruction"]
+            assert "Coordination complete" in next_step["instruction"]
+
+            # Check example contains proper Task invocation
+            assert "example" in next_step
+            example = next_step["example"]
+            assert "Task(" in example
+            assert "subagent_type=" in example
+            assert "code-specialist" in example
+            assert "Implement user authentication" in example or "user authentication" in example
+
+            # Verify orchestration plan
+            plan = task_result.data["orchestration_plan"]
+            assert plan["assignment_method"] == "capability_match"
+            assert plan["assigned_agent"] == agent_id
+            assert plan["priority"] == "high"
+
+            # Verify tracker state
+            tracker = get_tracker()
+            swarm = tracker.get_swarm(swarm_id)
+            assert swarm["agent_count"] == 1  # type: ignore[index]
+            assert swarm["task_count"] == 1  # type: ignore[index]
+
+            task = tracker.get_task(task_result.data["task_id"])
+            assert task["status"] == "pending"  # type: ignore[index]
+            assert task["assigned_agent"] == agent_id  # type: ignore[index]
+
+            # Layer 2 simulation: What would happen next
+            # (In real usage, Claude Code would execute: Task(subagent_type='code-specialist', ...))
+            # We can't test the Task tool here as it's Claude Code-specific,
+            # but we've verified that coordination provides all necessary metadata
