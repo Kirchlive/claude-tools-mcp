@@ -60,51 +60,51 @@ async def invoke_agent(
     ctx: Context | None = None,
 ) -> dict[str, Any]:
     """
-    Invoke a previously spawned agent to execute a task.
+    Read spawned agent configuration and prepare for invocation.
 
-    This tool reads the agent's definition file and returns structured information
-    that can be used to invoke the agent via Claude Code's Task tool or other means.
+    **IMPORTANT: This tool does NOT execute the agent!**
+
+    This is a metadata tool that reads agent definition files and returns
+    structured information. To actually run the agent, use Claude Code's
+    Task tool with the returned information.
+
+    Workflow:
+    1. invoke_agent("agent-name", "task") -> Get metadata (this tool)
+    2. Task(subagent_type="agent-name", prompt="task") -> Execute agent (Task tool)
 
     Args:
         agent_name: Name of the agent to invoke (must exist in .claude/agents/)
         task_description: Description of the task for the agent to perform
-        input_data: Optional dictionary of input data for the agent (default: None)
+        input_data: Optional dictionary of input data to pass to the agent
         ctx: FastMCP context (auto-injected, do not pass manually)
 
     Returns:
-        Dictionary containing:
-            - status: "success" or "error"
-            - agent_name: Name of the agent
-            - agent_config: Parsed agent configuration (name, description, tools, model)
-            - system_prompt: Full system prompt for the agent
-            - task: The task description
-            - input_data: Input data passed to agent
-            - suggested_invocation: Formatted string for Task tool
-            - message: Human-readable status message
+        dict with:
+        - status: "success" or "error"
+        - agent_name: Name of the agent
+        - agent_config: Parsed configuration (name, description, tools, model)
+        - system_prompt: Full system prompt from agent file
+        - task: The task description
+        - input_data: Input data passed to agent
+        - suggested_invocation: Formatted string for Task tool (@agent-name task)
+        - message: Human-readable status message
 
     Raises:
-        FileNotFoundError: If agent doesn't exist
-        ValueError: If agent file format is invalid
+        Returns error dict (does not raise exceptions)
 
     Example:
-        >>> # First spawn an agent
-        >>> await spawn_agent(
-        ...     name="code-gen",
-        ...     description="Generates Python code",
-        ...     system_prompt="You generate Python code...",
-        ...     tools="Write,Read"
-        ... )
-        >>>
-        >>> # Then invoke it
-        >>> result = await invoke_agent(
-        ...     agent_name="code-gen",
-        ...     task_description="Generate a FastAPI server",
-        ...     input_data={"filename": "server.py", "lines": 100}
-        ... )
-        >>> print(result["status"])
-        success
-        >>> print(result["suggested_invocation"])
-        @code-gen Generate a FastAPI server...
+        # Get agent metadata
+        metadata = await invoke_agent(
+            agent_name="code-specialist",
+            task_description="Write JSON validator",
+            input_data={"schema": "api.json"}
+        )
+
+        # Then execute with Task tool (separate step!)
+        result = await Task(
+            subagent_type=metadata["agent_name"],
+            prompt=metadata["suggested_invocation"]
+        )
     """
     try:
         # Log operation

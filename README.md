@@ -364,6 +364,87 @@ review_result = await invoke_agent(
 )
 ```
 
+## Agent Execution Flow
+
+Understanding how to use the MCP tools for agent orchestration:
+
+### Discovery Phase (Optional)
+
+Use `list_agents` and `invoke_agent` to explore available agents:
+
+```python
+# List all available agents
+agents_list = await list_agents(include_details=True)
+print(f"Found {agents_list['count']} agents")
+
+# Get detailed metadata for a specific agent
+metadata = await invoke_agent(
+    agent_name="code-specialist",
+    task_description="Write JSON validator"
+)
+
+# metadata contains:
+# - agent_config: name, description, tools, model
+# - system_prompt: Full instructions for the agent
+# - suggested_invocation: Ready-to-use command
+```
+
+### Execution Phase (Required)
+
+**IMPORTANT**: `invoke_agent` does NOT execute agents! Use Claude Code's Task tool:
+
+```python
+# This ONLY returns metadata - does NOT execute!
+metadata = await invoke_agent("code-specialist", "Write validator")
+
+# To ACTUALLY execute the agent, use Task tool:
+result = await Task(
+    subagent_type="code-specialist",
+    description="Write JSON validator",
+    prompt="Implement a JSON schema validator with error handling and tests"
+)
+```
+
+### Hybrid Workflow (Best Practice)
+
+Combine discovery and execution for intelligent orchestration:
+
+```python
+# 1. Discover available agents
+agents = await list_agents(include_details=False)
+print(f"Available: {agents['agents']}")
+
+# 2. Get metadata to decide which agent to use
+specialist_meta = await invoke_agent("code-specialist", "Write validator")
+generalist_meta = await invoke_agent("general-coder", "Write validator")
+
+# 3. Choose based on metadata (e.g., tools available)
+if "Bash" in specialist_meta["agent_config"]["tools"]:
+    chosen_agent = "code-specialist"
+else:
+    chosen_agent = "general-coder"
+
+# 4. Execute the chosen agent with Task tool
+result = await Task(
+    subagent_type=chosen_agent,
+    description="Write validator",
+    prompt=specialist_meta["suggested_invocation"]
+)
+```
+
+### Direct Execution (Simplest)
+
+If you already know which agent to use, skip discovery entirely:
+
+```python
+# Just use Task tool directly - no MCP tools needed!
+result = await Task(
+    subagent_type="code-specialist",
+    description="Write JSON validator",
+    prompt="Implement a JSON schema validator with comprehensive error handling"
+)
+```
+
 ## Development
 
 ### Setup Development Environment
@@ -466,6 +547,85 @@ Contributions are welcome! This project follows FastMCP's development practices.
 - Be opinionated about why the change matters
 
 For detailed guidelines, see [FastMCP Contributing Guide](https://github.com/jlowin/fastmcp/blob/main/CONTRIBUTING.md).
+
+## FAQ
+
+### General Questions
+
+**Q: What's the difference between invoke_agent and Task tool?**
+
+A: `invoke_agent` is a metadata/discovery tool that reads agent configuration files. The `Task` tool is Claude Code's execution engine that actually runs agents. Think of it this way:
+- `invoke_agent` = Looking up a phone number 📖
+- `Task` = Actually making the phone call ☎️
+
+**Q: Do I need invoke_agent to run agents?**
+
+A: No! You can use the Task tool directly if you know the agent name:
+```python
+# Direct execution - no invoke_agent needed
+result = await Task(subagent_type="my-agent", prompt="Do something")
+```
+
+`invoke_agent` is useful for:
+- Discovering what agents are available
+- Getting agent metadata before execution
+- Building dynamic orchestration logic
+
+**Q: Why doesn't invoke_agent execute my agent?**
+
+A: By design. `invoke_agent` follows the Single Responsibility Principle - it only handles metadata. Execution is handled by Claude Code's Task tool. This separation allows:
+- Flexible discovery without execution overhead
+- Using metadata for decision-making before execution
+- Compatibility with Claude Code's native agent system
+
+**Q: How do I actually run an agent?**
+
+A: Use Claude Code's Task tool (not an MCP tool):
+```python
+# Method 1: Direct (simple)
+result = await Task(subagent_type="agent-name", prompt="...")
+
+# Method 2: With discovery (sophisticated)
+metadata = await invoke_agent("agent-name", "task")
+result = await Task(subagent_type="agent-name", prompt=metadata["suggested_invocation"])
+```
+
+### Tool-Specific Questions
+
+**Q: What does spawn_agent return?**
+
+A: Returns agent file path and status. The agent is immediately available for use with the Task tool.
+
+**Q: What does list_agents return?**
+
+A: Two modes:
+- `include_details=true`: Full metadata (name, description, tools, model, file path)
+- `include_details=false`: Just agent names
+
+**Q: Can I invoke an agent that hasn't been spawned?**
+
+A: No. `invoke_agent` requires the agent file to exist in `.claude/agents/`. Use `spawn_agent` first to create new agents.
+
+### Troubleshooting
+
+**Q: I called invoke_agent but nothing happened. Why?**
+
+A: `invoke_agent` returns metadata, it doesn't execute. Check the return value:
+```python
+metadata = await invoke_agent("agent", "task")
+print(metadata)  # You'll see config, not execution results
+
+# To execute:
+result = await Task(subagent_type="agent", prompt="task")
+```
+
+**Q: How can I see agent execution logs?**
+
+A: Agent execution happens via Task tool, so logs appear in Claude Code's output, not in MCP server logs. The MCP server only logs metadata operations (spawn, invoke, list).
+
+**Q: Can I use these tools outside Claude Code?**
+
+A: The MCP tools (spawn_agent, invoke_agent, list_agents) work anywhere MCP is supported. However, actual agent execution requires Claude Code's Task tool, which is Claude Code-specific.
 
 ## License
 
