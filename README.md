@@ -48,10 +48,21 @@ This MCP server exposes Claude Code's native tools (Task, TodoWrite, Read, Edit,
   - Tool access control per agent
   - YAML frontmatter with agent metadata
 
+- **Agent Invocation Tool**: Invoke previously spawned agents for task execution
+  - Reads agent definition files from `.claude/agents/`
+  - Prepares structured invocation for Claude Code's Task tool
+  - Supports passing task descriptions and input data
+  - Returns suggested invocation format
+
+- **Agent Listing Tool**: Discover and query spawned agents
+  - Scans `.claude/agents/` directory for available agents
+  - Returns agent metadata (name, description, tools, model)
+  - Supports detailed or name-only listing modes
+  - Helps with agent discovery and management
+
 ### Planned (Post-MVP)
 
 - **Additional Tool Wrappers**: TodoWrite, Read, Edit, Bash, and more
-- **Agent Management**: List, query, and terminate spawned agents
 - **Agent Communication**: Inter-agent messaging and shared state
 - **Resources**: Agent state tracking, metrics, and history
 - **Advanced Patterns**: Orchestrator, evaluator-optimizer, parallelization
@@ -202,6 +213,155 @@ Once spawned, delegate tasks using Claude Code's natural language interface or t
 ```
 @code-specialist Please implement a FastMCP tool that validates JSON schemas.
 Include error handling and write tests using pytest.
+```
+
+### Invoke an Agent with invoke_agent
+
+The `invoke_agent` tool prepares a spawned agent for task execution:
+
+```python
+# Tool parameters
+{
+  "agent_name": "code-specialist",
+  "task_description": "Implement a JSON schema validator with error handling",
+  "input_data": {  # Optional
+    "schema_file": "schemas/api.json",
+    "output_path": "src/validators/",
+    "include_tests": true
+  }
+}
+```
+
+### Result
+
+```python
+{
+  "status": "success",
+  "agent_name": "code-specialist",
+  "agent_config": {
+    "name": "code-specialist",
+    "description": "Expert in writing clean, tested Python code",
+    "tools": "Read,Write,Edit,Bash,Grep,Glob",
+    "model": "sonnet"
+  },
+  "system_prompt": "You are an expert Python developer...",
+  "task": "Implement a JSON schema validator with error handling",
+  "input_data": {...},
+  "suggested_invocation": "@code-specialist Implement a JSON schema validator...",
+  "message": "Agent 'code-specialist' is ready. Use Task tool with: @code-specialist..."
+}
+```
+
+### List Agents with list_agents
+
+The `list_agents` tool discovers all spawned agents:
+
+```python
+# Tool parameters - detailed view
+{
+  "include_details": true
+}
+```
+
+### Result
+
+```python
+{
+  "status": "success",
+  "count": 3,
+  "agents_details": [
+    {
+      "name": "code-specialist",
+      "description": "Expert in writing clean, tested Python code",
+      "tools": "Read,Write,Edit,Bash,Grep,Glob",
+      "model": "sonnet",
+      "file": "/path/to/.claude/agents/code-specialist.md"
+    },
+    {
+      "name": "test-writer",
+      "description": "Writes comprehensive test suites",
+      "tools": "Read,Write,Edit,Bash",
+      "model": "sonnet",
+      "file": "/path/to/.claude/agents/test-writer.md"
+    },
+    {
+      "name": "reviewer",
+      "description": "Reviews code for quality and best practices",
+      "tools": "Read,Grep,Glob",
+      "model": "opus",
+      "file": "/path/to/.claude/agents/reviewer.md"
+    }
+  ],
+  "message": "Found 3 agent(s). Use invoke_agent to run them or spawn_agent to create new ones."
+}
+```
+
+For a compact name-only list:
+
+```python
+# Tool parameters - names only
+{
+  "include_details": false
+}
+
+# Result
+{
+  "status": "success",
+  "count": 3,
+  "agents": ["code-specialist", "test-writer", "reviewer"],
+  "message": "Found 3 agent(s): code-specialist, test-writer, reviewer"
+}
+```
+
+### Multi-Agent Orchestration Example
+
+Here's a complete workflow using all three tools:
+
+```python
+# 1. Spawn specialized agents
+await spawn_agent(
+    name="planner",
+    description="Creates detailed implementation plans",
+    system_prompt="You analyze requirements and create step-by-step plans..."
+)
+
+await spawn_agent(
+    name="coder",
+    description="Implements code based on plans",
+    system_prompt="You write clean, tested production code..."
+)
+
+await spawn_agent(
+    name="reviewer",
+    description="Reviews code quality and suggests improvements",
+    system_prompt="You review code for bugs, style, and best practices..."
+)
+
+# 2. List available agents
+agents = await list_agents(include_details=False)
+print(f"Available agents: {agents['agents']}")
+# Output: Available agents: ['planner', 'coder', 'reviewer']
+
+# 3. Execute workflow
+# Step 1: Planner creates implementation plan
+plan_result = await invoke_agent(
+    agent_name="planner",
+    task_description="Create implementation plan for user authentication system",
+    input_data={"requirements": "JWT-based auth with refresh tokens"}
+)
+
+# Step 2: Coder implements based on plan
+code_result = await invoke_agent(
+    agent_name="coder",
+    task_description="Implement the authentication system",
+    input_data={"plan": plan_result["system_prompt"]}
+)
+
+# Step 3: Reviewer checks the implementation
+review_result = await invoke_agent(
+    agent_name="reviewer",
+    task_description="Review authentication implementation for security issues"
+)
 ```
 
 ## Development
