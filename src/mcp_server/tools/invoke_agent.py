@@ -1,6 +1,12 @@
 """
 Tool for invoking previously spawned Claude Code agents.
 
+⚠️  DEPRECATED: This tool will be removed in v3.0.0.
+    Use `get_agent_invocation` instead for clearer metadata-only naming.
+
+    Migration:
+    invoke_agent(name, task) → get_agent_invocation(name, task, response_format="comprehensive")
+
 This module implements the invoke_agent tool that reads agent definition files
 and prepares them for execution via Claude Code's Task tool.
 """
@@ -62,6 +68,15 @@ async def invoke_agent(
     """
     Read spawned agent configuration and prepare for invocation.
 
+    ⚠️  DEPRECATED: This tool will be removed in v3.0.0.
+        Use `get_agent_invocation` instead for clearer metadata-only naming.
+
+        Migration:
+        - invoke_agent(name, task) → get_agent_invocation(name, task, response_format="comprehensive")
+
+        Reason: The name "invoke_agent" incorrectly implies agent execution.
+        This tool only returns metadata—it does NOT execute agents.
+
     **IMPORTANT: This tool does NOT execute the agent!**
 
     This is a metadata tool that reads agent definition files and returns
@@ -93,7 +108,7 @@ async def invoke_agent(
         Returns error dict (does not raise exceptions)
 
     Example:
-        # Get agent metadata
+        # Get agent metadata (DEPRECATED - use get_agent_invocation instead)
         metadata = await invoke_agent(
             agent_name="code-specialist",
             task_description="Write JSON validator",
@@ -106,68 +121,21 @@ async def invoke_agent(
             prompt=metadata["suggested_invocation"]
         )
     """
-    try:
-        # Log operation
-        if ctx:
-            await ctx.info(f"Invoking agent '{agent_name}' for task: {task_description}")
+    # Log deprecation warning
+    if ctx:
+        await ctx.info(
+            "⚠️ DEPRECATION WARNING: invoke_agent is deprecated and will be removed in v3.0.0. "
+            "Use get_agent_invocation instead for clearer metadata-only naming."
+        )
 
-        # Read and parse agent file
-        frontmatter, system_prompt = _read_agent_file(agent_name)
+    # Import here to avoid circular dependency
+    from .get_agent_invocation import get_agent_invocation
 
-        # Build suggested invocation for Task tool
-        suggested_invocation = f"@{agent_name} {task_description}"
-        if input_data:
-            suggested_invocation += (
-                f"\n\nInput data: {yaml.dump(input_data, default_flow_style=False)}"
-            )
-
-        # Log success
-        if ctx:
-            await ctx.info(
-                f"Agent '{agent_name}' ready for invocation. "
-                f"Tools: {frontmatter.get('tools', 'default')}, "
-                f"Model: {frontmatter.get('model', 'inherit')}"
-            )
-
-        return {
-            "status": "success",
-            "agent_name": agent_name,
-            "agent_config": frontmatter,
-            "system_prompt": system_prompt,
-            "task": task_description,
-            "input_data": input_data or {},
-            "suggested_invocation": suggested_invocation,
-            "message": (
-                f"Agent '{agent_name}' is ready. Use Task tool with: {suggested_invocation}"
-            ),
-        }
-
-    except FileNotFoundError as e:
-        error_msg = str(e)
-        if ctx:
-            await ctx.error(error_msg)
-        return {
-            "status": "error",
-            "agent_name": agent_name,
-            "agent_config": {},
-            "system_prompt": "",
-            "task": task_description,
-            "input_data": input_data or {},
-            "suggested_invocation": "",
-            "message": f"{error_msg} Available agents can be listed with list_agents tool.",
-        }
-
-    except ValueError as e:
-        error_msg = f"Invalid agent file: {e}"
-        if ctx:
-            await ctx.error(error_msg)
-        return {
-            "status": "error",
-            "agent_name": agent_name,
-            "agent_config": {},
-            "system_prompt": "",
-            "task": task_description,
-            "input_data": input_data or {},
-            "suggested_invocation": "",
-            "message": f"{error_msg} Check agent file format.",
-        }
+    # Delegate to new tool with comprehensive response format
+    return await get_agent_invocation(
+        agent_name=agent_name,
+        task_description=task_description,
+        input_data=input_data,
+        response_format="comprehensive",  # Always comprehensive for backwards compatibility
+        ctx=ctx,
+    )

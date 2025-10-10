@@ -51,12 +51,14 @@ mcp = FastMCP(
 
 # Import and register tools
 # Note: Import after mcp instance creation to avoid circular imports
+from mcp_server.tools.get_agent_invocation import get_agent_invocation
 from mcp_server.tools.invoke_agent import invoke_agent
 from mcp_server.tools.list_agents import list_agents
 from mcp_server.tools.spawn_agent import spawn_agent
 
 # Register tools manually (avoiding circular import with @mcp.tool decorator)
 mcp.tool(spawn_agent)
+mcp.tool(get_agent_invocation)
 mcp.tool(invoke_agent)
 mcp.tool(list_agents)
 

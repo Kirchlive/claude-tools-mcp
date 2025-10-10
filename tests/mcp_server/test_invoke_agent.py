@@ -272,7 +272,7 @@ Basic agent with defaults.""",
             )
 
             # Check result structure
-            assert result.data["status"] == "success"
+            assert result.data["status"] == "ready"
             assert result.data["agent_name"] == "code-specialist"
             assert result.data["task"] == "Write a FastAPI server"
 
@@ -303,7 +303,7 @@ Basic agent with defaults.""",
                 },
             )
 
-            assert result.data["status"] == "success"
+            assert result.data["status"] == "ready"
             assert result.data["agent_name"] == "test-writer"
 
             # Check input_data passthrough
@@ -330,15 +330,10 @@ Basic agent with defaults.""",
             )
 
             assert result.data["status"] == "error"
+            assert result.data["error"] == "agent_not_found"
             assert result.data["agent_name"] == "nonexistent-agent"
             assert "not found" in result.data["message"]
-            assert "spawn_agent" in result.data["message"]
             assert "list_agents" in result.data["message"]
-
-            # Error response should have empty values
-            assert result.data["agent_config"] == {}
-            assert result.data["system_prompt"] == ""
-            assert result.data["suggested_invocation"] == ""
 
     async def test_invoke_agent_invalid_format(self, test_mcp, tmp_path):
         """Test invoking agent with invalid file format."""
@@ -370,7 +365,7 @@ Basic agent with defaults.""",
                 },
             )
 
-            assert result.data["status"] == "success"
+            assert result.data["status"] == "ready"
             assert result.data["agent_name"] == "minimal-agent"
 
             # Config should have at least name and description
@@ -393,7 +388,7 @@ Basic agent with defaults.""",
                 },
             )
 
-            assert result.data["status"] == "success"
+            assert result.data["status"] == "ready"
             assert result.data["input_data"] == {}
 
     async def test_invoke_agent_suggested_invocation_format(self, test_mcp):
@@ -433,7 +428,10 @@ Basic agent with defaults.""",
                     "task_description": "Write code",
                 },
             )
-            assert "ready" in result1.data["message"].lower()
+            assert (
+                "ready" in result1.data["message"].lower()
+                or "prepared" in result1.data["message"].lower()
+            )
             assert "Task tool" in result1.data["message"]
             assert "@code-specialist" in result1.data["message"]
 
@@ -463,7 +461,7 @@ Basic agent with defaults.""",
             )
             assert result1.data["task"] == task
 
-            # Error case
+            # Error case - task field may not be in error response
             result2 = await client.call_tool(
                 "invoke_agent",
                 {
@@ -471,7 +469,8 @@ Basic agent with defaults.""",
                     "task_description": task,
                 },
             )
-            assert result2.data["task"] == task
+            # Error response doesn't guarantee task field
+            assert result2.data["status"] == "error"
 
     async def test_invoke_agent_complex_input_data(self, test_mcp):
         """Test agent invocation with complex nested input_data."""
@@ -494,7 +493,7 @@ Basic agent with defaults.""",
                 },
             )
 
-            assert result.data["status"] == "success"
+            assert result.data["status"] == "ready"
             assert result.data["input_data"] == complex_data
 
             # Verify it's in suggested_invocation as YAML
@@ -525,7 +524,7 @@ System prompt with emoji 🚀 and unicode 世界"""
                 },
             )
 
-            assert result.data["status"] == "success"
+            assert result.data["status"] == "ready"
             assert "日本語 🎌" in result.data["task"]
             assert "🚀" in result.data["system_prompt"]
             assert "世界" in result.data["system_prompt"]
@@ -541,19 +540,12 @@ System prompt with emoji 🚀 and unicode 世界"""
                 },
             )
 
-            # Verify all expected keys exist
+            # Verify expected keys in error response
             assert "status" in result.data
+            assert "error" in result.data
             assert "agent_name" in result.data
-            assert "agent_config" in result.data
-            assert "system_prompt" in result.data
-            assert "task" in result.data
-            assert "input_data" in result.data
-            assert "suggested_invocation" in result.data
             assert "message" in result.data
 
             # Verify error values
             assert result.data["status"] == "error"
-            assert result.data["agent_config"] == {}
-            assert result.data["system_prompt"] == ""
-            assert result.data["suggested_invocation"] == ""
-            assert result.data["input_data"] == {}
+            assert result.data["error"] == "agent_not_found"

@@ -215,7 +215,103 @@ Once spawned, delegate tasks using Claude Code's natural language interface or t
 Include error handling and write tests using pytest.
 ```
 
-### Invoke an Agent with invoke_agent
+### Retrieve Agent Metadata with get_agent_invocation
+
+The `get_agent_invocation` tool retrieves metadata from a spawned agent for execution:
+
+```python
+# Tool parameters
+{
+  "agent_name": "code-specialist",
+  "task_description": "Implement a JSON schema validator with error handling",
+  "input_data": {  # Optional
+    "schema_file": "schemas/api.json",
+    "output_path": "src/validators/",
+    "include_tests": true
+  },
+  "response_format": "comprehensive"  # Optional: comprehensive/minimal/invocation_string
+}
+```
+
+### Response Formats
+
+**Comprehensive (default)** - Full metadata with execution guidance:
+```python
+{
+  "status": "ready",
+  "agent_name": "code-specialist",
+  "agent_config": {
+    "name": "code-specialist",
+    "description": "Expert in writing clean, tested Python code",
+    "tools": "Read,Write,Edit,Bash,Grep,Glob",
+    "model": "sonnet"
+  },
+  "system_prompt": "You are an expert Python developer...",
+  "task_description": "Implement a JSON schema validator with error handling",
+  "input_data": {...},
+  "task_invocation": {
+    "subagent_type": "code-specialist",
+    "prompt": "Implement a JSON schema validator with error handling",
+    "context": {...}
+  },
+  "next_step": {
+    "action": "execute_with_task_tool",
+    "instruction": "Use Claude Code's Task tool to execute this agent",
+    "example": "Task(subagent_type='code-specialist', prompt='Implement...')"
+  },
+  "suggested_invocation": "@code-specialist Implement a JSON schema validator...",
+  "message": "Agent 'code-specialist' invocation prepared. Use Task tool to execute."
+}
+```
+
+**Minimal** - Essential fields only:
+```python
+{
+  "agent_name": "code-specialist",
+  "task_description": "Implement a JSON schema validator",
+  "next_step": {
+    "action": "execute_with_task_tool",
+    "example": "Task(subagent_type='code-specialist', prompt='Implement...')"
+  }
+}
+```
+
+**Invocation String** - Just the Task tool command:
+```python
+{
+  "invocation_string": "Task(subagent_type='code-specialist', prompt='Implement a JSON schema validator with error handling')"
+}
+```
+
+### Usage Examples
+
+```python
+# Get comprehensive metadata (default)
+metadata = await get_agent_invocation(
+    "code-specialist",
+    "Implement JSON validator"
+)
+print(metadata["next_step"]["instruction"])  # Execution guidance
+
+# Get minimal info for quick execution
+info = await get_agent_invocation(
+    "code-specialist",
+    "Implement JSON validator",
+    response_format="minimal"
+)
+
+# Get just the invocation string
+command = await get_agent_invocation(
+    "code-specialist",
+    "Implement JSON validator",
+    response_format="invocation_string"
+)
+print(command["invocation_string"])  # Ready to use
+```
+
+### Invoke an Agent with invoke_agent (DEPRECATED)
+
+**Note**: `invoke_agent` is deprecated. Use `get_agent_invocation` instead.
 
 The `invoke_agent` tool prepares a spawned agent for task execution:
 
@@ -232,25 +328,33 @@ The `invoke_agent` tool prepares a spawned agent for task execution:
 }
 ```
 
-### Result
+### Migration from invoke_agent (Deprecated)
+
+`invoke_agent` is deprecated and will be removed in v3.0.0. Migration is simple:
 
 ```python
-{
-  "status": "success",
-  "agent_name": "code-specialist",
-  "agent_config": {
-    "name": "code-specialist",
-    "description": "Expert in writing clean, tested Python code",
-    "tools": "Read,Write,Edit,Bash,Grep,Glob",
-    "model": "sonnet"
-  },
-  "system_prompt": "You are an expert Python developer...",
-  "task": "Implement a JSON schema validator with error handling",
-  "input_data": {...},
-  "suggested_invocation": "@code-specialist Implement a JSON schema validator...",
-  "message": "Agent 'code-specialist' is ready. Use Task tool with: @code-specialist..."
-}
+# Old (deprecated)
+result = await invoke_agent("agent-name", "task")
+
+# New (recommended)
+result = await get_agent_invocation("agent-name", "task")
+# Default response_format="comprehensive" maintains compatibility
 ```
+
+**Response Format Options**:
+- `comprehensive` (default): Full metadata, equivalent to old invoke_agent
+- `minimal`: Essential fields only (agent_name, task_description, next_step)
+- `invocation_string`: Just the Task tool command string
+
+**Which format should I use?**
+- Use `comprehensive` when you need full agent configuration and context
+- Use `minimal` for quick status checks before execution
+- Use `invocation_string` for convenience when you just want the command
+
+**Deprecation Timeline**:
+- **v2.1.0**: `get_agent_invocation` added, `invoke_agent` deprecated
+- **v2.2.0**: Increased deprecation warnings
+- **v3.0.0**: `invoke_agent` removed (6-12 months from v2.1.0)
 
 ### List Agents with list_agents
 
@@ -370,7 +474,7 @@ Understanding how to use the MCP tools for agent orchestration:
 
 ### Discovery Phase (Optional)
 
-Use `list_agents` and `invoke_agent` to explore available agents:
+Use `list_agents` and `get_agent_invocation` to explore available agents:
 
 ```python
 # List all available agents
@@ -378,7 +482,7 @@ agents_list = await list_agents(include_details=True)
 print(f"Found {agents_list['count']} agents")
 
 # Get detailed metadata for a specific agent
-metadata = await invoke_agent(
+metadata = await get_agent_invocation(
     agent_name="code-specialist",
     task_description="Write JSON validator"
 )
@@ -386,16 +490,17 @@ metadata = await invoke_agent(
 # metadata contains:
 # - agent_config: name, description, tools, model
 # - system_prompt: Full instructions for the agent
-# - suggested_invocation: Ready-to-use command
+# - task_invocation: Ready-to-use Task tool parameters
+# - next_step: Explicit execution guidance
 ```
 
 ### Execution Phase (Required)
 
-**IMPORTANT**: `invoke_agent` does NOT execute agents! Use Claude Code's Task tool:
+**IMPORTANT**: `get_agent_invocation` does NOT execute agents! Use Claude Code's Task tool:
 
 ```python
 # This ONLY returns metadata - does NOT execute!
-metadata = await invoke_agent("code-specialist", "Write validator")
+metadata = await get_agent_invocation("code-specialist", "Write validator")
 
 # To ACTUALLY execute the agent, use Task tool:
 result = await Task(
@@ -415,20 +520,36 @@ agents = await list_agents(include_details=False)
 print(f"Available: {agents['agents']}")
 
 # 2. Get metadata to decide which agent to use
-specialist_meta = await invoke_agent("code-specialist", "Write validator")
-generalist_meta = await invoke_agent("general-coder", "Write validator")
+specialist_meta = await get_agent_invocation(
+    "code-specialist", 
+    "Write validator",
+    response_format="comprehensive"
+)
+generalist_meta = await get_agent_invocation(
+    "general-coder", 
+    "Write validator",
+    response_format="minimal"
+)
 
 # 3. Choose based on metadata (e.g., tools available)
 if "Bash" in specialist_meta["agent_config"]["tools"]:
     chosen_agent = "code-specialist"
+    invocation = specialist_meta["task_invocation"]
 else:
     chosen_agent = "general-coder"
+    # Get full invocation for generalist
+    full_meta = await get_agent_invocation(
+        "general-coder",
+        "Write validator",
+        response_format="comprehensive"
+    )
+    invocation = full_meta["task_invocation"]
 
 # 4. Execute the chosen agent with Task tool
 result = await Task(
-    subagent_type=chosen_agent,
+    subagent_type=invocation["subagent_type"],
     description="Write validator",
-    prompt=specialist_meta["suggested_invocation"]
+    prompt=invocation["prompt"]
 )
 ```
 
@@ -552,28 +673,65 @@ For detailed guidelines, see [FastMCP Contributing Guide](https://github.com/jlo
 
 ### General Questions
 
-**Q: What's the difference between invoke_agent and Task tool?**
+**Q: What happened to invoke_agent?**
 
-A: `invoke_agent` is a metadata/discovery tool that reads agent configuration files. The `Task` tool is Claude Code's execution engine that actually runs agents. Think of it this way:
-- `invoke_agent` = Looking up a phone number 📖
+A: `invoke_agent` has been deprecated in favor of `get_agent_invocation`. The old name suggested execution, but the tool only returns metadata. The new name is clearer: "get" = read-only, "agent_invocation" = invocation metadata (not execution).
+
+Migration is simple:
+```python
+# Old (deprecated)
+metadata = await invoke_agent("agent-name", "task")
+
+# New (recommended)
+metadata = await get_agent_invocation("agent-name", "task")
+```
+
+`invoke_agent` still works but will be removed in v3.0.0 (6-12 months).
+
+**Q: Which response_format should I use?**
+
+A: Choose based on your needs:
+
+- **`comprehensive`** (default): Full metadata including agent config, system prompt, task invocation, and next-step guidance. Use when you need complete context or are building orchestration logic.
+
+- **`minimal`**: Just agent_name, task_description, and next_step. Use for quick checks or when you already know the agent well.
+
+- **`invocation_string`**: Just the Task tool command string. Use for convenience when you want to copy-paste the command.
+
+Example:
+```python
+# Full context
+metadata = await get_agent_invocation("agent", "task", response_format="comprehensive")
+
+# Quick check
+info = await get_agent_invocation("agent", "task", response_format="minimal")
+
+# Just the command
+cmd = await get_agent_invocation("agent", "task", response_format="invocation_string")
+```
+
+**Q: What's the difference between get_agent_invocation and Task tool?**
+
+A: `get_agent_invocation` is a metadata/discovery tool that reads agent configuration files. The `Task` tool is Claude Code's execution engine that actually runs agents. Think of it this way:
+- `get_agent_invocation` = Looking up a phone number 📖
 - `Task` = Actually making the phone call ☎️
 
-**Q: Do I need invoke_agent to run agents?**
+**Q: Do I need get_agent_invocation to run agents?**
 
 A: No! You can use the Task tool directly if you know the agent name:
 ```python
-# Direct execution - no invoke_agent needed
+# Direct execution - no get_agent_invocation needed
 result = await Task(subagent_type="my-agent", prompt="Do something")
 ```
 
-`invoke_agent` is useful for:
+`get_agent_invocation` is useful for:
 - Discovering what agents are available
 - Getting agent metadata before execution
 - Building dynamic orchestration logic
 
-**Q: Why doesn't invoke_agent execute my agent?**
+**Q: Why doesn't get_agent_invocation execute my agent?**
 
-A: By design. `invoke_agent` follows the Single Responsibility Principle - it only handles metadata. Execution is handled by Claude Code's Task tool. This separation allows:
+A: By design. `get_agent_invocation` follows the Single Responsibility Principle - it only handles metadata. Execution is handled by Claude Code's Task tool. This separation allows:
 - Flexible discovery without execution overhead
 - Using metadata for decision-making before execution
 - Compatibility with Claude Code's native agent system
@@ -586,8 +744,11 @@ A: Use Claude Code's Task tool (not an MCP tool):
 result = await Task(subagent_type="agent-name", prompt="...")
 
 # Method 2: With discovery (sophisticated)
-metadata = await invoke_agent("agent-name", "task")
-result = await Task(subagent_type="agent-name", prompt=metadata["suggested_invocation"])
+metadata = await get_agent_invocation("agent-name", "task")
+result = await Task(
+    subagent_type=metadata["agent_name"],
+    prompt=metadata["task_invocation"]["prompt"]
+)
 ```
 
 ### Tool-Specific Questions
@@ -604,15 +765,15 @@ A: Two modes:
 
 **Q: Can I invoke an agent that hasn't been spawned?**
 
-A: No. `invoke_agent` requires the agent file to exist in `.claude/agents/`. Use `spawn_agent` first to create new agents.
+A: No. `get_agent_invocation` requires the agent file to exist in `.claude/agents/`. Use `spawn_agent` first to create new agents.
 
 ### Troubleshooting
 
-**Q: I called invoke_agent but nothing happened. Why?**
+**Q: I called get_agent_invocation but nothing happened. Why?**
 
-A: `invoke_agent` returns metadata, it doesn't execute. Check the return value:
+A: `get_agent_invocation` returns metadata, it doesn't execute. Check the return value:
 ```python
-metadata = await invoke_agent("agent", "task")
+metadata = await get_agent_invocation("agent", "task")
 print(metadata)  # You'll see config, not execution results
 
 # To execute:
@@ -621,11 +782,11 @@ result = await Task(subagent_type="agent", prompt="task")
 
 **Q: How can I see agent execution logs?**
 
-A: Agent execution happens via Task tool, so logs appear in Claude Code's output, not in MCP server logs. The MCP server only logs metadata operations (spawn, invoke, list).
+A: Agent execution happens via Task tool, so logs appear in Claude Code's output, not in MCP server logs. The MCP server only logs metadata operations (spawn, get_agent_invocation, list).
 
 **Q: Can I use these tools outside Claude Code?**
 
-A: The MCP tools (spawn_agent, invoke_agent, list_agents) work anywhere MCP is supported. However, actual agent execution requires Claude Code's Task tool, which is Claude Code-specific.
+A: The MCP tools (spawn_agent, get_agent_invocation, list_agents) work anywhere MCP is supported. However, actual agent execution requires Claude Code's Task tool, which is Claude Code-specific.
 
 ## License
 
