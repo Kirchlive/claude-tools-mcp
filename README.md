@@ -38,6 +38,72 @@ This MCP server exposes Claude Code's native tools (Task, TodoWrite, Read, Edit,
 - **Deep agent hierarchies**: Create complex multi-level agent workflows
 - **Advanced orchestration**: Build sophisticated agent coordination patterns
 
+## Agent Coordination Architecture
+
+### Two-Layer Design
+
+claude-tools-mcp implements a proven two-layer architecture for agent orchestration, separating coordination from execution:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ Layer 1: MCP Coordination (Planning & Tracking)             │
+│ ─────────────────────────────────────────────────────────── │
+│ Tools: swarm_init, agent_register, task_orchestrate         │
+│                                                              │
+│ • Initialize swarm topologies                                │
+│ • Register agent metadata and capabilities                   │
+│ • Create task execution plans                                │
+│ • Track agent state and availability                         │
+│ • Match tasks to agents by capability                        │
+│                                                              │
+│ ❌ Does NOT execute agents                                   │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       │ Provides metadata & execution plans
+                       ▼
+┌─────────────────────────────────────────────────────────────┐
+│ Layer 2: Claude Code Task Tool (Execution)                  │
+│ ─────────────────────────────────────────────────────────── │
+│ Tool: Task (Claude Code native)                             │
+│                                                              │
+│ • Actually spawns and runs agents                            │
+│ • Executes tasks with assigned tools                         │
+│ • Returns execution results                                  │
+│                                                              │
+│ ✅ ONLY place agents actually execute                        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Why This Separation?
+
+**Clear Responsibilities**
+- MCP layer coordinates and plans (fast, metadata operations)
+- Claude Code layer executes (slow, actual agent work)
+- No confusion about what each tool does
+
+**Scalability**
+- Track 100+ agents without spawning them all
+- Create execution plans without consuming resources
+- Agent registry separate from agent runtime
+
+**Flexibility**
+- Change coordination strategy without touching execution
+- Swap execution engines without changing coordination
+- Test coordination logic without running agents
+
+**Debugging**
+- Coordination issues traced in MCP logs
+- Execution issues traced in Claude Code logs
+- Clear boundary between planning and doing
+
+### Key Insight
+
+**MCP tools prepare, Claude Code executes.** Think of it like a restaurant:
+- **MCP = Maitre d'** (takes orders, assigns tables, coordinates service)
+- **Claude Code Task = Kitchen** (actually cooks the food)
+
+The maitre d' doesn't cook, and the kitchen doesn't take reservations. Each layer has one job.
+
 ## Features
 
 ### Current (MVP)
@@ -59,6 +125,24 @@ This MCP server exposes Claude Code's native tools (Task, TodoWrite, Read, Edit,
   - Returns agent metadata (name, description, tools, model)
   - Supports detailed or name-only listing modes
   - Helps with agent discovery and management
+
+- **Swarm Initialization Tool** (`swarm_init`): Create multi-agent coordination structures
+  - Define swarm topology (mesh, hierarchical, ring, star)
+  - Set capacity limits and task distribution strategies
+  - Track swarm state and agent membership
+  - Foundation for coordinated multi-agent workflows
+
+- **Agent Registration Tool** (`agent_register`): Register agents in coordination layer
+  - Track agent capabilities for task matching
+  - Associate agents with swarms
+  - Enable capability-based task assignment
+  - Note: Use with `spawn_agent`, not a replacement for it
+
+- **Task Orchestration Tool** (`task_orchestrate`): Create task execution plans
+  - Auto-match tasks to agents by capability
+  - Track task dependencies and priorities
+  - Coordinate multi-step workflows
+  - Returns execution plan for Claude Code Task tool
 
 ### Planned (Post-MVP)
 
@@ -417,6 +501,244 @@ For a compact name-only list:
 }
 ```
 
+### Coordination Workflow Examples
+
+The following examples demonstrate the **correct 2-layer orchestration pattern** using coordination tools.
+
+#### Example 1: Simple Code Review Workflow
+
+**Step 1: Initialize Swarm (MCP Layer - Coordination)**
+
+```python
+# Create a code review swarm
+swarm_result = await swarm_init(
+    topology="hierarchical",
+    max_agents=5,
+    strategy="capability_match",
+    name="code-review-swarm"
+)
+# Returns: {"status": "success", "swarm_id": "swarm_1234...", ...}
+```
+
+**Step 2: Spawn & Register Agents (Hybrid - Creation + Coordination)**
+
+```python
+# Spawn the agent file (creates .claude/agents/reviewer.md)
+spawn_result = await spawn_agent(
+    name="code-reviewer",
+    description="Expert code reviewer focusing on quality and security",
+    system_prompt="You are an expert code reviewer. Review code for bugs, security issues, and best practices.",
+    tools="Read,Grep,Glob"
+)
+
+# Register in coordination layer for capability matching
+register_result = await agent_register(
+    agent_name="code-reviewer",
+    agent_type="reviewer",
+    capabilities=["python", "security", "code-quality"],
+    swarm_id=swarm_result["swarm_id"]
+)
+# Returns: {"status": "success", "agent_id": "agent_5678...", ...}
+```
+
+**Step 3: Orchestrate Task (MCP Layer - Coordination)**
+
+```python
+# Create task execution plan
+task_result = await task_orchestrate(
+    task_description="Review authentication module for security vulnerabilities",
+    requirements=["python", "security"],  # Auto-matches to code-reviewer
+    priority="high",
+    swarm_id=swarm_result["swarm_id"]
+)
+# Returns: {
+#   "status": "success",
+#   "task_id": "task_9012...",
+#   "assigned_agent": "agent_5678...",  # Matched by capabilities
+#   "orchestration_plan": {...}
+# }
+```
+
+**Step 4: Execute Agent (Claude Code Layer - Execution)**
+
+```python
+# NOW actually run the agent using Claude Code's Task tool
+result = await Task(
+    subagent_type="code-reviewer",  # Agent name from spawn
+    description="Review authentication module",
+    prompt="Review authentication module for security vulnerabilities. Focus on JWT handling and password storage."
+)
+# This is where the agent ACTUALLY executes
+```
+
+**Key Insight**: Steps 1-3 are fast metadata operations (< 100ms). Step 4 is slow execution (seconds/minutes). The separation allows planning 100 tasks without executing them all.
+
+#### Example 2: Multi-Agent Code Generation Pipeline
+
+**Complete Workflow with All Coordination Tools**
+
+```python
+# === LAYER 1: MCP COORDINATION (Planning & Setup) ===
+
+# 1. Initialize swarm
+swarm = await swarm_init(
+    topology="mesh",
+    max_agents=3,
+    strategy="capability_match",
+    name="code-gen-pipeline"
+)
+
+# 2. Spawn agents (creates .md files)
+await spawn_agent(
+    name="architect",
+    description="Designs system architecture",
+    system_prompt="You design clean, scalable architectures.",
+    tools="Read,Write"
+)
+
+await spawn_agent(
+    name="coder",
+    description="Implements code from designs",
+    system_prompt="You write production-ready code with tests.",
+    tools="Read,Write,Edit,Bash"
+)
+
+await spawn_agent(
+    name="tester",
+    description="Writes comprehensive tests",
+    system_prompt="You write thorough test suites.",
+    tools="Read,Write,Bash"
+)
+
+# 3. Register all agents for coordination
+architect_reg = await agent_register(
+    agent_name="architect",
+    agent_type="designer",
+    capabilities=["architecture", "design"],
+    swarm_id=swarm["swarm_id"]
+)
+
+coder_reg = await agent_register(
+    agent_name="coder",
+    agent_type="implementer",
+    capabilities=["python", "typescript", "implementation"],
+    swarm_id=swarm["swarm_id"]
+)
+
+tester_reg = await agent_register(
+    agent_name="tester",
+    agent_type="qa",
+    capabilities=["testing", "pytest", "qa"],
+    swarm_id=swarm["swarm_id"]
+)
+
+# 4. Orchestrate task sequence
+design_task = await task_orchestrate(
+    task_description="Design REST API for user management",
+    requirements=["architecture", "design"],
+    priority="high",
+    swarm_id=swarm["swarm_id"]
+)
+# Auto-matched to architect_reg["agent_id"]
+
+impl_task = await task_orchestrate(
+    task_description="Implement the designed REST API",
+    requirements=["python", "implementation"],
+    dependencies=[design_task["task_id"]],  # Must wait for design
+    priority="high",
+    swarm_id=swarm["swarm_id"]
+)
+# Auto-matched to coder_reg["agent_id"]
+
+test_task = await task_orchestrate(
+    task_description="Write tests for REST API",
+    requirements=["testing", "pytest"],
+    dependencies=[impl_task["task_id"]],  # Must wait for implementation
+    priority="medium",
+    swarm_id=swarm["swarm_id"]
+)
+# Auto-matched to tester_reg["agent_id"]
+
+# === LAYER 2: CLAUDE CODE EXECUTION (Actual Work) ===
+
+# 5. Execute tasks in dependency order
+design_result = await Task(
+    subagent_type="architect",
+    description="Design REST API",
+    prompt="Design a REST API for user management with authentication"
+)
+
+# Wait for design, then implement
+impl_result = await Task(
+    subagent_type="coder",
+    description="Implement REST API",
+    prompt=f"Implement this REST API design:\n\n{design_result}"
+)
+
+# Wait for implementation, then test
+test_result = await Task(
+    subagent_type="tester",
+    description="Write API tests",
+    prompt="Write comprehensive tests for the user management REST API"
+)
+```
+
+**What Just Happened?**
+
+- **Coordination Layer (Steps 1-4)**: Created swarm topology, registered 3 agents with capabilities, created 3 task plans with dependencies and auto-matching. **Total time: ~300ms**
+
+- **Execution Layer (Step 5)**: Actually ran the 3 agents sequentially. **Total time: ~5-10 minutes**
+
+The separation means you can:
+- Plan 100 tasks in < 1 second
+- Change execution order without re-planning
+- Track which tasks are pending vs. completed
+- Cancel planned tasks before execution
+
+#### Example 3: Dynamic Agent Matching
+
+**Let Coordination Layer Choose the Right Agent**
+
+```python
+# Setup: Multiple specialists registered with different capabilities
+# (assume swarm already initialized)
+
+# Register generalist
+await agent_register(
+    agent_name="general-coder",
+    agent_type="coder",
+    capabilities=["python", "javascript"],
+    swarm_id=swarm_id
+)
+
+# Register specialist
+await agent_register(
+    agent_name="python-expert",
+    agent_type="specialist",
+    capabilities=["python", "async", "performance"],
+    swarm_id=swarm_id
+)
+
+# Orchestrate task with specific requirements
+task = await task_orchestrate(
+    task_description="Optimize async database queries",
+    requirements=["python", "async", "performance"],  # Matches python-expert better
+    swarm_id=swarm_id
+)
+
+# Coordination layer matched to python-expert automatically
+print(task["assigned_agent"])  # → python-expert's agent_id
+print(task["orchestration_plan"]["assignment_method"])  # → "capability_match"
+
+# Execute the matched agent
+result = await Task(
+    subagent_type="python-expert",  # Use the matched agent
+    prompt="Optimize async database queries in user repository"
+)
+```
+
+**Why This Matters**: The coordination layer handles agent selection logic, so you can add new specialists without changing orchestration code.
+
 ### Multi-Agent Orchestration Example
 
 Here's a complete workflow using all three tools:
@@ -766,6 +1088,87 @@ A: Two modes:
 **Q: Can I invoke an agent that hasn't been spawned?**
 
 A: No. `get_agent_invocation` requires the agent file to exist in `.claude/agents/`. Use `spawn_agent` first to create new agents.
+
+### Coordination Layer Questions
+
+**Q: What are swarm_init, agent_register, and task_orchestrate for?**
+
+A: These are **coordination tools** that plan and track multi-agent workflows without executing agents:
+
+- **`swarm_init`**: Creates a coordination structure (swarm) to group and manage multiple agents
+- **`agent_register`**: Tracks agent capabilities for automatic task matching
+- **`task_orchestrate`**: Creates task execution plans and matches tasks to agents
+
+Think of them as your project management layer - they organize who does what, but don't actually do the work.
+
+**Q: When should I use coordination tools vs direct execution?**
+
+A: Use coordination tools when you need:
+- **Capability-based matching**: "Find the best agent for this task"
+- **Task dependencies**: "Task B must wait for Task A"
+- **Multi-agent workflows**: Coordinating 3+ agents
+- **Planning without execution**: "Plan 100 tasks, execute 10"
+
+Skip coordination tools when:
+- You know exactly which agent to use
+- Simple single-agent tasks
+- No dependencies or complex logic needed
+
+**Q: Do I need to use swarm_init to spawn agents?**
+
+A: No! `spawn_agent` works independently. Coordination tools are **optional enhancements**:
+
+```python
+# Simple workflow (no coordination)
+await spawn_agent(name="coder", ...)
+await Task(subagent_type="coder", prompt="Write code")
+
+# Advanced workflow (with coordination)
+swarm = await swarm_init(...)
+await spawn_agent(name="coder", ...)
+await agent_register(agent_name="coder", capabilities=["python"], swarm_id=swarm["swarm_id"])
+task = await task_orchestrate(requirements=["python"], swarm_id=swarm["swarm_id"])
+await Task(subagent_type="coder", prompt="Write code")
+```
+
+**Q: What's the relationship between spawn_agent and agent_register?**
+
+A: They serve different purposes in different layers:
+
+- **`spawn_agent`**: Creates the `.claude/agents/*.md` file (agent definition for execution)
+- **`agent_register`**: Registers metadata in coordination layer (for planning/matching)
+
+You need `spawn_agent` to create the agent. You optionally use `agent_register` to enable coordination features like capability matching.
+
+```python
+# Step 1: Create the agent file (required)
+await spawn_agent(name="expert", description="...", system_prompt="...")
+
+# Step 2: Register for coordination (optional, enables matching)
+await agent_register(agent_name="expert", capabilities=["python", "async"])
+```
+
+**Q: Does task_orchestrate execute my task?**
+
+A: No! `task_orchestrate` creates an execution **plan** and tracks it. Use Claude Code's Task tool to actually execute:
+
+```python
+# This creates a plan (fast, metadata only)
+task_plan = await task_orchestrate(
+    task_description="Write tests",
+    requirements=["testing"]
+)
+
+# This executes the task (slow, actual work)
+result = await Task(
+    subagent_type="tester",
+    prompt="Write tests"
+)
+```
+
+**Q: Can I use coordination tools without Claude Code?**
+
+A: Partially. The coordination layer (swarm_init, agent_register, task_orchestrate) works anywhere MCP is supported. However, agent **execution** requires Claude Code's Task tool. So you can plan workflows anywhere, but must execute in Claude Code.
 
 ### Troubleshooting
 

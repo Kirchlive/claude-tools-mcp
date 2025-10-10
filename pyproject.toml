@@ -186,4 +186,4 @@ line-ending = "auto"
 
 [tool.codespell]
 skip = "*.lock,*.json,.git,__pycache__,*.pyc"
-ignore-words-list = "asend,shttp,te"
+ignore-words-list = "asend,shttp,te,daa"
