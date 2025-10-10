@@ -6,8 +6,8 @@ Claude Code sub-agents through MCP tools.
 """
 
 from mcp_server.server import main, mcp
-from mcp_server.tools import spawn_agent
+from mcp_server.tools import invoke_agent, list_agents, spawn_agent
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
-__all__ = ["mcp", "main", "spawn_agent"]
+__all__ = ["mcp", "main", "spawn_agent", "invoke_agent", "list_agents"]

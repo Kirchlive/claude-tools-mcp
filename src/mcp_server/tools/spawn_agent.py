@@ -10,9 +10,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastmcp import Context
 
-from mcp_server.server import mcp
+from fastmcp import Context
 
 
 def _validate_agent_name(name: str) -> None:
@@ -80,7 +79,6 @@ def _create_agent_file(
     return agent_path
 
 
-@mcp.tool
 async def spawn_agent(
     name: str,
     description: str,

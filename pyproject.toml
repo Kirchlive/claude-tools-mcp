@@ -135,7 +135,7 @@ exclude_lines = [
 ]
 
 [tool.ty.src]
-include = ["src", "tests"]
+include = ["src/mcp_server", "tests/mcp_server"]
 exclude = ["**/node_modules", "**/__pycache__", ".venv", ".git", "dist"]
 
 [tool.ty.environment]
@@ -168,6 +168,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "I001"]
+"src/mcp_server/server.py" = ["E402"]  # Allow late imports for circular import avoidance
 "tests/**/*.py" = [
     "S101",  # assert allowed in tests
     "ARG",   # unused function args allowed in tests

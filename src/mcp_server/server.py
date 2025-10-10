@@ -7,6 +7,7 @@ and managing Claude Code sub-agents through MCP tools.
 
 import logging
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastmcp import FastMCP
@@ -19,6 +20,24 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stderr)],
 )
 
+
+@asynccontextmanager
+async def lifespan(server: FastMCP):
+    """Lifespan context manager for server initialization and cleanup."""
+    # Startup
+    logger.info("Claude Tools MCP Server starting...")
+
+    # Ensure .claude/agents directory exists
+    agents_dir = Path(".claude/agents")
+    agents_dir.mkdir(parents=True, exist_ok=True)
+    logger.info(f"Agent directory ready: {agents_dir.absolute()}")
+
+    yield
+
+    # Shutdown
+    logger.info("Claude Tools MCP Server shutting down...")
+
+
 # Create FastMCP server instance
 mcp = FastMCP(
     name="claude-tools-mcp",
@@ -27,30 +46,19 @@ mcp = FastMCP(
         "Use the spawn_agent tool to create new specialized agents that can "
         "delegate tasks and collaborate on complex workflows."
     ),
+    lifespan=lifespan,
 )
 
-
-@mcp.on_startup
-async def startup() -> None:
-    """Initialize server on startup."""
-    logger.info("Claude Tools MCP Server starting...")
-
-    # Ensure .claude/agents directory exists
-    agents_dir = Path(".claude/agents")
-    agents_dir.mkdir(parents=True, exist_ok=True)
-    logger.info(f"Agent directory ready: {agents_dir.absolute()}")
-
-
-@mcp.on_shutdown
-async def shutdown() -> None:
-    """Clean up resources on shutdown."""
-    logger.info("Claude Tools MCP Server shutting down...")
-
-
 # Import and register tools
-from mcp_server.tools.spawn_agent import spawn_agent  # noqa: E402
+# Note: Import after mcp instance creation to avoid circular imports
+from mcp_server.tools.invoke_agent import invoke_agent
+from mcp_server.tools.list_agents import list_agents
+from mcp_server.tools.spawn_agent import spawn_agent
 
-# Tools are automatically registered via @mcp.tool decorator
+# Register tools manually (avoiding circular import with @mcp.tool decorator)
+mcp.tool(spawn_agent)
+mcp.tool(invoke_agent)
+mcp.tool(list_agents)
 
 
 def main() -> None:
