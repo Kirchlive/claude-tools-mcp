@@ -50,6 +50,9 @@ dmypy.json
 .pyre/
 .pytype/
 
+# Ruff cache
+.ruff_cache/
+
 # Local development
 .python-version
 .envrc
@@ -64,6 +67,9 @@ dmypy.json
 # Claude worktree management
 .claude-wt/worktrees
 
+# Agent memories and temp files
+.serena/
+
 # Agents
 /PLAN.md
 /TODO.md
@@ -74,3 +80,12 @@ dmypy.json
 /server.py
 /client.py
 /test.json
+
+# Agent-specific patterns
+.claude/agents/*.temp.md
+.claude/agents/*.backup.md
+
+# MCP server runtime files
+mcp_server_state/
+agent_state/
+agent_logs/
