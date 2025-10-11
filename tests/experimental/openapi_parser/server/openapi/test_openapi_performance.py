@@ -90,9 +90,7 @@ class TestOpenAPIPerformance:
             schema["paths"][path] = {
                 "get": {
                     "operationId": f"test_{i}",
-                    "parameters": [
-                        {"name": "param1", "in": "query", "schema": {"type": "string"}}
-                    ],
+                    "parameters": [{"name": "param1", "in": "query", "schema": {"type": "string"}}],
                     "responses": {
                         "200": {
                             "description": "Success",
@@ -111,12 +109,8 @@ class TestOpenAPIPerformance:
                                                     "metadata": {
                                                         "type": "object",
                                                         "properties": {
-                                                            "created": {
-                                                                "type": "string"
-                                                            },
-                                                            "updated": {
-                                                                "type": "string"
-                                                            },
+                                                            "created": {"type": "string"},
+                                                            "updated": {"type": "string"},
                                                         },
                                                     },
                                                 },
@@ -136,7 +130,5 @@ class TestOpenAPIPerformance:
         elapsed_time = time.time() - start_time
 
         # Should be very fast for medium schemas (well under 1 second)
-        assert elapsed_time < 1.0, (
-            f"Medium schema parsing took {elapsed_time:.3f}s, expected <1s"
-        )
+        assert elapsed_time < 1.0, f"Medium schema parsing took {elapsed_time:.3f}s, expected <1s"
         assert mcp_server is not None

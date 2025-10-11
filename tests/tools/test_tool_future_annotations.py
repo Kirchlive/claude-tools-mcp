@@ -20,9 +20,7 @@ def simple_with_context(ctx: Context) -> str:
 
 
 @fastmcp_server.tool
-def complex_types(
-    data: dict[str, Any], items: list[int], ctx: Context
-) -> dict[str, str | int]:
+def complex_types(data: dict[str, Any], items: list[int], ctx: Context) -> dict[str, str | int]:
     """Tool with complex type annotations."""
     return {"count": len(items), "request_id": ctx.request_id}
 
@@ -76,18 +74,12 @@ class TestFutureAnnotations:
     async def test_optional_context(self):
         async with Client(fastmcp_server) as client:
             result = await client.call_tool("optional_context", {"name": "World"})
-            assert (
-                "Hello World from request"
-                in cast(mcp.types.TextContent, result.content[0]).text
-            )
+            assert "Hello World from request" in cast(mcp.types.TextContent, result.content[0]).text
 
     async def test_union_with_context(self):
         async with Client(fastmcp_server) as client:
             result = await client.call_tool("union_with_context", {"value": 42})
-            assert (
-                "Value: 42, Request:"
-                in cast(mcp.types.TextContent, result.content[0]).text
-            )
+            assert "Value: 42, Request:" in cast(mcp.types.TextContent, result.content[0]).text
 
     async def test_returns_image(self):
         async with Client(fastmcp_server) as client:
@@ -98,9 +90,7 @@ class TestFutureAnnotations:
     async def test_async_with_context(self):
         async with Client(fastmcp_server) as client:
             result = await client.call_tool("async_with_context", {})
-            assert (
-                "Async request:" in cast(mcp.types.TextContent, result.content[0]).text
-            )
+            assert "Async request:" in cast(mcp.types.TextContent, result.content[0]).text
 
     async def test_modern_union_syntax_works(self):
         """Test that modern | union syntax works with future annotations."""
@@ -118,16 +108,11 @@ class TestFutureAnnotations:
         async with Client(fastmcp_server) as client:
             # Test with string
             result = await client.call_tool("modern_union_tool", {"value": "hello"})
-            assert (
-                "processed: hello"
-                in cast(mcp.types.TextContent, result.content[0]).text
-            )
+            assert "processed: hello" in cast(mcp.types.TextContent, result.content[0]).text
 
             # Test with int
             result = await client.call_tool("modern_union_tool", {"value": 42})
-            assert (
-                "processed: 42" in cast(mcp.types.TextContent, result.content[0]).text
-            )
+            assert "processed: 42" in cast(mcp.types.TextContent, result.content[0]).text
 
             # Test with None
             result = await client.call_tool("modern_union_tool", {"value": None})

@@ -541,9 +541,7 @@ async def test_import_conflict_resolution_templates():
         templates = await client.list_resource_templates()
         template_uris = [t.uriTemplate for t in templates]
         assert "users://{user_id}/profile" in template_uris
-        assert (
-            template_uris.count("users://{user_id}/profile") == 1
-        )  # Should only appear once
+        assert template_uris.count("users://{user_id}/profile") == 1  # Should only appear once
 
         result = await client.read_resource("users://123/profile")
         assert result[0].text == "Second app user 123"  # type: ignore[attr-defined]

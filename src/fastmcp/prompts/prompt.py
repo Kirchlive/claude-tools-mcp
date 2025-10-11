@@ -27,9 +27,7 @@ from fastmcp.utilities.types import (
 logger = get_logger(__name__)
 
 
-def Message(
-    content: str | ContentBlock, role: Role | None = None, **kwargs: Any
-) -> PromptMessage:
+def Message(content: str | ContentBlock, role: Role | None = None, **kwargs: Any) -> PromptMessage:
     """A user-friendly constructor for PromptMessage."""
     if isinstance(content, str):
         content = TextContent(type="text", text=content)
@@ -41,10 +39,7 @@ def Message(
 message_validator = TypeAdapter[PromptMessage](PromptMessage)
 
 SyncPromptResult = (
-    str
-    | PromptMessage
-    | dict[str, Any]
-    | Sequence[str | PromptMessage | dict[str, Any]]
+    str | PromptMessage | dict[str, Any] | Sequence[str | PromptMessage | dict[str, Any]]
 )
 PromptResult = SyncPromptResult | Awaitable[SyncPromptResult]
 
@@ -56,9 +51,7 @@ class PromptArgument(FastMCPBaseModel):
     description: str | None = Field(
         default=None, description="Description of what the argument does"
     )
-    required: bool = Field(
-        default=False, description="Whether the argument is required"
-    )
+    required: bool = Field(default=False, description="Whether the argument is required")
 
 
 class Prompt(FastMCPComponent):
@@ -105,9 +98,7 @@ class Prompt(FastMCPComponent):
             description=overrides.get("description", self.description),
             arguments=arguments,
             title=overrides.get("title", self.title),
-            _meta=overrides.get(
-                "_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)
-            ),
+            _meta=overrides.get("_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)),
         )
 
     @staticmethod
@@ -283,12 +274,8 @@ class FunctionPrompt(Prompt):
 
                 # If parameter has no annotation or annotation is str, pass as-is
                 if (
-                    param.annotation == inspect.Parameter.empty
-                    or param.annotation is str
-                ):
-                    converted_kwargs[param_name] = param_value
-                # If argument is not a string, pass as-is (already properly typed)
-                elif not isinstance(param_value, str):
+                    param.annotation == inspect.Parameter.empty or param.annotation is str
+                ) or not isinstance(param_value, str):
                     converted_kwargs[param_name] = param_value
                 else:
                     # Try to convert string argument using type adapter
@@ -296,14 +283,10 @@ class FunctionPrompt(Prompt):
                         adapter = get_cached_typeadapter(param.annotation)
                         # Try JSON parsing first for complex types
                         try:
-                            converted_kwargs[param_name] = adapter.validate_json(
-                                param_value
-                            )
+                            converted_kwargs[param_name] = adapter.validate_json(param_value)
                         except (ValueError, TypeError, pydantic_core.ValidationError):
                             # Fallback to direct validation
-                            converted_kwargs[param_name] = adapter.validate_python(
-                                param_value
-                            )
+                            converted_kwargs[param_name] = adapter.validate_python(param_value)
                     except (ValueError, TypeError, pydantic_core.ValidationError) as e:
                         # If conversion fails, provide informative error
                         raise PromptError(

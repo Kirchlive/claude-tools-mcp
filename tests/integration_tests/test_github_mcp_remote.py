@@ -52,9 +52,7 @@ class TestGithubMCPRemote:
             result = await streamable_http_client.ping()
             assert result is True
 
-    async def test_list_tools(
-        self, streamable_http_client: Client[StreamableHttpTransport]
-    ):
+    async def test_list_tools(self, streamable_http_client: Client[StreamableHttpTransport]):
         """Test listing the MCP tools"""
         async with streamable_http_client:
             assert streamable_http_client.is_connected()
@@ -68,9 +66,7 @@ class TestGithubMCPRemote:
                 assert isinstance(tool.inputSchema, dict)
                 assert len(tool.inputSchema) > 0
 
-    async def test_list_resources(
-        self, streamable_http_client: Client[StreamableHttpTransport]
-    ):
+    async def test_list_resources(self, streamable_http_client: Client[StreamableHttpTransport]):
         """Test listing the MCP resources"""
         async with streamable_http_client:
             assert streamable_http_client.is_connected()
@@ -78,9 +74,7 @@ class TestGithubMCPRemote:
             assert isinstance(resources, list)
             assert len(resources) == 0
 
-    async def test_list_prompts(
-        self, streamable_http_client: Client[StreamableHttpTransport]
-    ):
+    async def test_list_prompts(self, streamable_http_client: Client[StreamableHttpTransport]):
         """Test listing the MCP prompts"""
         async with streamable_http_client:
             assert streamable_http_client.is_connected()
@@ -88,9 +82,7 @@ class TestGithubMCPRemote:
             # there is at least one prompt (as of July 2025)
             assert len(prompts) >= 1
 
-    async def test_call_tool_ko(
-        self, streamable_http_client: Client[StreamableHttpTransport]
-    ):
+    async def test_call_tool_ko(self, streamable_http_client: Client[StreamableHttpTransport]):
         """Test calling a non-existing tool"""
         async with streamable_http_client:
             assert streamable_http_client.is_connected()

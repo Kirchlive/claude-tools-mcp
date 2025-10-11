@@ -110,16 +110,12 @@ async def test_read_resource_file(mcp: FastMCP):
 
 
 async def test_delete_file(mcp: FastMCP, test_dir: Path):
-    await mcp._call_tool_mcp(
-        "delete_file", arguments=dict(path=str(test_dir / "example.py"))
-    )
+    await mcp._call_tool_mcp("delete_file", arguments=dict(path=str(test_dir / "example.py")))
     assert not (test_dir / "example.py").exists()
 
 
 async def test_delete_file_and_check_resources(mcp: FastMCP, test_dir: Path):
-    await mcp._call_tool_mcp(
-        "delete_file", arguments=dict(path=str(test_dir / "example.py"))
-    )
+    await mcp._call_tool_mcp("delete_file", arguments=dict(path=str(test_dir / "example.py")))
     res_iter = await mcp._read_resource_mcp("file://test_dir/example.py")
     res_list = list(res_iter)
     assert len(res_list) == 1

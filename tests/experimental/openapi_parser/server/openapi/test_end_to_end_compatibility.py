@@ -126,9 +126,7 @@ class TestEndToEndCompatibility:
             new_schema = new_tool.inputSchema
 
             # Required fields should match
-            assert set(legacy_schema.get("required", [])) == set(
-                new_schema.get("required", [])
-            )
+            assert set(legacy_schema.get("required", [])) == set(new_schema.get("required", []))
 
             # Properties should match
             legacy_props = legacy_schema.get("properties", {})

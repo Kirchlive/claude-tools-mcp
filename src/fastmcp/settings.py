@@ -4,7 +4,7 @@ import inspect
 import os
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self
 
 from pydantic import Field, ImportString, field_validator
 from pydantic.fields import FieldInfo
@@ -14,7 +14,6 @@ from pydantic_settings import (
     PydanticBaseSettingsSource,
     SettingsConfigDict,
 )
-from typing_extensions import Self
 
 from fastmcp.utilities.logging import get_logger
 
@@ -39,15 +38,11 @@ class ExtendedEnvSettingsSource(EnvSettingsSource):
     Raises a deprecation warning if the old `FASTMCP_SERVER_` prefix is used.
     """
 
-    def get_field_value(
-        self, field: FieldInfo, field_name: str
-    ) -> tuple[Any, str, bool]:
+    def get_field_value(self, field: FieldInfo, field_name: str) -> tuple[Any, str, bool]:
         if prefixes := self.config.get("env_prefixes"):
             for prefix in prefixes:
                 self.env_prefix = prefix
-                env_val, field_key, value_is_complex = super().get_field_value(
-                    field, field_name
-                )
+                env_val, field_key, value_is_complex = super().get_field_value(field, field_name)
                 if env_val is not None:
                     if prefix == "FASTMCP_SERVER_":
                         # Deprecated in 2.8.0
@@ -260,9 +255,7 @@ class Settings(BaseSettings):
 
     # StreamableHTTP settings
     json_response: bool = False
-    stateless_http: bool = (
-        False  # If True, uses true stateless mode (new transport per request)
-    )
+    stateless_http: bool = False  # If True, uses true stateless mode (new transport per request)
 
     # Auth settings
     server_auth: Annotated[

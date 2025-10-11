@@ -265,9 +265,7 @@ class TestOIDCConfiguration:
         config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
         validate_config(config, valid_oidc_configuration_dict)
 
-    def test_default_configuration_with_issuer_trailing_slash(
-        self, valid_oidc_configuration_dict
-    ):
+    def test_default_configuration_with_issuer_trailing_slash(self, valid_oidc_configuration_dict):
         """Test default configuration with valid dict and issuer trailing slash."""
         valid_oidc_configuration_dict["issuer"] += "/"
         config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
@@ -292,9 +290,7 @@ class TestOIDCConfiguration:
         with pytest.raises(ValueError, match="Missing required configuration metadata"):
             OIDCConfiguration.model_validate(invalid_oidc_configuration_dict)
 
-    def test_explicit_strict_configuration_raises_error(
-        self, invalid_oidc_configuration_dict
-    ):
+    def test_explicit_strict_configuration_raises_error(self, invalid_oidc_configuration_dict):
         """Test default configuration with explicit True strict setting and invalid dict."""
         invalid_oidc_configuration_dict["strict"] = True
         with pytest.raises(ValueError, match="Missing required configuration metadata"):
@@ -306,9 +302,7 @@ class TestOIDCConfiguration:
         with pytest.raises(ValueError, match="Invalid URL for configuration metadata"):
             OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
 
-    def test_explict_strict_with_bad_url_raises_error(
-        self, valid_oidc_configuration_dict
-    ):
+    def test_explict_strict_with_bad_url_raises_error(self, valid_oidc_configuration_dict):
         """Test default configuration with explicit True strict setting and bad URL setting."""
         valid_oidc_configuration_dict["strict"] = True
         valid_oidc_configuration_dict["issuer"] = "not-a-URL"
@@ -327,9 +321,7 @@ class TestOIDCConfiguration:
         assert config.subject_types_supported is None
         assert config.id_token_signing_alg_values_supported is None
 
-    def test_not_strict_configuration_with_invalid_config(
-        self, invalid_oidc_configuration_dict
-    ):
+    def test_not_strict_configuration_with_invalid_config(self, invalid_oidc_configuration_dict):
         """Test default configuration with explicit False strict setting."""
         invalid_oidc_configuration_dict["strict"] = False
         config = OIDCConfiguration.model_validate(invalid_oidc_configuration_dict)
@@ -385,28 +377,20 @@ class TestGetOIDCConfiguration:
 
     def test_get_oidc_configuration(self, valid_oidc_configuration_dict):
         """Test with valid response and explicit timeout."""
-        call_args = validate_get_oidc_configuration(
-            valid_oidc_configuration_dict, True, 10
-        )
+        call_args = validate_get_oidc_configuration(valid_oidc_configuration_dict, True, 10)
         assert call_args[1]["timeout"] == 10
 
     def test_get_oidc_configuration_no_timeout(self, valid_oidc_configuration_dict):
         """Test with valid response and no timeout."""
-        call_args = validate_get_oidc_configuration(
-            valid_oidc_configuration_dict, True, None
-        )
+        call_args = validate_get_oidc_configuration(valid_oidc_configuration_dict, True, None)
         assert "timeout" not in call_args[1]
 
-    def test_get_oidc_configuration_raises_error(
-        self, invalid_oidc_configuration_dict
-    ) -> None:
+    def test_get_oidc_configuration_raises_error(self, invalid_oidc_configuration_dict) -> None:
         """Test with invalid response."""
         with pytest.raises(ValueError, match="Missing required configuration metadata"):
             validate_get_oidc_configuration(invalid_oidc_configuration_dict, True, 10)
 
-    def test_get_oidc_configuration_not_strict(
-        self, invalid_oidc_configuration_dict
-    ) -> None:
+    def test_get_oidc_configuration_not_strict(self, invalid_oidc_configuration_dict) -> None:
         """Test with invalid response and strict set to False."""
         with patch("httpx.get") as mock_get:
             mock_response = MagicMock(spec=Response)
@@ -448,9 +432,7 @@ class TestOIDCProxyInitialization:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             proxy = OIDCProxy(
@@ -467,9 +449,7 @@ class TestOIDCProxyInitialization:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             proxy = OIDCProxy(
@@ -490,9 +470,7 @@ class TestOIDCProxyInitialization:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             proxy = OIDCProxy(
@@ -518,9 +496,7 @@ class TestOIDCProxyInitialization:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             proxy = OIDCProxy(
@@ -533,9 +509,7 @@ class TestOIDCProxyInitialization:
 
             validate_proxy(mock_get, proxy, oidc_config)
 
-            assert proxy._extra_authorize_params == {
-                "audience": "oidc-proxy-test-audience"
-            }
+            assert proxy._extra_authorize_params == {"audience": "oidc-proxy-test-audience"}
             assert proxy._extra_token_params == {"audience": "oidc-proxy-test-audience"}
 
     def test_other_parameters_initialization(self, valid_oidc_configuration_dict):
@@ -543,9 +517,7 @@ class TestOIDCProxyInitialization:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             proxy = OIDCProxy(
@@ -564,16 +536,12 @@ class TestOIDCProxyInitialization:
             assert proxy._allowed_client_redirect_uris == ["http://localhost:*"]
             assert proxy._token_endpoint_auth_method == "client_secret_post"
 
-    def test_no_config_url_initialization_raises_error(
-        self, valid_oidc_configuration_dict
-    ):
+    def test_no_config_url_initialization_raises_error(self, valid_oidc_configuration_dict):
         """Test no config URL initialization."""
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             with pytest.raises(ValueError, match="Missing required config URL"):
@@ -584,16 +552,12 @@ class TestOIDCProxyInitialization:
                     base_url=TEST_BASE_URL,
                 )
 
-    def test_no_client_id_initialization_raises_error(
-        self, valid_oidc_configuration_dict
-    ):
+    def test_no_client_id_initialization_raises_error(self, valid_oidc_configuration_dict):
         """Test no client id initialization."""
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             with pytest.raises(ValueError, match="Missing required client id"):
@@ -604,16 +568,12 @@ class TestOIDCProxyInitialization:
                     base_url=TEST_BASE_URL,
                 )
 
-    def test_no_client_secret_initialization_raises_error(
-        self, valid_oidc_configuration_dict
-    ):
+    def test_no_client_secret_initialization_raises_error(self, valid_oidc_configuration_dict):
         """Test no client secret initialization."""
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             with pytest.raises(ValueError, match="Missing required client secret"):
@@ -624,16 +584,12 @@ class TestOIDCProxyInitialization:
                     base_url=TEST_BASE_URL,
                 )
 
-    def test_no_base_url_initialization_raises_error(
-        self, valid_oidc_configuration_dict
-    ):
+    def test_no_base_url_initialization_raises_error(self, valid_oidc_configuration_dict):
         """Test no base URL initialization."""
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             with pytest.raises(ValueError, match="Missing required base URL"):

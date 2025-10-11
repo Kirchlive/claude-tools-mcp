@@ -20,9 +20,7 @@ def _get_bridge() -> Bridge | None:
         return None
 
 
-def handle_phue_error(
-    light_or_group: str, operation: str, error: Exception
-) -> dict[str, Any]:
+def handle_phue_error(light_or_group: str, operation: str, error: Exception) -> dict[str, Any]:
     """Creates a standardized error response for phue2 operations."""
     base_info = {"target": light_or_group, "operation": operation, "success": False}
     if isinstance(error, KeyError):

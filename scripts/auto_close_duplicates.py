@@ -14,7 +14,7 @@ marked as duplicates and haven't received any preventing activity.
 
 import os
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
@@ -89,9 +89,7 @@ class GitHubClient:
                 if "pull_request" in item:
                     continue
 
-                created_at = datetime.fromisoformat(
-                    item["created_at"].replace("Z", "+00:00")
-                )
+                created_at = datetime.fromisoformat(item["created_at"].replace("Z", "+00:00"))
                 if created_at <= created_before:
                     issues.append(
                         Issue(
@@ -143,9 +141,7 @@ class GitHubClient:
 
         return comments
 
-    def get_comment_reactions(
-        self, issue_number: int, comment_id: int
-    ) -> list[Reaction]:
+    def get_comment_reactions(self, issue_number: int, comment_id: int) -> list[Reaction]:
         """Fetch reactions for a specific comment."""
         url = f"{self.base_url}/issues/{issue_number}/comments/{comment_id}/reactions"
         reactions = []
@@ -173,9 +169,7 @@ class GitHubClient:
         # First add the comment
         comment_url = f"{self.base_url}/issues/{issue_number}/comments"
         with httpx.Client() as client:
-            response = client.post(
-                comment_url, headers=self.headers, json={"body": comment}
-            )
+            response = client.post(comment_url, headers=self.headers, json={"body": comment})
 
             if response.status_code != 201:
                 print(f"Failed to add comment to issue #{issue_number}")
@@ -184,9 +178,7 @@ class GitHubClient:
         # Add the duplicate label
         labels_url = f"{self.base_url}/issues/{issue_number}/labels"
         with httpx.Client() as client:
-            response = client.post(
-                labels_url, headers=self.headers, json={"labels": ["duplicate"]}
-            )
+            response = client.post(labels_url, headers=self.headers, json={"labels": ["duplicate"]})
 
             if response.status_code not in [200, 201]:
                 print(f"Failed to add duplicate label to issue #{issue_number}")
@@ -194,9 +186,7 @@ class GitHubClient:
         # Then close the issue
         issue_url = f"{self.base_url}/issues/{issue_number}"
         with httpx.Client() as client:
-            response = client.patch(
-                issue_url, headers=self.headers, json={"state": "closed"}
-            )
+            response = client.patch(issue_url, headers=self.headers, json={"state": "closed"})
 
             return response.status_code == 200
 
@@ -205,10 +195,7 @@ def find_duplicate_comment(comments: list[Comment]) -> Comment | None:
     """Find a bot comment marking the issue as duplicate."""
     for comment in comments:
         # Check for the specific duplicate message format from a bot
-        if (
-            comment.user_type == "Bot"
-            and "possible duplicate issues" in comment.body.lower()
-        ):
+        if comment.user_type == "Bot" and "possible duplicate issues" in comment.body.lower():
             return comment
     return None
 
@@ -222,10 +209,8 @@ def should_close_as_duplicate(
     """Determine if an issue should be closed as duplicate."""
 
     # Check if comment is old enough (3 days)
-    comment_date = datetime.fromisoformat(
-        duplicate_comment.created_at.replace("Z", "+00:00")
-    )
-    three_days_ago = datetime.now(timezone.utc) - timedelta(days=3)
+    comment_date = datetime.fromisoformat(duplicate_comment.created_at.replace("Z", "+00:00"))
+    three_days_ago = datetime.now(UTC) - timedelta(days=3)
 
     if comment_date > three_days_ago:
         return False
@@ -233,22 +218,16 @@ def should_close_as_duplicate(
     # Check for preventing reactions (thumbs down)
     for reaction in reactions:
         if reaction.content in ["-1", "confused"]:
-            print(
-                f"Issue #{issue.number}: Has preventing reaction from {reaction.user_login}"
-            )
+            print(f"Issue #{issue.number}: Has preventing reaction from {reaction.user_login}")
             return False
 
     # Check for user activity after the duplicate comment
     for comment in all_comments:
-        comment_date_check = datetime.fromisoformat(
-            comment.created_at.replace("Z", "+00:00")
-        )
+        comment_date_check = datetime.fromisoformat(comment.created_at.replace("Z", "+00:00"))
         if comment_date_check > comment_date:
             # Issue author commented after duplicate marking
             if comment.user_id == issue.user_id:
-                print(
-                    f"Issue #{issue.number}: Author commented after duplicate marking"
-                )
+                print(f"Issue #{issue.number}: Author commented after duplicate marking")
                 return False
 
     return True
@@ -272,7 +251,7 @@ def main():
     client = GitHubClient(token, owner, repo)
 
     # Get issues created more than 3 days ago
-    three_days_ago = datetime.now(timezone.utc) - timedelta(days=3)
+    three_days_ago = datetime.now(UTC) - timedelta(days=3)
 
     all_issues = []
     page = 1

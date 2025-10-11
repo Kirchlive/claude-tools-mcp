@@ -72,9 +72,7 @@ async def main():
     mcp2 = FastMCP.from_fastapi(
         app=app,
         route_maps=[
-            RouteMap(
-                methods="*", pattern=r".*", mcp_type=MCPType.EXCLUDE, tags={"internal"}
-            ),
+            RouteMap(methods="*", pattern=r".*", mcp_type=MCPType.EXCLUDE, tags={"internal"}),
             RouteMap(methods=["GET"], pattern=r".*", mcp_type=MCPType.RESOURCE),
             RouteMap(methods=["POST"], pattern=r".*", mcp_type=MCPType.TOOL),
         ],
@@ -100,9 +98,7 @@ async def main():
                 tags={"admin"},
             ),
             # Public routes -> tools
-            RouteMap(
-                methods="*", pattern=r".*", mcp_type=MCPType.TOOL, tags={"public"}
-            ),
+            RouteMap(methods="*", pattern=r".*", mcp_type=MCPType.TOOL, tags={"public"}),
             RouteMap(methods=["GET"], pattern=r".*", mcp_type=MCPType.RESOURCE),
         ],
     )

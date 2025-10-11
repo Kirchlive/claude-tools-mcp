@@ -23,14 +23,10 @@ from fastmcp.server.openapi import (
 from .conftest import GET_ROUTE_MAPS, User
 
 
-async def test_create_openapi_server(
-    fastapi_app: FastAPI, api_client: httpx.AsyncClient
-):
+async def test_create_openapi_server(fastapi_app: FastAPI, api_client: httpx.AsyncClient):
     openapi_spec = fastapi_app.openapi()
 
-    server = FastMCPOpenAPI(
-        openapi_spec=openapi_spec, client=api_client, name="Test App"
-    )
+    server = FastMCPOpenAPI(openapi_spec=openapi_spec, client=api_client, name="Test App")
 
     assert isinstance(server, FastMCP)
     assert server.name == "Test App"
@@ -76,9 +72,7 @@ async def test_create_openapi_server_with_timeout(
 
 
 class TestTools:
-    async def test_default_behavior_converts_everything_to_tools(
-        self, fastapi_app: FastAPI
-    ):
+    async def test_default_behavior_converts_everything_to_tools(self, fastapi_app: FastAPI):
         """
         By default, tools exclude GET methods
         """
@@ -125,9 +119,7 @@ class TestTools:
             meta=dict(_fastmcp=dict(tags=["update", "users"])),
             title=None,
             annotations=None,
-            description=IsStr(
-                regex=r"^Update a user's name\..*$", regex_flags=re.DOTALL
-            ),
+            description=IsStr(regex=r"^Update a user's name\..*$", regex_flags=re.DOTALL),
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -222,16 +214,13 @@ class TestTools:
         mcp_server = FastMCPOpenAPI(
             openapi_spec=openapi_spec,
             client=api_client,
-            route_maps=[
-                RouteMap(methods=["GET"], pattern=r".*", mcp_type=MCPType.TOOL)
-            ],
+            route_maps=[RouteMap(methods=["GET"], pattern=r".*", mcp_type=MCPType.TOOL)],
         )
         async with Client(mcp_server) as client:
             tool_response = await client.call_tool("get_users_users_get", {})
             # The tool response should now be unwrapped since we have output schema
             assert tool_response.data == [
-                user.model_dump()
-                for user in sorted(users_db.values(), key=lambda x: x.id)
+                user.model_dump() for user in sorted(users_db.values(), key=lambda x: x.id)
             ]
 
 
@@ -260,9 +249,7 @@ class TestResources:
             sorted(users_db.values(), key=lambda x: x.id)
         )
         async with Client(fastmcp_openapi_server) as client:
-            resource_response = await client.read_resource(
-                "resource://get_users_users_get"
-            )
+            resource_response = await client.read_resource("resource://get_users_users_get")
             response_text = resource_response[0].text  # type: ignore[attr-defined]
             resource = json.loads(response_text)
         assert resource == json_users
@@ -276,9 +263,7 @@ class TestResources:
     ):
         """Test reading a resource that returns bytes."""
         async with Client(fastmcp_openapi_server) as client:
-            resource_response = await client.read_resource(
-                "resource://ping_bytes_ping_bytes_get"
-            )
+            resource_response = await client.read_resource("resource://ping_bytes_ping_bytes_get")
             assert isinstance(resource_response[0], BlobResourceContents)
             assert base64.b64decode(resource_response[0].blob) == b"pong"
 
@@ -294,9 +279,7 @@ class TestResources:
 
 
 class TestResourceTemplates:
-    async def test_list_resource_templates(
-        self, fastmcp_openapi_server: FastMCPOpenAPI
-    ):
+    async def test_list_resource_templates(self, fastmcp_openapi_server: FastMCPOpenAPI):
         """
         By default, resource templates exclude GET methods without parameters
         """
@@ -304,9 +287,7 @@ class TestResourceTemplates:
             resource_templates = await client.list_resource_templates()
         assert len(resource_templates) == 2
         assert resource_templates[0].name == "get_user_users"
-        assert (
-            resource_templates[0].uriTemplate == r"resource://get_user_users/{user_id}"
-        )
+        assert resource_templates[0].uriTemplate == r"resource://get_user_users/{user_id}"
         assert resource_templates[1].name == "get_user_active_state_users"
         assert (
             resource_templates[1].uriTemplate
@@ -324,9 +305,7 @@ class TestResourceTemplates:
         """
         user_id = 2
         async with Client(fastmcp_openapi_server) as client:
-            resource_response = await client.read_resource(
-                f"resource://get_user_users/{user_id}"
-            )
+            resource_response = await client.read_resource(f"resource://get_user_users/{user_id}")
             response_text = resource_response[0].text  # type: ignore[attr-defined]
             resource = json.loads(response_text)
 

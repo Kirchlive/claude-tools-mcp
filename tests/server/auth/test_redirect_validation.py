@@ -46,15 +46,9 @@ class TestMatchesAllowedPattern:
     def test_multiple_wildcards(self):
         """Test patterns with multiple wildcards."""
         pattern = "https://*.example.com:*/auth/*"
-        assert matches_allowed_pattern(
-            "https://app.example.com:8080/auth/callback", pattern
-        )
-        assert matches_allowed_pattern(
-            "https://api.example.com:3000/auth/redirect", pattern
-        )
-        assert not matches_allowed_pattern(
-            "http://app.example.com:8080/auth/callback", pattern
-        )
+        assert matches_allowed_pattern("https://app.example.com:8080/auth/callback", pattern)
+        assert matches_allowed_pattern("https://api.example.com:3000/auth/redirect", pattern)
+        assert not matches_allowed_pattern("http://app.example.com:8080/auth/callback", pattern)
 
 
 class TestValidateRedirectUri:
@@ -125,17 +119,11 @@ class TestDefaultPatterns:
     def test_explicit_localhost_patterns(self):
         """Test that explicitly passing DEFAULT_LOCALHOST_PATTERNS restricts to localhost."""
         # Localhost patterns should be allowed
-        assert validate_redirect_uri(
-            "http://localhost:3000", DEFAULT_LOCALHOST_PATTERNS
-        )
-        assert validate_redirect_uri(
-            "http://127.0.0.1:8080", DEFAULT_LOCALHOST_PATTERNS
-        )
+        assert validate_redirect_uri("http://localhost:3000", DEFAULT_LOCALHOST_PATTERNS)
+        assert validate_redirect_uri("http://127.0.0.1:8080", DEFAULT_LOCALHOST_PATTERNS)
 
         # Non-localhost should be rejected
-        assert not validate_redirect_uri(
-            "http://example.com", DEFAULT_LOCALHOST_PATTERNS
-        )
+        assert not validate_redirect_uri("http://example.com", DEFAULT_LOCALHOST_PATTERNS)
         assert not validate_redirect_uri(
             "https://claude.ai/api/mcp/auth_callback", DEFAULT_LOCALHOST_PATTERNS
         )

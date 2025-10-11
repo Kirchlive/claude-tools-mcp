@@ -41,9 +41,7 @@ class TestExplodeIntegration:
                         "responses": {
                             "200": {
                                 "description": "Success",
-                                "content": {
-                                    "application/json": {"schema": {"type": "object"}}
-                                },
+                                "content": {"application/json": {"schema": {"type": "object"}}},
                             }
                         },
                     }
@@ -59,9 +57,7 @@ class TestExplodeIntegration:
         # Verify explode property was captured correctly
         assert parameter.name == "tags"
         assert parameter.location == "query"
-        assert parameter.explode is False, (
-            f"Expected explode=False, got {parameter.explode}"
-        )
+        assert parameter.explode is False, f"Expected explode=False, got {parameter.explode}"
 
     def test_explode_true_parsing_from_openapi_spec(self):
         """Test that explode=true is correctly parsed from OpenAPI specification."""
@@ -92,9 +88,7 @@ class TestExplodeIntegration:
         routes = parse_openapi_to_http_routes(openapi_spec)
         parameter = routes[0].parameters[0]
 
-        assert parameter.explode is True, (
-            f"Expected explode=True, got {parameter.explode}"
-        )
+        assert parameter.explode is True, f"Expected explode=True, got {parameter.explode}"
 
     def test_explode_default_parsing_from_openapi_spec(self):
         """Test that missing explode defaults to None during parsing."""
@@ -125,9 +119,7 @@ class TestExplodeIntegration:
         routes = parse_openapi_to_http_routes(openapi_spec)
         parameter = routes[0].parameters[0]
 
-        assert parameter.explode is None, (
-            f"Expected explode=None, got {parameter.explode}"
-        )
+        assert parameter.explode is None, f"Expected explode=None, got {parameter.explode}"
 
     async def test_explode_false_request_serialization(self):
         """Test that explode=false results in comma-separated query parameters in HTTP requests.
@@ -195,9 +187,7 @@ class TestExplodeIntegration:
         assert isinstance(tags_value, str), (
             f"Expected string for explode=false, got {type(tags_value)}"
         )
-        assert tags_value == "red,blue,green", (
-            f"Expected 'red,blue,green', got '{tags_value}'"
-        )
+        assert tags_value == "red,blue,green", f"Expected 'red,blue,green', got '{tags_value}'"
 
     async def test_explode_true_request_serialization(self):
         """Test that explode=true results in separate query parameters in HTTP requests."""

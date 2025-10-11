@@ -140,13 +140,9 @@ class MCPMixin:
             separator: The separator string used between prefix and original name.
                 Defaults to '_'.
         """
-        for method, registration_info in self._get_methods_to_register(
-            _MCP_REGISTRATION_TOOL_ATTR
-        ):
+        for method, registration_info in self._get_methods_to_register(_MCP_REGISTRATION_TOOL_ATTR):
             if prefix:
-                registration_info["name"] = (
-                    f"{prefix}{separator}{registration_info['name']}"
-                )
+                registration_info["name"] = f"{prefix}{separator}{registration_info['name']}"
 
             tool = Tool.from_function(
                 fn=method,
@@ -184,12 +180,8 @@ class MCPMixin:
             _MCP_REGISTRATION_RESOURCE_ATTR
         ):
             if prefix:
-                registration_info["name"] = (
-                    f"{prefix}{separator}{registration_info['name']}"
-                )
-                registration_info["uri"] = (
-                    f"{prefix}{separator}{registration_info['uri']}"
-                )
+                registration_info["name"] = f"{prefix}{separator}{registration_info['name']}"
+                registration_info["uri"] = f"{prefix}{separator}{registration_info['uri']}"
 
             resource = Resource.from_function(
                 fn=method,
@@ -224,9 +216,7 @@ class MCPMixin:
             _MCP_REGISTRATION_PROMPT_ATTR
         ):
             if prefix:
-                registration_info["name"] = (
-                    f"{prefix}{separator}{registration_info['name']}"
-                )
+                registration_info["name"] = f"{prefix}{separator}{registration_info['name']}"
             prompt = Prompt.from_function(
                 fn=method,
                 name=registration_info.get("name"),

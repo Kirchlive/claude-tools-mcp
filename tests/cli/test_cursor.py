@@ -72,10 +72,7 @@ class TestCursorDeeplinkGeneration:
         # Test with spaces and special chars in name
         deeplink = generate_cursor_deeplink("my server (test)", server_config)
 
-        assert (
-            "name=my%20server%20%28test%29" in deeplink
-            or "name=my server (test)" in deeplink
-        )
+        assert "name=my%20server%20%28test%29" in deeplink or "name=my server (test)" in deeplink
 
     def test_generate_deeplink_empty_config(self):
         """Test deeplink generation with minimal config."""

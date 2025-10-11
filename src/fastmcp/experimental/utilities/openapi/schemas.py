@@ -71,9 +71,7 @@ def clean_schema_for_display(schema: JsonSchema | None) -> JsonSchema | None:
     return cleaned
 
 
-def _replace_ref_with_defs(
-    info: dict[str, Any], description: str | None = None
-) -> dict[str, Any]:
+def _replace_ref_with_defs(info: dict[str, Any], description: str | None = None) -> dict[str, Any]:
     """
     Replace openapi $ref with jsonschema $defs recursively.
 
@@ -120,9 +118,7 @@ def _replace_ref_with_defs(
             schema[section][i] = _replace_ref_with_defs(item)
     if additionalProperties := schema.get("additionalProperties"):
         if not isinstance(additionalProperties, bool):
-            schema["additionalProperties"] = _replace_ref_with_defs(
-                additionalProperties
-            )
+            schema["additionalProperties"] = _replace_ref_with_defs(additionalProperties)
     if info.get("description", description) and not schema.get("description"):
         schema["description"] = description
     return schema
@@ -243,9 +239,7 @@ def _combine_schemas_and_map_params(
 
         # Convert refs if needed
         if convert_refs:
-            body_schema = _replace_ref_with_defs(
-                route.request_body.content_schema[content_type]
-            )
+            body_schema = _replace_ref_with_defs(route.request_body.content_schema[content_type])
         else:
             body_schema = route.request_body.content_schema[content_type]
 
@@ -430,9 +424,7 @@ def _combine_schemas_and_map_params(
                     collected_all = len(used_refs) == initial_count
 
                 result["$defs"] = {
-                    name: def_schema
-                    for name, def_schema in all_defs.items()
-                    if name in used_refs
+                    name: def_schema for name, def_schema in all_defs.items() if name in used_refs
                 }
         else:
             # From parser - already converted and pruned
@@ -520,9 +512,7 @@ def extract_output_schema_from_responses(
     if schema is None and response_info.content_schema:
         first_content_type = next(iter(response_info.content_schema))
         schema = response_info.content_schema[first_content_type]
-        logger.debug(
-            f"Using non-JSON content type for output schema: {first_content_type}"
-        )
+        logger.debug(f"Using non-JSON content type for output schema: {first_content_type}")
 
     if not schema or not isinstance(schema, dict):
         return None
@@ -544,9 +534,7 @@ def extract_output_schema_from_responses(
     if openapi_version and openapi_version.startswith("3.0"):
         from .json_schema_converter import convert_openapi_schema_to_json_schema
 
-        output_schema = convert_openapi_schema_to_json_schema(
-            output_schema, openapi_version
-        )
+        output_schema = convert_openapi_schema_to_json_schema(output_schema, openapi_version)
 
     # MCP requires output schemas to be objects. If this schema is not an object,
     # we need to wrap it similar to how ParsedFunction.from_function() does it

@@ -163,9 +163,7 @@ class TestDefaultLogHandler:
 
             await default_log_handler(log_msg)
 
-            mock_logger.info.assert_called_once_with(
-                "Server log: Message without logger", extra={}
-            )
+            mock_logger.info.assert_called_once_with("Server log: Message without logger", extra={})
 
     async def test_default_handler_with_missing_msg(self):
         """Test that default_log_handler handles missing 'msg' gracefully."""

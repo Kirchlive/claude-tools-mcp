@@ -24,9 +24,7 @@ class TimingMiddleware(Middleware):
         ```
     """
 
-    def __init__(
-        self, logger: logging.Logger | None = None, log_level: int = logging.INFO
-    ):
+    def __init__(self, logger: logging.Logger | None = None, log_level: int = logging.INFO):
         """Initialize timing middleware.
 
         Args:
@@ -44,9 +42,7 @@ class TimingMiddleware(Middleware):
         try:
             result = await call_next(context)
             duration_ms = (time.perf_counter() - start_time) * 1000
-            self.logger.log(
-                self.log_level, f"Request {method} completed in {duration_ms:.2f}ms"
-            )
+            self.logger.log(self.log_level, f"Request {method} completed in {duration_ms:.2f}ms")
             return result
         except Exception as e:
             duration_ms = (time.perf_counter() - start_time) * 1000
@@ -76,9 +72,7 @@ class DetailedTimingMiddleware(Middleware):
         ```
     """
 
-    def __init__(
-        self, logger: logging.Logger | None = None, log_level: int = logging.INFO
-    ):
+    def __init__(self, logger: logging.Logger | None = None, log_level: int = logging.INFO):
         """Initialize detailed timing middleware.
 
         Args:
@@ -96,9 +90,7 @@ class DetailedTimingMiddleware(Middleware):
         try:
             result = await call_next(context)
             duration_ms = (time.perf_counter() - start_time) * 1000
-            self.logger.log(
-                self.log_level, f"{operation_name} completed in {duration_ms:.2f}ms"
-            )
+            self.logger.log(self.log_level, f"{operation_name} completed in {duration_ms:.2f}ms")
             return result
         except Exception as e:
             duration_ms = (time.perf_counter() - start_time) * 1000
@@ -108,38 +100,26 @@ class DetailedTimingMiddleware(Middleware):
             )
             raise
 
-    async def on_call_tool(
-        self, context: MiddlewareContext, call_next: CallNext
-    ) -> Any:
+    async def on_call_tool(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Time tool execution."""
         tool_name = getattr(context.message, "name", "unknown")
         return await self._time_operation(context, call_next, f"Tool '{tool_name}'")
 
-    async def on_read_resource(
-        self, context: MiddlewareContext, call_next: CallNext
-    ) -> Any:
+    async def on_read_resource(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Time resource reading."""
         resource_uri = getattr(context.message, "uri", "unknown")
-        return await self._time_operation(
-            context, call_next, f"Resource '{resource_uri}'"
-        )
+        return await self._time_operation(context, call_next, f"Resource '{resource_uri}'")
 
-    async def on_get_prompt(
-        self, context: MiddlewareContext, call_next: CallNext
-    ) -> Any:
+    async def on_get_prompt(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Time prompt retrieval."""
         prompt_name = getattr(context.message, "name", "unknown")
         return await self._time_operation(context, call_next, f"Prompt '{prompt_name}'")
 
-    async def on_list_tools(
-        self, context: MiddlewareContext, call_next: CallNext
-    ) -> Any:
+    async def on_list_tools(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Time tool listing."""
         return await self._time_operation(context, call_next, "List tools")
 
-    async def on_list_resources(
-        self, context: MiddlewareContext, call_next: CallNext
-    ) -> Any:
+    async def on_list_resources(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Time resource listing."""
         return await self._time_operation(context, call_next, "List resources")
 
@@ -149,8 +129,6 @@ class DetailedTimingMiddleware(Middleware):
         """Time resource template listing."""
         return await self._time_operation(context, call_next, "List resource templates")
 
-    async def on_list_prompts(
-        self, context: MiddlewareContext, call_next: CallNext
-    ) -> Any:
+    async def on_list_prompts(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Time prompt listing."""
         return await self._time_operation(context, call_next, "List prompts")

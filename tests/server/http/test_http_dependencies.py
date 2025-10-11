@@ -57,9 +57,7 @@ def sse_server() -> Generator[str, None, None]:
 async def test_http_headers_resource_shttp(shttp_server: str):
     """Test getting HTTP headers from the server."""
     async with Client(
-        transport=StreamableHttpTransport(
-            shttp_server, headers={"X-DEMO-HEADER": "ABC"}
-        )
+        transport=StreamableHttpTransport(shttp_server, headers={"X-DEMO-HEADER": "ABC"})
     ) as client:
         raw_result = await client.read_resource("request://headers")
         json_result = json.loads(raw_result[0].text)  # type: ignore[attr-defined]
@@ -81,9 +79,7 @@ async def test_http_headers_resource_sse(sse_server: str):
 async def test_http_headers_tool_shttp(shttp_server: str):
     """Test getting HTTP headers from the server."""
     async with Client(
-        transport=StreamableHttpTransport(
-            shttp_server, headers={"X-DEMO-HEADER": "ABC"}
-        )
+        transport=StreamableHttpTransport(shttp_server, headers={"X-DEMO-HEADER": "ABC"})
     ) as client:
         result = await client.call_tool("get_headers_tool")
         assert "x-demo-header" in result.data
@@ -102,9 +98,7 @@ async def test_http_headers_tool_sse(sse_server: str):
 async def test_http_headers_prompt_shttp(shttp_server: str):
     """Test getting HTTP headers from the server."""
     async with Client(
-        transport=StreamableHttpTransport(
-            shttp_server, headers={"X-DEMO-HEADER": "ABC"}
-        )
+        transport=StreamableHttpTransport(shttp_server, headers={"X-DEMO-HEADER": "ABC"})
     ) as client:
         result = await client.get_prompt("get_headers_prompt")
         json_result = json.loads(result.messages[0].content.text)  # type: ignore[attr-defined]

@@ -32,9 +32,7 @@ class RecordingMiddleware(Middleware):
         """Dynamically create recording methods for any on_* method."""
         if name.startswith("on_"):
 
-            async def record_and_call(
-                context: MiddlewareContext, call_next: Callable
-            ) -> Any:
+            async def record_and_call(context: MiddlewareContext, call_next: Callable) -> Any:
                 result = await call_next(context)
 
                 self.calls.append(Recording(hook=name, context=context, result=result))
@@ -45,9 +43,7 @@ class RecordingMiddleware(Middleware):
 
         return super().__getattribute__(name)
 
-    def get_calls(
-        self, method: str | None = None, hook: str | None = None
-    ) -> list[Recording]:
+    def get_calls(self, method: str | None = None, hook: str | None = None) -> list[Recording]:
         """
         Get all recorded calls for a specific method or hook.
         Args:
@@ -91,8 +87,7 @@ class RecordingMiddleware(Middleware):
 
         if times is not None:
             assert actual_times == times, (
-                f"Expected {times} calls for {identifier}, "
-                f"but was called {actual_times} times"
+                f"Expected {times} calls for {identifier}, but was called {actual_times} times"
             )
         elif at_least is not None:
             assert actual_times >= at_least, (
@@ -167,9 +162,7 @@ def mcp_server(recording_middleware):
 
 
 class TestMiddlewareHooks:
-    async def test_call_tool(
-        self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware
-    ):
+    async def test_call_tool(self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware):
         async with Client(mcp_server) as client:
             await client.call_tool("add", {"a": 1, "b": 2})
 
@@ -203,9 +196,7 @@ class TestMiddlewareHooks:
         assert recording_middleware.assert_called(hook="on_request", at_least=1)
         assert recording_middleware.assert_called(hook="on_read_resource", at_least=1)
 
-    async def test_get_prompt(
-        self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware
-    ):
+    async def test_get_prompt(self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware):
         async with Client(mcp_server) as client:
             await client.get_prompt("test_prompt", {"x": "test"})
 
@@ -215,9 +206,7 @@ class TestMiddlewareHooks:
         assert recording_middleware.assert_called(hook="on_request", at_least=1)
         assert recording_middleware.assert_called(hook="on_get_prompt", at_least=1)
 
-    async def test_list_tools(
-        self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware
-    ):
+    async def test_list_tools(self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware):
         async with Client(mcp_server) as client:
             await client.list_tools()
 
@@ -258,19 +247,13 @@ class TestMiddlewareHooks:
             await client.list_resource_templates()
 
         assert recording_middleware.assert_called(at_least=3)
-        assert recording_middleware.assert_called(
-            method="resources/templates/list", at_least=3
-        )
+        assert recording_middleware.assert_called(method="resources/templates/list", at_least=3)
         assert recording_middleware.assert_called(hook="on_message", at_least=1)
         assert recording_middleware.assert_called(hook="on_request", at_least=1)
-        assert recording_middleware.assert_called(
-            hook="on_list_resource_templates", at_least=1
-        )
+        assert recording_middleware.assert_called(hook="on_list_resource_templates", at_least=1)
 
         # Verify the middleware receives a list of resource templates
-        list_templates_calls = recording_middleware.get_calls(
-            hook="on_list_resource_templates"
-        )
+        list_templates_calls = recording_middleware.get_calls(hook="on_list_resource_templates")
         assert len(list_templates_calls) > 0
         result = list_templates_calls[0].result
         assert isinstance(result, list)
@@ -293,9 +276,7 @@ class TestMiddlewareHooks:
         result = list_prompts_calls[0].result
         assert isinstance(result, list)
 
-    async def test_initialize(
-        self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware
-    ):
+    async def test_initialize(self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware):
         async with Client(mcp_server) as client:
             await client.ping()
 
@@ -366,9 +347,7 @@ class TestMiddlewareHooks:
         """Test that middleware can filter resource templates."""
 
         class FilteringMiddleware(Middleware):
-            async def on_list_resource_templates(
-                self, context: MiddlewareContext, call_next
-            ):
+            async def on_list_resource_templates(self, context: MiddlewareContext, call_next):
                 result = await call_next(context)
                 # Filter out templates with "private" tag
                 filtered_templates = [
@@ -401,9 +380,7 @@ class TestMiddlewareHooks:
             async def on_list_prompts(self, context: MiddlewareContext, call_next):
                 result = await call_next(context)
                 # Filter out prompts with "private" tag
-                filtered_prompts = [
-                    prompt for prompt in result if "private" not in prompt.tags
-                ]
+                filtered_prompts = [prompt for prompt in result if "private" not in prompt.tags]
                 return filtered_prompts
 
         server = FastMCP("TestServer")
@@ -736,30 +713,20 @@ class TestNestedMiddlewareHooks:
             await client.list_resource_templates()
 
         assert recording_middleware.assert_called(at_least=3)
-        assert recording_middleware.assert_called(
-            method="resources/templates/list", at_least=3
-        )
+        assert recording_middleware.assert_called(method="resources/templates/list", at_least=3)
         assert recording_middleware.assert_called(hook="on_message", at_least=1)
         assert recording_middleware.assert_called(hook="on_request", at_least=1)
-        assert recording_middleware.assert_called(
-            hook="on_list_resource_templates", at_least=1
-        )
+        assert recording_middleware.assert_called(hook="on_list_resource_templates", at_least=1)
 
         assert nested_middleware.assert_called(at_least=3)
-        assert nested_middleware.assert_called(
-            method="resources/templates/list", at_least=3
-        )
+        assert nested_middleware.assert_called(method="resources/templates/list", at_least=3)
         assert nested_middleware.assert_called(hook="on_message", at_least=1)
         assert nested_middleware.assert_called(hook="on_request", at_least=1)
-        assert nested_middleware.assert_called(
-            hook="on_list_resource_templates", at_least=1
-        )
+        assert nested_middleware.assert_called(hook="on_list_resource_templates", at_least=1)
 
 
 class TestProxyServer:
-    async def test_call_tool(
-        self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware
-    ):
+    async def test_call_tool(self, mcp_server: FastMCP, recording_middleware: RecordingMiddleware):
         # proxy server will have its tools listed as well as called in order to
         # run the `should_enable_component` hook prior to the call.
         proxy_server = FastMCP.as_proxy(mcp_server, name="Proxy Server")
@@ -796,7 +763,7 @@ class TestProxyServer:
         async with Client(proxy_server) as client:
             await client.list_tools()
 
-        assert TAGS == [{"add-tool"}, set(), set(), set()]
+        assert [{"add-tool"}, set(), set(), set()] == TAGS
 
 
 class TestToolCallDenial:
@@ -859,9 +826,7 @@ class TestToolCallDenial:
                 # Deny tools that start with "admin_"
                 if tool_name.startswith("admin_"):
                     denied_tools.add(tool_name)
-                    raise ToolError(
-                        f"Access denied: {tool_name} requires admin privileges"
-                    )
+                    raise ToolError(f"Access denied: {tool_name} requires admin privileges")
 
                 return await call_next(context)
 
@@ -896,9 +861,7 @@ class TestToolCallDenial:
             assert "requires admin privileges" in str(exc_info.value)
 
             with pytest.raises(ToolError) as exc_info:
-                await client.call_tool(
-                    "admin_config", {"setting": "debug", "value": "true"}
-                )
+                await client.call_tool("admin_config", {"setting": "debug", "value": "true"})
             assert "requires admin privileges" in str(exc_info.value)
 
         # Verify both admin tools were denied

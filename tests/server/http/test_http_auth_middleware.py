@@ -25,9 +25,7 @@ class TestStreamableHTTPAppResourceMetadataURL:
         )
         return provider
 
-    def test_require_auth_middleware_receives_resource_metadata_url(
-        self, bearer_auth_provider
-    ):
+    def test_require_auth_middleware_receives_resource_metadata_url(self, bearer_auth_provider):
         server = FastMCP(name="TestServer")
 
         app = create_streamable_http_app(
@@ -65,9 +63,7 @@ class TestStreamableHTTPAppResourceMetadataURL:
             == "https://resource.example.com/.well-known/oauth-protected-resource"
         )
 
-    def test_no_auth_provider_mounts_without_require_auth_middleware(
-        self, rsa_key_pair
-    ):
+    def test_no_auth_provider_mounts_without_require_auth_middleware(self, rsa_key_pair):
         server = FastMCP(name="TestServer")
         app = create_streamable_http_app(
             server=server,

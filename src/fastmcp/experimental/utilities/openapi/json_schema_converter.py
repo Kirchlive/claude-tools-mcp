@@ -100,9 +100,7 @@ def convert_openapi_schema_to_json_schema(
 
     # Step 4: Handle readOnly/writeOnly property removal
     if remove_read_only or remove_write_only:
-        result = _filter_properties_by_access(
-            result, remove_read_only, remove_write_only
-        )
+        result = _filter_properties_by_access(result, remove_read_only, remove_write_only)
 
     # Step 5: Recursively process nested schemas
     for field_name, field_type in RECURSIVE_FIELDS.items():
@@ -184,8 +182,7 @@ def _has_read_only_properties(schema: dict[str, Any]) -> bool:
     if "properties" not in schema:
         return False
     return any(
-        isinstance(prop, dict) and prop.get("readOnly")
-        for prop in schema["properties"].values()
+        isinstance(prop, dict) and prop.get("readOnly") for prop in schema["properties"].values()
     )
 
 
@@ -194,8 +191,7 @@ def _has_write_only_properties(schema: dict[str, Any]) -> bool:
     if "properties" not in schema:
         return False
     return any(
-        isinstance(prop, dict) and prop.get("writeOnly")
-        for prop in schema["properties"].values()
+        isinstance(prop, dict) and prop.get("writeOnly") for prop in schema["properties"].values()
     )
 
 
@@ -215,10 +211,7 @@ def _needs_recursive_processing(
                     for prop_schema in schema[field_name].values():
                         if isinstance(prop_schema, dict):
                             nested_needs_conversion = (
-                                any(
-                                    field in prop_schema
-                                    for field in OPENAPI_SPECIFIC_FIELDS
-                                )
+                                any(field in prop_schema for field in OPENAPI_SPECIFIC_FIELDS)
                                 or (remove_read_only and prop_schema.get("readOnly"))
                                 or (remove_write_only and prop_schema.get("writeOnly"))
                                 or (convert_one_of_to_any_of and "oneOf" in prop_schema)
@@ -235,18 +228,9 @@ def _needs_recursive_processing(
                 else:
                     # Check if nested schema needs conversion
                     nested_needs_conversion = (
-                        any(
-                            field in schema[field_name]
-                            for field in OPENAPI_SPECIFIC_FIELDS
-                        )
-                        or (
-                            remove_read_only
-                            and _has_read_only_properties(schema[field_name])
-                        )
-                        or (
-                            remove_write_only
-                            and _has_write_only_properties(schema[field_name])
-                        )
+                        any(field in schema[field_name] for field in OPENAPI_SPECIFIC_FIELDS)
+                        or (remove_read_only and _has_read_only_properties(schema[field_name]))
+                        or (remove_write_only and _has_write_only_properties(schema[field_name]))
                         or (convert_one_of_to_any_of and "oneOf" in schema[field_name])
                         or _needs_recursive_processing(
                             schema[field_name],
@@ -306,9 +290,7 @@ def _filter_properties_by_access(
 
     # Clean up required array if properties were removed
     if "required" in result and filtered_properties:
-        result["required"] = [
-            prop for prop in result["required"] if prop in filtered_properties
-        ]
+        result["required"] = [prop for prop in result["required"] if prop in filtered_properties]
         if not result["required"]:
             result.pop("required")
 

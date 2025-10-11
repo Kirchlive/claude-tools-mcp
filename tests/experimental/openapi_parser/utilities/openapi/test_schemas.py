@@ -281,9 +281,7 @@ class TestSchemaProcessing:
         assert nested_prop["$ref"] == "#/$defs/Nested"
 
         # Check array item property
-        array_item_prop = result["properties"]["items"]["items"]["properties"][
-            "ref_prop"
-        ]
+        array_item_prop = result["properties"]["items"]["items"]["properties"]["ref_prop"]
         assert array_item_prop["$ref"] == "#/$defs/RefProp"
 
     def test_replace_ref_with_defs_in_additional_properties(self):
@@ -395,9 +393,7 @@ class TestSchemaProcessing:
             method="POST",
             operation_id="test_collision",
             parameters=[
-                ParameterInfo(
-                    name="id", location="path", required=True, schema={"type": "string"}
-                ),
+                ParameterInfo(name="id", location="path", required=True, schema={"type": "string"}),
                 ParameterInfo(
                     name="name",
                     location="query",
@@ -440,18 +436,12 @@ class TestSchemaProcessing:
         assert len(name_keys) >= 3  # Query name, header name, and body name
 
         # Check that locations are correctly mapped
-        path_params = [
-            key for key, mapping in param_map.items() if mapping["location"] == "path"
-        ]
-        query_params = [
-            key for key, mapping in param_map.items() if mapping["location"] == "query"
-        ]
+        path_params = [key for key, mapping in param_map.items() if mapping["location"] == "path"]
+        query_params = [key for key, mapping in param_map.items() if mapping["location"] == "query"]
         header_params = [
             key for key, mapping in param_map.items() if mapping["location"] == "header"
         ]
-        body_params = [
-            key for key, mapping in param_map.items() if mapping["location"] == "body"
-        ]
+        body_params = [key for key, mapping in param_map.items() if mapping["location"] == "body"]
 
         assert len(path_params) == 1
         assert len(query_params) == 1
@@ -484,9 +474,7 @@ class TestEdgeCases:
             method="GET",
             operation_id="test_get",
             parameters=[
-                ParameterInfo(
-                    name="id", location="path", required=True, schema={"type": "string"}
-                ),
+                ParameterInfo(name="id", location="path", required=True, schema={"type": "string"}),
                 ParameterInfo(
                     name="filter",
                     location="query",
@@ -576,9 +564,7 @@ class TestEdgeCases:
 
         # Should use the first content type found
         properties = combined_schema["properties"]
-        assert (
-            len(properties) > 0
-        )  # Should have some properties from one of the content types
+        assert len(properties) > 0  # Should have some properties from one of the content types
 
     def test_oneof_reference_preserved(self):
         """Test that schemas referenced in oneOf are preserved."""

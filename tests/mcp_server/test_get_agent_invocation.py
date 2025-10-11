@@ -11,11 +11,12 @@ the deprecated invoke_agent tool. It supports multiple response formats:
 import pytest
 
 from fastmcp import Client, FastMCP
-from mcp_server.tools.get_agent_invocation import _read_agent_file, get_agent_invocation
+from mcp_server.tools.agent_utils import AgentUtilities
+from mcp_server.tools.get_agent_invocation import get_agent_invocation
 
 
 class TestReadAgentFile:
-    """Test agent file reading and parsing (_read_agent_file helper)."""
+    """Test agent file reading and parsing (AgentUtilities.read_agent_file helper)."""
 
     def test_read_valid_agent_file(self, tmp_path, monkeypatch):
         """Test reading a valid agent file with all parameters."""
@@ -39,7 +40,7 @@ You are a test agent.
 
         (agents_dir / "test-agent.md").write_text(agent_content)
 
-        frontmatter, system_prompt = _read_agent_file("test-agent")
+        frontmatter, system_prompt = AgentUtilities.read_agent_file("test-agent")
 
         assert frontmatter["name"] == "test-agent"
         assert frontmatter["description"] == "Test agent description"
@@ -56,7 +57,7 @@ You are a test agent.
         agents_dir.mkdir(parents=True)
 
         with pytest.raises(FileNotFoundError, match="Agent 'nonexistent' not found"):
-            _read_agent_file("nonexistent")
+            AgentUtilities.read_agent_file("nonexistent")
 
     def test_read_agent_file_missing_frontmatter(self, tmp_path, monkeypatch):
         """Test reading agent file without frontmatter raises ValueError."""
@@ -68,8 +69,8 @@ You are a test agent.
         agent_content = "This is just a markdown file without YAML frontmatter."
         (agents_dir / "no-frontmatter.md").write_text(agent_content)
 
-        with pytest.raises(ValueError, match="missing frontmatter"):
-            _read_agent_file("no-frontmatter")
+        with pytest.raises(ValueError, match="Invalid agent file format"):
+            AgentUtilities.read_agent_file("no-frontmatter")
 
     def test_read_agent_file_invalid_yaml(self, tmp_path, monkeypatch):
         """Test reading agent file with invalid YAML raises ValueError."""
@@ -87,8 +88,8 @@ System prompt"""
 
         (agents_dir / "bad-yaml.md").write_text(agent_content)
 
-        with pytest.raises(ValueError, match="Invalid YAML in agent 'bad-yaml'"):
-            _read_agent_file("bad-yaml")
+        with pytest.raises(ValueError, match="Failed to parse YAML frontmatter"):
+            AgentUtilities.read_agent_file("bad-yaml")
 
     def test_read_agent_file_empty(self, tmp_path, monkeypatch):
         """Test reading empty agent file raises ValueError."""
@@ -99,8 +100,8 @@ System prompt"""
 
         (agents_dir / "empty.md").write_text("")
 
-        with pytest.raises(ValueError, match="missing frontmatter"):
-            _read_agent_file("empty")
+        with pytest.raises(ValueError, match="Invalid agent file format"):
+            AgentUtilities.read_agent_file("empty")
 
     def test_read_agent_file_unicode(self, tmp_path, monkeypatch):
         """Test reading agent file with unicode characters."""
@@ -118,7 +119,7 @@ System prompt with emoji 🚀 and unicode 世界"""
 
         (agents_dir / "unicode-agent.md").write_text(agent_content)
 
-        frontmatter, system_prompt = _read_agent_file("unicode-agent")
+        frontmatter, system_prompt = AgentUtilities.read_agent_file("unicode-agent")
 
         assert "你好" in frontmatter["description"]
         assert "🚀" in system_prompt

@@ -66,9 +66,7 @@ def fastapi_app() -> FastAPI:
         status: ItemStatus | None = Query(None, description="Filter items by status"),
     ):
         """List all items with pagination and optional status filtering."""
-        fake_items = [
-            {"name": f"Item {i}", "price": float(i)} for i in range(skip, skip + limit)
-        ]
+        fake_items = [{"name": f"Item {i}", "price": float(i)} for i in range(skip, skip + limit)]
         if status:
             fake_items = [item for item in fake_items if item.get("status") == status]
         return fake_items
@@ -95,9 +93,7 @@ def fastapi_app() -> FastAPI:
     )
     async def get_item(
         item_id: int = Path(..., description="The ID of the item to retrieve"),
-        include_tax: bool = Query(
-            False, description="Whether to include tax information"
-        ),
+        include_tax: bool = Query(False, description="Whether to include tax information"),
     ):
         """Get details about a specific item."""
         item = {
@@ -208,9 +204,7 @@ def fastapi_app() -> FastAPI:
                                 }
                             },
                         },
-                        "responses": {
-                            "200": {"description": "Webhook processed successfully"}
-                        },
+                        "responses": {"200": {"description": "Webhook processed successfully"}},
                     }
                 }
             }
@@ -457,19 +451,13 @@ def test_tag_consistency_across_related_endpoints(route_map):
         "delete_item",
     ]
     for endpoint in item_endpoints:
-        assert "items" in route_map[endpoint].tags, (
-            f"Endpoint {endpoint} should have 'items' tag"
-        )
+        assert "items" in route_map[endpoint].tags, f"Endpoint {endpoint} should have 'items' tag"
 
     # Tag-related endpoints should have both "items" and "tags" tags
     tag_endpoints = ["update_item_tags", "get_item_tag"]
     for endpoint in tag_endpoints:
-        assert "items" in route_map[endpoint].tags, (
-            f"Endpoint {endpoint} should have 'items' tag"
-        )
-        assert "tags" in route_map[endpoint].tags, (
-            f"Endpoint {endpoint} should have 'tags' tag"
-        )
+        assert "items" in route_map[endpoint].tags, f"Endpoint {endpoint} should have 'items' tag"
+        assert "tags" in route_map[endpoint].tags, f"Endpoint {endpoint} should have 'tags' tag"
 
 
 def test_tag_order_preservation(fastapi_app):
@@ -492,9 +480,7 @@ def test_tag_order_preservation(fastapi_app):
     assert test_route is not None
 
     # Check tag order is preserved
-    assert test_route.tags == ["first", "second", "third"], (
-        "Tag order should be preserved"
-    )
+    assert test_route.tags == ["first", "second", "third"], "Tag order should be preserved"
 
 
 def test_duplicate_tags_handling(fastapi_app):

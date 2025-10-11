@@ -146,9 +146,7 @@ class TestAddTools:
 
     def test_add_lambda_with_no_name(self):
         manager = ToolManager()
-        with pytest.raises(
-            ValueError, match="You must provide a name for lambda functions"
-        ):
+        with pytest.raises(ValueError, match="You must provide a name for lambda functions"):
             tool = Tool.from_function(lambda x: x)
             manager.add_tool(tool)
 
@@ -277,9 +275,7 @@ class TestListTools:
         tool = Tool.from_function(add)
         tool_manager.add_tool(tool)
 
-        tool_manager.add_tool_transformation(
-            "add", ToolTransformConfig(name="add_transformed")
-        )
+        tool_manager.add_tool_transformation("add", ToolTransformConfig(name="add_transformed"))
         tools = await tool_manager.list_tools()
         tools_by_name = {tool.name: tool for tool in tools}
         assert "add_transformed" in tools_by_name
@@ -299,9 +295,7 @@ class TestListTools:
 
         tool_manager.add_tool_transformation(
             "add",
-            ToolTransformConfig(
-                name="add_transformed", description=None, tags={"enabled_tools"}
-            ),
+            ToolTransformConfig(name="add_transformed", description=None, tags={"enabled_tools"}),
         )
         tools = await tool_manager.list_tools()
         tools_by_name = {tool.name: tool for tool in tools}
@@ -380,16 +374,12 @@ class TestToolTags:
         manager.add_tool(tool3)
 
         # Check if we can filter by tags when listing tools
-        math_tools = [
-            tool for tool in (await manager.get_tools()).values() if "math" in tool.tags
-        ]
+        math_tools = [tool for tool in (await manager.get_tools()).values() if "math" in tool.tags]
         assert len(math_tools) == 2
         assert {tool.name for tool in math_tools} == {"math_tool", "mixed_tool"}
 
         utility_tools = [
-            tool
-            for tool in (await manager.get_tools()).values()
-            if "utility" in tool.tags
+            tool for tool in (await manager.get_tools()).values() if "utility" in tool.tags
         ]
         assert len(utility_tools) == 2
         assert {tool.name for tool in utility_tools} == {"string_tool", "mixed_tool"}
@@ -497,12 +487,8 @@ class TestCallTools:
                 description=None,
                 tags={"enabled_tools"},
                 arguments={
-                    "a": ArgTransformConfig(
-                        name="a_transformed", description=None, default=1
-                    ),
-                    "b": ArgTransformConfig(
-                        name="b_transformed", description=None, default=2
-                    ),
+                    "a": ArgTransformConfig(name="a_transformed", description=None, default=1),
+                    "b": ArgTransformConfig(name="b_transformed", description=None, default=2),
                 },
             ),
         )
@@ -573,9 +559,7 @@ class TestCallTools:
 
         # Adjacent non-MCP list items are combined into single content block
         assert len(result.content) == 1
-        assert result.content == snapshot(
-            [TextContent(type="text", text='["rex","gertrude"]')]
-        )
+        assert result.content == snapshot([TextContent(type="text", text='["rex","gertrude"]')])
         assert result.structured_content == snapshot({"result": ["rex", "gertrude"]})
 
     async def test_call_tool_with_custom_serializer(self):
@@ -811,9 +795,7 @@ class TestContextHandling:
         context = Context(fastmcp=mcp)
 
         async with context:
-            with pytest.raises(
-                ToolError, match="Error calling tool 'tool_with_context'"
-            ):
+            with pytest.raises(ToolError, match="Error calling tool 'tool_with_context'"):
                 await manager.call_tool("tool_with_context", {"x": 42})
 
 
@@ -1047,7 +1029,5 @@ class TestMountedComponentsRaiseOnLoadError:
         # Use temporary settings context manager
         with temporary_settings(mounted_components_raise_on_load_error=True):
             # Should raise the exception
-            with pytest.raises(
-                AttributeError, match="'str' object has no attribute 'server'"
-            ):
+            with pytest.raises(AttributeError, match="'str' object has no attribute 'server'"):
                 await parent_mcp._tool_manager.list_tools()

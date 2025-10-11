@@ -98,9 +98,7 @@ class TestRemoteAuthProvider:
             base_url="https://api.example.com",
         )
 
-        metadata_url = provider._get_resource_url(
-            "/.well-known/oauth-protected-resource"
-        )
+        metadata_url = provider._get_resource_url("/.well-known/oauth-protected-resource")
         assert metadata_url == AnyHttpUrl(
             "https://api.example.com/.well-known/oauth-protected-resource"
         )
@@ -120,9 +118,7 @@ class TestRemoteAuthProvider:
             base_url="https://api.example.com/v1/",
         )
 
-        metadata_url = provider._get_resource_url(
-            "/.well-known/oauth-protected-resource"
-        )
+        metadata_url = provider._get_resource_url("/.well-known/oauth-protected-resource")
         assert metadata_url == AnyHttpUrl(
             "https://api.example.com/v1/.well-known/oauth-protected-resource"
         )
@@ -142,9 +138,7 @@ class TestRemoteAuthProvider:
             base_url="https://api.example.com/",
         )
 
-        metadata_url = provider._get_resource_url(
-            "/.well-known/oauth-protected-resource"
-        )
+        metadata_url = provider._get_resource_url("/.well-known/oauth-protected-resource")
         assert metadata_url == AnyHttpUrl(
             "https://api.example.com/.well-known/oauth-protected-resource"
         )
@@ -184,9 +178,7 @@ class TestRemoteAuthProviderIntegration:
             base_url=base_url,
         )
 
-    async def test_protected_resource_metadata_endpoint_status_code(
-        self, basic_auth_provider
-    ):
+    async def test_protected_resource_metadata_endpoint_status_code(self, basic_auth_provider):
         """Test that the protected resource metadata endpoint returns 200."""
         mcp = FastMCP("test-server", auth=basic_auth_provider)
         mcp_http_app = mcp.http_app()
@@ -443,9 +435,7 @@ class TestRemoteAuthProviderIntegration:
             token_verifier=token_verifier,
             authorization_servers=[AnyHttpUrl("https://accounts.google.com")],
             base_url="https://my-server.com",
-            resource_documentation=AnyHttpUrl(
-                "https://doc.my-server.com/resource-docs"
-            ),
+            resource_documentation=AnyHttpUrl("https://doc.my-server.com/resource-docs"),
         )
 
         mcp = FastMCP("test-server", auth=auth_provider)
@@ -461,7 +451,4 @@ class TestRemoteAuthProviderIntegration:
             data = response.json()
 
             # The RemoteAuthProvider correctly returns the resource_documentation
-            assert (
-                data["resource_documentation"]
-                == "https://doc.my-server.com/resource-docs"
-            )
+            assert data["resource_documentation"] == "https://doc.my-server.com/resource-docs"

@@ -22,20 +22,14 @@ from fastmcp.server.middleware.logging import (
 from fastmcp.server.middleware.middleware import CallNext, MiddlewareContext
 from fastmcp.utilities.tests import caplog_for_fastmcp
 
-FIXED_DATE = datetime.datetime(2023, 1, 1, tzinfo=datetime.timezone.utc)
+FIXED_DATE = datetime.datetime(2023, 1, 1, tzinfo=datetime.UTC)
 
 T = TypeVar("T")
 
 
-def get_log_lines(
-    caplog: pytest.LogCaptureFixture, module: str | None = None
-) -> list[str]:
+def get_log_lines(caplog: pytest.LogCaptureFixture, module: str | None = None) -> list[str]:
     """Get log lines from a caplog fixture."""
-    return [
-        record.message
-        for record in caplog.records
-        if (module or "logging") in record.name
-    ]
+    return [record.message for record in caplog.records if (module or "logging") in record.name]
 
 
 def new_mock_context(
@@ -57,9 +51,7 @@ def new_mock_context(
 @pytest.fixture(autouse=True)
 def mock_duration_ms() -> Generator[float, None]:
     """Mock duration_ms."""
-    patched = patch(
-        "fastmcp.server.middleware.logging._get_duration_ms", return_value=0.02
-    )
+    patched = patch("fastmcp.server.middleware.logging._get_duration_ms", return_value=0.02)
     patched.start()
     yield
     patched.stop()
@@ -131,9 +123,7 @@ class TestStructuredLoggingMiddleware:
                 }
             )
 
-        def test_create_message_with_payloads(
-            self, mock_context: MiddlewareContext[Any]
-        ):
+        def test_create_message_with_payloads(self, mock_context: MiddlewareContext[Any]):
             """Test message formatting with payloads."""
             middleware = StructuredLoggingMiddleware(include_payloads=True)
 
@@ -241,13 +231,9 @@ class TestLoggingMiddleware:
         message = middleware._create_before_message(mock_context)
         formatted = middleware._format_message(message)
 
-        assert formatted == snapshot(
-            "event=request_start method=test_method source=client"
-        )
+        assert formatted == snapshot("event=request_start method=test_method source=client")
 
-    def test_create_before_message_long_payload(
-        self, mock_context: MiddlewareContext[Any]
-    ):
+    def test_create_before_message_long_payload(self, mock_context: MiddlewareContext[Any]):
         """Test message formatting with long payload truncation."""
         middleware = LoggingMiddleware(include_payloads=True, max_payload_length=10)
 
@@ -491,9 +477,7 @@ class TestLoggingMiddlewareIntegration:
         with caplog_for_fastmcp(caplog):
             with caplog.at_level(logging.INFO):
                 async with Client(logging_server) as client:
-                    await client.call_tool(
-                        name="simple_operation", arguments={"data": "test_data"}
-                    )
+                    await client.call_tool(name="simple_operation", arguments={"data": "test_data"})
                     await client.call_tool(
                         name="complex_operation",
                         arguments={"items": ["a", "b", "c"], "mode": "batch"},
@@ -519,9 +503,7 @@ class TestLoggingMiddlewareIntegration:
             async with Client(logging_server) as client:
                 # This should fail and be logged
                 with pytest.raises(Exception):
-                    await client.call_tool(
-                        "operation_with_error", {"should_fail": True}
-                    )
+                    await client.call_tool("operation_with_error", {"should_fail": True})
 
         log_text = caplog.text
 
@@ -564,9 +546,7 @@ class TestLoggingMiddlewareIntegration:
 
         with caplog_for_fastmcp(caplog):
             async with Client(logging_server) as client:
-                await client.call_tool(
-                    name="simple_operation", arguments={"data": "json_test"}
-                )
+                await client.call_tool(name="simple_operation", arguments={"data": "json_test"})
 
         assert get_log_lines(caplog) == snapshot(
             [
@@ -588,9 +568,7 @@ class TestLoggingMiddlewareIntegration:
             with caplog.at_level(logging.INFO):
                 async with Client(logging_server) as client:
                     with pytest.raises(Exception):
-                        await client.call_tool(
-                            "operation_with_error", {"should_fail": True}
-                        )
+                        await client.call_tool("operation_with_error", {"should_fail": True})
 
         assert get_log_lines(caplog) == snapshot(
             [
@@ -636,9 +614,7 @@ class TestLoggingMiddlewareIntegration:
             ]
         )
 
-    async def test_logging_middleware_custom_configuration(
-        self, logging_server: FastMCP
-    ):
+    async def test_logging_middleware_custom_configuration(self, logging_server: FastMCP):
         """Test logging middleware with custom logger configuration."""
         import io
         import logging

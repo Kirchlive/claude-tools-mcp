@@ -175,9 +175,7 @@ class TestDirectArraySchemas:
             parameters=[],
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"type": "string", "title": "Message"}
-                },
+                content_schema={"application/json": {"type": "string", "title": "Message"}},
             ),
         )
 
@@ -309,9 +307,7 @@ class TestDirectArraySchemas:
             parameters=[],
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/UserCreate"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/UserCreate"}},
             ),
         )
 

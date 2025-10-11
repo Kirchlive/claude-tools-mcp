@@ -62,9 +62,7 @@ async def test_elicitation_accept_content(fastmcp_server):
         # Mock user providing their name
         return ElicitResult(action="accept", content=response_type(name="Alice"))
 
-    async with Client(
-        fastmcp_server, elicitation_handler=elicitation_handler
-    ) as client:
+    async with Client(fastmcp_server, elicitation_handler=elicitation_handler) as client:
         result = await client.call_tool("ask_for_name")
         assert result.data == "Hello, Alice!"
 
@@ -75,9 +73,7 @@ async def test_elicitation_decline(fastmcp_server):
     async def elicitation_handler(message, response_type, params, ctx):
         return ElicitResult(action="decline")
 
-    async with Client(
-        fastmcp_server, elicitation_handler=elicitation_handler
-    ) as client:
+    async with Client(fastmcp_server, elicitation_handler=elicitation_handler) as client:
         result = await client.call_tool("ask_for_name")
         assert result.data == "No name provided."
 
@@ -122,9 +118,7 @@ async def test_elicitation_cancel_action():
 
     @mcp.tool
     async def ask_for_optional_info(context: Context) -> str:
-        result = await context.elicit(
-            message="Optional: What's your age?", response_type=int
-        )
+        result = await context.elicit(message="Optional: What's your age?", response_type=int)
         if result.action == "cancel":
             return "Request was canceled"
         elif result.action == "accept":
@@ -150,9 +144,7 @@ class TestScalarResponseTypes:
             result = await context.elicit(message="", response_type=None)
             return result.data  # type: ignore[attr-defined]
 
-        async def elicitation_handler(
-            message, response_type, params: ElicitRequestParams, ctx
-        ):
+        async def elicitation_handler(message, response_type, params: ElicitRequestParams, ctx):
             assert params.requestedSchema == {"type": "object", "properties": {}}
             assert response_type is None
             return ElicitResult(action="accept")
@@ -170,9 +162,7 @@ class TestScalarResponseTypes:
             result = await context.elicit(message="", response_type=None)
             return result.data  # type: ignore[attr-defined]
 
-        async def elicitation_handler(
-            message, response_type, params: ElicitRequestParams, ctx
-        ):
+        async def elicitation_handler(message, response_type, params: ElicitRequestParams, ctx):
             return ElicitResult(action="accept", content={})
 
         async with Client(mcp, elicitation_handler=elicitation_handler) as client:
@@ -192,9 +182,7 @@ class TestScalarResponseTypes:
             return ElicitResult(action="accept", content={"value": "hello"})
 
         async with Client(mcp, elicitation_handler=elicitation_handler) as client:
-            with pytest.raises(
-                ToolError, match="Elicitation expected an empty response"
-            ):
+            with pytest.raises(ToolError, match="Elicitation expected an empty response"):
                 await client.call_tool("my_tool", {})
 
     async def test_elicitation_str_response(self):
@@ -345,9 +333,7 @@ async def test_elicitation_multiple_calls():
     @mcp.tool
     async def multi_step_form(context: Context) -> str:
         # First question
-        name_result = await context.elicit(
-            message="What's your name?", response_type=str
-        )
+        name_result = await context.elicit(message="What's your name?", response_type=str)
 
         assert isinstance(name_result, AcceptedElicitation)
 
@@ -398,9 +384,7 @@ class UserInfoPydantic(BaseModel):
     age: int
 
 
-@pytest.mark.parametrize(
-    "structured_type", [UserInfo, UserInfoTypedDict, UserInfoPydantic]
-)
+@pytest.mark.parametrize("structured_type", [UserInfo, UserInfoTypedDict, UserInfoPydantic])
 async def test_structured_response_type(
     structured_type: type[UserInfo | UserInfoTypedDict | UserInfoPydantic],
 ):
@@ -425,8 +409,7 @@ async def test_structured_response_type(
     async def elicitation_handler(message, response_type, params, ctx):
         # Verify we get the dataclass type
         assert (
-            TypeAdapter(response_type).json_schema()
-            == TypeAdapter(structured_type).json_schema()
+            TypeAdapter(response_type).json_schema() == TypeAdapter(structured_type).json_schema()
         )
 
         # Verify the schema has the dataclass fields (available in params)
@@ -513,9 +496,7 @@ class TestValidation:
     async def test_schema_validation_rejects_nested_objects(self):
         """Test that nested object schemas are rejected."""
 
-        with pytest.raises(
-            TypeError, match="has type 'object' which is not a primitive type"
-        ):
+        with pytest.raises(TypeError, match="has type 'object' which is not a primitive type"):
             validate_elicitation_json_schema(
                 {
                     "type": "object",
@@ -531,15 +512,11 @@ class TestValidation:
     async def test_schema_validation_rejects_arrays(self):
         """Test that array schemas are rejected."""
 
-        with pytest.raises(
-            TypeError, match="has type 'array' which is not a primitive type"
-        ):
+        with pytest.raises(TypeError, match="has type 'array' which is not a primitive type"):
             validate_elicitation_json_schema(
                 {
                     "type": "object",
-                    "properties": {
-                        "users": {"type": "array", "items": {"type": "string"}}
-                    },
+                    "properties": {"users": {"type": "array", "items": {"type": "string"}}},
                 }
             )
 
@@ -629,9 +606,7 @@ async def test_elicitation_implicit_acceptance(fastmcp_server):
         # This should be treated as implicit acceptance
         return response_type(name="Bob")
 
-    async with Client(
-        fastmcp_server, elicitation_handler=elicitation_handler
-    ) as client:
+    async with Client(fastmcp_server, elicitation_handler=elicitation_handler) as client:
         result = await client.call_tool("ask_for_name")
         assert result.data == "Hello, Bob!"
 
@@ -644,9 +619,7 @@ async def test_elicitation_implicit_acceptance_must_be_dict(fastmcp_server):
         # This should be treated as implicit acceptance
         return "Bob"
 
-    async with Client(
-        fastmcp_server, elicitation_handler=elicitation_handler
-    ) as client:
+    async with Client(fastmcp_server, elicitation_handler=elicitation_handler) as client:
         with pytest.raises(
             ToolError,
             match="Elicitation responses must be serializable as a JSON object",
@@ -671,15 +644,11 @@ def test_enum_elicitation_schema_inline():
     schema = get_elicitation_schema(TaskRequest)
 
     # Verify no $defs section exists (enums should be inlined)
-    assert "$defs" not in schema, (
-        "Schema should not contain $defs - enums must be inline"
-    )
+    assert "$defs" not in schema, "Schema should not contain $defs - enums must be inline"
 
     # Verify no $ref in properties
     for prop_name, prop_schema in schema.get("properties", {}).items():
-        assert "$ref" not in prop_schema, (
-            f"Property {prop_name} contains $ref - should be inline"
-        )
+        assert "$ref" not in prop_schema, f"Property {prop_name} contains $ref - should be inline"
 
     # Verify the priority field has inline enum values
     priority_schema = schema["properties"]["priority"]

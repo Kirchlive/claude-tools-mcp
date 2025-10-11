@@ -15,9 +15,7 @@ class TestDeprecatedOutputSchemaFalse:
         """Test that @mcp.tool(output_schema=False) shows deprecation warning."""
         mcp = FastMCP()
 
-        with pytest.warns(
-            DeprecationWarning, match="output_schema=False is deprecated"
-        ):
+        with pytest.warns(DeprecationWarning, match="output_schema=False is deprecated"):
 
             @mcp.tool(output_schema=False)  # type: ignore[arg-type]
             def simple_tool() -> int:
@@ -35,9 +33,7 @@ class TestDeprecatedOutputSchemaFalse:
             """A simple function."""
             return "hello"
 
-        with pytest.warns(
-            DeprecationWarning, match="output_schema=False is deprecated"
-        ):
+        with pytest.warns(DeprecationWarning, match="output_schema=False is deprecated"):
             tool = Tool.from_function(my_function, output_schema=False)  # type: ignore[arg-type]
 
         # Verify the tool was created with None as output_schema
@@ -53,9 +49,7 @@ class TestDeprecatedOutputSchemaFalse:
 
         parent_tool = Tool.from_function(parent_function)
 
-        with pytest.warns(
-            DeprecationWarning, match="output_schema=False is deprecated"
-        ):
+        with pytest.warns(DeprecationWarning, match="output_schema=False is deprecated"):
             transformed_tool = Tool.from_tool(parent_tool, output_schema=False)  # type: ignore[arg-type]
 
         # Verify the tool was created with None as output_schema

@@ -37,28 +37,20 @@ class TestOpenAPIExperimentalFeatureFlag:
         """Mock HTTP client."""
         return httpx.AsyncClient(base_url="https://api.example.com")
 
-    def test_from_openapi_uses_legacy_by_default(
-        self, simple_openapi_spec, mock_client
-    ):
+    def test_from_openapi_uses_legacy_by_default(self, simple_openapi_spec, mock_client):
         """Test that from_openapi uses legacy parser by default."""
         # Create server using from_openapi (should use legacy by default)
-        server = FastMCP.from_openapi(
-            openapi_spec=simple_openapi_spec, client=mock_client
-        )
+        server = FastMCP.from_openapi(openapi_spec=simple_openapi_spec, client=mock_client)
 
         # Should be the legacy implementation
         assert isinstance(server, LegacyFastMCPOpenAPI)
         # Note: Log message "Using legacy OpenAPI parser..." is emitted during creation
 
-    def test_from_openapi_uses_experimental_with_flag(
-        self, simple_openapi_spec, mock_client
-    ):
+    def test_from_openapi_uses_experimental_with_flag(self, simple_openapi_spec, mock_client):
         """Test that from_openapi uses experimental parser with flag enabled."""
         # Create server with experimental flag enabled
         with temporary_settings(experimental__enable_new_openapi_parser=True):
-            server = FastMCP.from_openapi(
-                openapi_spec=simple_openapi_spec, client=mock_client
-            )
+            server = FastMCP.from_openapi(openapi_spec=simple_openapi_spec, client=mock_client)
 
         # Should be the experimental implementation
         assert isinstance(server, ExperimentalFastMCPOpenAPI)

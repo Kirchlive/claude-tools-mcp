@@ -188,9 +188,7 @@ class TestRSAKeyPair:
 class TestSymmetricKeyJWT:
     """Tests for JWT verification using symmetric keys (HMAC algorithms)."""
 
-    def test_initialization_with_symmetric_key(
-        self, symmetric_key_helper: SymmetricKeyHelper
-    ):
+    def test_initialization_with_symmetric_key(self, symmetric_key_helper: SymmetricKeyHelper):
         """Test JWTVerifier initialization with symmetric key."""
         provider = JWTVerifier(
             public_key=symmetric_key_helper.secret,
@@ -603,16 +601,12 @@ class TestBearerToken:
 
     def test_initialization_requires_key_or_uri(self):
         """Test that either public_key or jwks_uri is required."""
-        with pytest.raises(
-            ValueError, match="Either public_key or jwks_uri must be provided"
-        ):
+        with pytest.raises(ValueError, match="Either public_key or jwks_uri must be provided"):
             JWTVerifier(issuer="https://test.example.com")
 
     def test_initialization_rejects_both_key_and_uri(self, rsa_key_pair: RSAKeyPair):
         """Test that both public_key and jwks_uri cannot be provided."""
-        with pytest.raises(
-            ValueError, match="Provide either public_key or jwks_uri, not both"
-        ):
+        with pytest.raises(ValueError, match="Provide either public_key or jwks_uri, not both"):
             JWTVerifier(
                 public_key=rsa_key_pair.public_key,
                 jwks_uri="https://test.example.com/.well-known/jwks.json",
@@ -685,9 +679,7 @@ class TestBearerToken:
             issuer=None,  # No issuer validation
         )
 
-        token = rsa_key_pair.create_token(
-            subject="test-user", issuer="https://any.example.com"
-        )
+        token = rsa_key_pair.create_token(subject="test-user", issuer="https://any.example.com")
 
         access_token = await provider.load_access_token(token)
         assert access_token is not None
@@ -720,17 +712,13 @@ class TestBearerToken:
         token = rsa_key_pair.create_token(
             subject="test-user",
             issuer="https://test.example.com",
-            additional_claims={
-                "aud": ["https://api.example.com", "https://other-api.example.com"]
-            },
+            additional_claims={"aud": ["https://api.example.com", "https://other-api.example.com"]},
         )
 
         access_token = await provider.load_access_token(token)
         assert access_token is not None
 
-    async def test_provider_with_multiple_expected_audiences(
-        self, rsa_key_pair: RSAKeyPair
-    ):
+    async def test_provider_with_multiple_expected_audiences(self, rsa_key_pair: RSAKeyPair):
         """Test provider configured with multiple expected audiences."""
         provider = JWTVerifier(
             public_key=rsa_key_pair.public_key,
@@ -799,9 +787,7 @@ class TestBearerToken:
         assert access_token is not None
         assert set(access_token.scopes) == {"read", "write"}
 
-    async def test_no_scopes(
-        self, rsa_key_pair: RSAKeyPair, bearer_provider: JWTVerifier
-    ):
+    async def test_no_scopes(self, rsa_key_pair: RSAKeyPair, bearer_provider: JWTVerifier):
         """Test token with no scopes."""
         token = rsa_key_pair.create_token(
             subject="test-user",
@@ -839,9 +825,7 @@ class TestBearerToken:
             subject="test-user",
             issuer="https://test.example.com",
             audience="https://api.example.com",
-            additional_claims={
-                "scp": ["read", "write", "admin"]
-            },  # 'scp' claim as list
+            additional_claims={"scp": ["read", "write", "admin"]},  # 'scp' claim as list
         )
 
         access_token = await bearer_provider.load_access_token(token)
@@ -897,9 +881,7 @@ class TestBearerToken:
         access_token = await bearer_provider.load_access_token(token)
         assert access_token is None
 
-    async def test_client_id_fallback(
-        self, rsa_key_pair: RSAKeyPair, bearer_provider: JWTVerifier
-    ):
+    async def test_client_id_fallback(self, rsa_key_pair: RSAKeyPair, bearer_provider: JWTVerifier):
         """Test client_id extraction with fallback logic."""
         # Test with explicit client_id claim
         token = rsa_key_pair.create_token(
@@ -969,9 +951,7 @@ class TestBearerToken:
 
 class TestFastMCPBearerAuth:
     def test_bearer_auth(self):
-        mcp = FastMCP(
-            auth=JWTVerifier(issuer="https://test.example.com", public_key="abc")
-        )
+        mcp = FastMCP(auth=JWTVerifier(issuer="https://test.example.com", public_key="abc"))
         assert isinstance(mcp.auth, JWTVerifier)
 
     async def test_unauthorized_access(self, mcp_server_url: str):

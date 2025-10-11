@@ -112,9 +112,7 @@ class GoogleTokenVerifier(TokenVerifier):
 
                 # Extract scopes from token info
                 scope_string = token_info.get("scope", "")
-                token_scopes = [
-                    scope.strip() for scope in scope_string.split(" ") if scope.strip()
-                ]
+                token_scopes = [scope.strip() for scope in scope_string.split(" ") if scope.strip()]
 
                 # Check required scopes
                 if self.required_scopes:
@@ -152,14 +150,11 @@ class GoogleTokenVerifier(TokenVerifier):
                 # Create AccessToken with Google user info
                 access_token = AccessToken(
                     token=token,
-                    client_id=token_info.get(
-                        "audience", "unknown"
-                    ),  # Use audience as client_id
+                    client_id=token_info.get("audience", "unknown"),  # Use audience as client_id
                     scopes=token_scopes,
                     expires_at=expires_at,
                     claims={
-                        "sub": user_data.get("id")
-                        or token_info.get("user_id", "unknown"),
+                        "sub": user_data.get("id") or token_info.get("user_id", "unknown"),
                         "email": user_data.get("email"),
                         "name": user_data.get("name"),
                         "picture": user_data.get("picture"),

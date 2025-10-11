@@ -192,10 +192,7 @@ class Client(Generic[ClientTransportT]):
     @overload
     def __init__(
         self: Client[
-            PythonStdioTransport
-            | NodeStdioTransport
-            | SSETransport
-            | StreamableHttpTransport
+            PythonStdioTransport | NodeStdioTransport | SSETransport | StreamableHttpTransport
         ],
         transport: str,
         *args: Any,
@@ -267,9 +264,7 @@ class Client(Generic[ClientTransportT]):
             self.set_roots(roots)
 
         if sampling_handler is not None:
-            self._session_kwargs["sampling_callback"] = create_sampling_callback(
-                sampling_handler
-            )
+            self._session_kwargs["sampling_callback"] = create_sampling_callback(sampling_handler)
 
         if elicitation_handler is not None:
             self._session_kwargs["elicitation_callback"] = create_elicitation_callback(
@@ -304,13 +299,9 @@ class Client(Generic[ClientTransportT]):
 
     def set_sampling_callback(self, sampling_callback: ClientSamplingHandler) -> None:
         """Set the sampling callback for the client."""
-        self._session_kwargs["sampling_callback"] = create_sampling_callback(
-            sampling_callback
-        )
+        self._session_kwargs["sampling_callback"] = create_sampling_callback(sampling_callback)
 
-    def set_elicitation_callback(
-        self, elicitation_callback: ElicitationHandler
-    ) -> None:
+    def set_elicitation_callback(self, elicitation_callback: ElicitationHandler) -> None:
         """Set the elicitation callback for the client."""
         self._session_kwargs["elicitation_callback"] = create_elicitation_callback(
             elicitation_callback
@@ -351,9 +342,7 @@ class Client(Generic[ClientTransportT]):
     @asynccontextmanager
     async def _context_manager(self):
         with catch(get_catch_handlers()):
-            async with self.transport.connect_session(
-                **self._session_kwargs
-            ) as session:
+            async with self.transport.connect_session(**self._session_kwargs) as session:
                 self._session_state.session = session
                 # Initialize the session
                 try:
@@ -392,8 +381,7 @@ class Client(Generic[ClientTransportT]):
         # ensure only one session is running at a time to avoid race conditions
         async with self._session_state.lock:
             need_to_start = (
-                self._session_state.session_task is None
-                or self._session_state.session_task.done()
+                self._session_state.session_task is None or self._session_state.session_task.done()
             )
 
             if need_to_start:
@@ -403,9 +391,7 @@ class Client(Generic[ClientTransportT]):
                     )
                 self._session_state.stop_event = anyio.Event()
                 self._session_state.ready_event = anyio.Event()
-                self._session_state.session_task = asyncio.create_task(
-                    self._session_runner()
-                )
+                self._session_state.session_task = asyncio.create_task(self._session_runner())
                 await self._session_state.ready_event.wait()
 
                 if self._session_state.session_task.done():
@@ -416,9 +402,7 @@ class Client(Generic[ClientTransportT]):
                         )
                     if isinstance(exception, httpx.HTTPStatusError):
                         raise exception
-                    raise RuntimeError(
-                        f"Client failed to connect: {exception}"
-                    ) from exception
+                    raise RuntimeError(f"Client failed to connect: {exception}") from exception
 
             self._session_state.nesting_counter += 1
 
@@ -523,9 +507,7 @@ class Client(Generic[ClientTransportT]):
         message: str | None = None,
     ) -> None:
         """Send a progress notification."""
-        await self.session.send_progress_notification(
-            progress_token, progress, total, message
-        )
+        await self.session.send_progress_notification(progress_token, progress, total, message)
 
     async def set_logging_level(self, level: mcp.types.LoggingLevel) -> None:
         """Send a logging/setLevel request."""
@@ -595,9 +577,7 @@ class Client(Generic[ClientTransportT]):
         result = await self.list_resource_templates_mcp()
         return result.resourceTemplates
 
-    async def read_resource_mcp(
-        self, uri: AnyUrl | str
-    ) -> mcp.types.ReadResourceResult:
+    async def read_resource_mcp(self, uri: AnyUrl | str) -> mcp.types.ReadResourceResult:
         """Send a resources/read request and return the complete MCP protocol result.
 
         Args:
@@ -636,9 +616,7 @@ class Client(Generic[ClientTransportT]):
             try:
                 uri = AnyUrl(uri)  # Ensure AnyUrl
             except Exception as e:
-                raise ValueError(
-                    f"Provided resource URI is invalid: {str(uri)!r}"
-                ) from e
+                raise ValueError(f"Provided resource URI is invalid: {str(uri)!r}") from e
         result = await self.read_resource_mcp(uri)
         return result.contents
 
@@ -711,13 +689,9 @@ class Client(Generic[ClientTransportT]):
                     serialized_arguments[key] = value
                 else:
                     # Use pydantic_core.to_json for consistent serialization
-                    serialized_arguments[key] = pydantic_core.to_json(value).decode(
-                        "utf-8"
-                    )
+                    serialized_arguments[key] = pydantic_core.to_json(value).decode("utf-8")
 
-        result = await self.session.get_prompt(
-            name=name, arguments=serialized_arguments
-        )
+        result = await self.session.get_prompt(name=name, arguments=serialized_arguments)
         return result
 
     async def get_prompt(
@@ -911,9 +885,7 @@ class Client(Generic[ClientTransportT]):
                     output_schema = self.session._tool_output_schemas.get(name)
                     if output_schema:
                         if output_schema.get("x-fastmcp-wrap-result"):
-                            output_schema = output_schema.get("properties", {}).get(
-                                "result"
-                            )
+                            output_schema = output_schema.get("properties", {}).get("result")
                             structured_content = result.structuredContent.get("result")
                         else:
                             structured_content = result.structuredContent

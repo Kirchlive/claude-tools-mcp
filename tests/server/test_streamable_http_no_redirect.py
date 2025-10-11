@@ -30,13 +30,9 @@ def test_streamable_http_route_structure(server_path: str):
     ]
 
     # Verify route exists and uses Route (not Mount)
-    assert len(streamable_routes) == 1, (
-        f"Should have one streamable route for path {server_path}"
-    )
+    assert len(streamable_routes) == 1, f"Should have one streamable route for path {server_path}"
     assert isinstance(streamable_routes[0], Route), "Should use Route, not Mount"
-    assert streamable_routes[0].path == server_path, (
-        f"Route path should match {server_path}"
-    )
+    assert streamable_routes[0].path == server_path, f"Route path should match {server_path}"
 
 
 async def test_streamable_http_redirect_behavior():
@@ -68,18 +64,14 @@ async def test_streamable_http_no_mount_routes():
     from starlette.routing import Mount
 
     mount_routes = [
-        r
-        for r in app.routes
-        if isinstance(r, Mount) and hasattr(r, "path") and r.path == "/mcp"
+        r for r in app.routes if isinstance(r, Mount) and hasattr(r, "path") and r.path == "/mcp"
     ]
 
     assert len(mount_routes) == 0, "Should not have Mount routes for streamable HTTP"
 
     # Should find Route objects instead
     route_routes = [
-        r
-        for r in app.routes
-        if isinstance(r, Route) and hasattr(r, "path") and r.path == "/mcp"
+        r for r in app.routes if isinstance(r, Route) and hasattr(r, "path") and r.path == "/mcp"
     ]
 
     assert len(route_routes) == 1, "Should have exactly one Route for streamable HTTP"

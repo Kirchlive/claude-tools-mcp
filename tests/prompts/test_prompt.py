@@ -17,9 +17,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(fn)
         assert await prompt.render() == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, world!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, world!"))
         ]
 
     async def test_async_fn(self):
@@ -28,9 +26,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(fn)
         assert await prompt.render() == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, world!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, world!"))
         ]
 
     async def test_fn_with_args(self):
@@ -41,9 +37,7 @@ class TestRenderPrompt:
         assert await prompt.render(arguments=dict(name="World")) == [
             PromptMessage(
                 role="user",
-                content=TextContent(
-                    type="text", text="Hello, World! You're 30 years old."
-                ),
+                content=TextContent(type="text", text="Hello, World! You're 30 years old."),
             )
         ]
 
@@ -54,9 +48,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(MyPrompt())
         assert await prompt.render(arguments=dict(name="World")) == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, World!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, World!"))
         ]
 
     async def test_async_callable_object(self):
@@ -66,9 +58,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(MyPrompt())
         assert await prompt.render(arguments=dict(name="World")) == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, World!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, World!"))
         ]
 
     async def test_fn_with_invalid_kwargs(self):
@@ -87,9 +77,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(fn)
         assert await prompt.render() == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, world!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, world!"))
         ]
 
     async def test_fn_returns_assistant_message(self):
@@ -100,9 +88,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(fn)
         assert await prompt.render() == [
-            PromptMessage(
-                role="assistant", content=TextContent(type="text", text="Hello, world!")
-            )
+            PromptMessage(role="assistant", content=TextContent(type="text", text="Hello, world!"))
         ]
 
     async def test_fn_returns_multiple_messages(self):
@@ -132,8 +118,7 @@ class TestRenderPrompt:
 
         prompt = Prompt.from_function(fn)
         assert await prompt.render() == [
-            PromptMessage(role="user", content=TextContent(type="text", text=t))
-            for t in expected
+            PromptMessage(role="user", content=TextContent(type="text", text=t)) for t in expected
         ]
 
     async def test_fn_returns_resource_content(self):
@@ -255,19 +240,13 @@ class TestPromptTypeConversion:
 
         # MCP spec only allows string arguments, so this should work
         # after we implement type conversion
-        result_from_string = await prompt.render(
-            arguments={"numbers": "[1, 2, 3, 4, 5]"}
-        )
+        result_from_string = await prompt.render(arguments={"numbers": "[1, 2, 3, 4, 5]"})
         assert result_from_string == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="The sum is: 15")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="The sum is: 15"))
         ]
 
         # Both should work now with string conversion
-        result_from_list_string = await prompt.render(
-            arguments={"numbers": "[1, 2, 3, 4, 5]"}
-        )
+        result_from_list_string = await prompt.render(arguments={"numbers": "[1, 2, 3, 4, 5]"})
         assert result_from_list_string == result_from_string
 
     async def test_various_type_conversions(self):
@@ -295,13 +274,9 @@ class TestPromptTypeConversion:
             }
         )
 
-        expected_text = (
-            "Alice (25): 3 scores, active=True, metadata keys=['project', 'version']"
-        )
+        expected_text = "Alice (25): 3 scores, active=True, metadata keys=['project', 'version']"
         assert result == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text=expected_text)
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text=expected_text))
         ]
 
     async def test_type_conversion_error_handling(self):
@@ -330,17 +305,13 @@ class TestPromptTypeConversion:
         # This should work with JSON parsing (integer as string)
         result1 = await prompt.render(arguments={"value": "42"})
         assert result1 == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Value: 42")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Value: 42"))
         ]
 
         # This should work with direct validation (already an integer string)
         result2 = await prompt.render(arguments={"value": "123"})
         assert result2 == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Value: 123")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Value: 123"))
         ]
 
     async def test_mixed_string_and_typed_args(self):
@@ -389,51 +360,32 @@ class TestPromptArgumentDescriptions:
         assert name_arg.description is None  # No enhancement for string types
 
         # Check that non-string parameters have schema enhancements
-        numbers_arg = next(
-            (arg for arg in prompt.arguments if arg.name == "numbers"), None
-        )
+        numbers_arg = next((arg for arg in prompt.arguments if arg.name == "numbers"), None)
         assert numbers_arg is not None
         assert numbers_arg.description is not None
-        assert (
-            "Provide as a JSON string matching the following schema:"
-            in numbers_arg.description
-        )
+        assert "Provide as a JSON string matching the following schema:" in numbers_arg.description
         assert '{"items":{"type":"integer"},"type":"array"}' in numbers_arg.description
 
-        metadata_arg = next(
-            (arg for arg in prompt.arguments if arg.name == "metadata"), None
-        )
+        metadata_arg = next((arg for arg in prompt.arguments if arg.name == "metadata"), None)
         assert metadata_arg is not None
         assert metadata_arg.description is not None
+        assert "Provide as a JSON string matching the following schema:" in metadata_arg.description
         assert (
-            "Provide as a JSON string matching the following schema:"
-            in metadata_arg.description
-        )
-        assert (
-            '{"additionalProperties":{"type":"string"},"type":"object"}'
-            in metadata_arg.description
+            '{"additionalProperties":{"type":"string"},"type":"object"}' in metadata_arg.description
         )
 
-        threshold_arg = next(
-            (arg for arg in prompt.arguments if arg.name == "threshold"), None
-        )
+        threshold_arg = next((arg for arg in prompt.arguments if arg.name == "threshold"), None)
         assert threshold_arg is not None
         assert threshold_arg.description is not None
         assert (
-            "Provide as a JSON string matching the following schema:"
-            in threshold_arg.description
+            "Provide as a JSON string matching the following schema:" in threshold_arg.description
         )
         assert '{"type":"number"}' in threshold_arg.description
 
-        active_arg = next(
-            (arg for arg in prompt.arguments if arg.name == "active"), None
-        )
+        active_arg = next((arg for arg in prompt.arguments if arg.name == "active"), None)
         assert active_arg is not None
         assert active_arg.description is not None
-        assert (
-            "Provide as a JSON string matching the following schema:"
-            in active_arg.description
-        )
+        assert "Provide as a JSON string matching the following schema:" in active_arg.description
         assert '{"type":"boolean"}' in active_arg.description
 
     def test_enhanced_descriptions_with_existing_descriptions(self):
@@ -443,9 +395,7 @@ class TestPromptArgumentDescriptions:
         from pydantic import Field
 
         def documented_prompt(
-            numbers: Annotated[
-                list[int], Field(description="A list of integers to process")
-            ],
+            numbers: Annotated[list[int], Field(description="A list of integers to process")],
         ) -> str:
             """Process numbers."""
             return "processed"
@@ -453,18 +403,13 @@ class TestPromptArgumentDescriptions:
         prompt = Prompt.from_function(documented_prompt)
 
         assert prompt.arguments is not None
-        numbers_arg = next(
-            (arg for arg in prompt.arguments if arg.name == "numbers"), None
-        )
+        numbers_arg = next((arg for arg in prompt.arguments if arg.name == "numbers"), None)
         assert numbers_arg is not None
         # Should have both the original description and the schema
         assert numbers_arg.description is not None
         assert "A list of integers to process" in numbers_arg.description
         assert "\n\n" in numbers_arg.description  # Should have newline separator
-        assert (
-            "Provide as a JSON string matching the following schema:"
-            in numbers_arg.description
-        )
+        assert "Provide as a JSON string matching the following schema:" in numbers_arg.description
 
     def test_string_parameters_no_enhancement(self):
         """Test that string parameters don't get schema enhancement."""
@@ -479,8 +424,7 @@ class TestPromptArgumentDescriptions:
             # String parameters should not have schema enhancement
             if arg.description is not None:
                 assert (
-                    "Provide as a JSON string matching the following schema:"
-                    not in arg.description
+                    "Provide as a JSON string matching the following schema:" not in arg.description
                 )
 
     def test_prompt_meta_parameter(self):

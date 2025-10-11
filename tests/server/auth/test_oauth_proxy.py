@@ -119,9 +119,7 @@ class MockOAuthProvider:
             params["state"] = query["state"]
 
         redirect_url = f"{redirect_uri}?{urlencode(params)}"
-        return JSONResponse(
-            content={}, status_code=302, headers={"Location": redirect_url}
-        )
+        return JSONResponse(content={}, status_code=302, headers={"Location": redirect_url})
 
     async def handle_token(self, request):
         """Handle token requests."""
@@ -350,10 +348,7 @@ class TestOAuthProxyInitialization:
             base_url="https://api.example.com",
         )
 
-        assert (
-            proxy._upstream_authorization_endpoint
-            == "https://auth.example.com/authorize"
-        )
+        assert proxy._upstream_authorization_endpoint == "https://auth.example.com/authorize"
         assert proxy._upstream_token_endpoint == "https://auth.example.com/token"
         assert proxy._upstream_client_id == "client-123"
         assert proxy._upstream_client_secret.get_secret_value() == "secret-456"
@@ -915,9 +910,7 @@ class TestParameterForwarding:
         assert "audience" in query_params
         assert query_params["audience"][0] == "https://api.example.com"
 
-    async def test_no_extra_params_when_not_configured(
-        self, proxy_without_extra_params
-    ):
+    async def test_no_extra_params_when_not_configured(self, proxy_without_extra_params):
         """Test that no extra params are added when not configured."""
         client = OAuthClientInformationFull(
             client_id="test-client",
@@ -1022,9 +1015,7 @@ class TestParameterForwarding:
             )
 
             # Verify OAuth 2.1 compliant error response
-            assert response.status_code == 401, (
-                f"Expected 401 but got {response.status_code}"
-            )
+            assert response.status_code == 401, f"Expected 401 but got {response.status_code}"
 
             error_data = response.json()
             assert error_data["error"] == "invalid_client", (
@@ -1059,10 +1050,7 @@ class TestTokenHandlerErrorTransformation:
         # Should transform to OAuth 2.1 compliant response
         assert response.status_code == 401
         assert b'"error":"invalid_client"' in response.body
-        assert (
-            b'"error_description":"Invalid client_id \'test-client-id\'"'
-            in response.body
-        )
+        assert b'"error_description":"Invalid client_id \'test-client-id\'"' in response.body
 
     def test_does_not_transform_grant_type_unauthorized_to_invalid_client(self):
         """Test that grant type authorization errors stay as unauthorized_client with 400."""

@@ -143,14 +143,10 @@ class TestTools:
         greet_tool = tools["greet"]
         assert greet_tool.meta == {"_fastmcp": {"tags": ["greet"]}}
 
-    async def test_get_transformed_tools(
-        self, fastmcp_server: FastMCP, proxy_server: FastMCPProxy
-    ):
+    async def test_get_transformed_tools(self, fastmcp_server: FastMCP, proxy_server: FastMCPProxy):
         """An explicit None description should change the tool description to None."""
 
-        fastmcp_server.add_tool_transformation(
-            "add", ToolTransformConfig(name="add_transformed")
-        )
+        fastmcp_server.add_tool_transformation("add", ToolTransformConfig(name="add_transformed"))
         tools = await proxy_server.get_tools()
         assert "add_transformed" in tools
         assert "add" not in tools
@@ -160,9 +156,7 @@ class TestTools:
     ):
         """An explicit None description should change the tool description to None."""
 
-        fastmcp_server.add_tool_transformation(
-            "add", ToolTransformConfig(name="add_transformed")
-        )
+        fastmcp_server.add_tool_transformation("add", ToolTransformConfig(name="add_transformed"))
         async with Client(proxy_server) as client:
             result = await client.call_tool("add_transformed", {"a": 1, "b": 2})
         assert result.data == 3
@@ -172,10 +166,7 @@ class TestTools:
         assert tools["tool_without_description"].description is None
 
     async def test_list_tools_same_as_original(self, fastmcp_server, proxy_server):
-        assert (
-            await proxy_server._list_tools_mcp()
-            == await fastmcp_server._list_tools_mcp()
-        )
+        assert await proxy_server._list_tools_mcp() == await fastmcp_server._list_tools_mcp()
 
     async def test_call_tool_result_same_as_original(
         self, fastmcp_server: FastMCP, proxy_server: FastMCPProxy
@@ -267,8 +258,7 @@ class TestResources:
 
     async def test_list_resources_same_as_original(self, fastmcp_server, proxy_server):
         assert (
-            await proxy_server._list_resources_mcp()
-            == await fastmcp_server._list_resources_mcp()
+            await proxy_server._list_resources_mcp() == await fastmcp_server._list_resources_mcp()
         )
 
     async def test_read_resource(self, proxy_server: FastMCPProxy):
@@ -289,9 +279,7 @@ class TestResources:
         assert json.loads(result[0].text) == USERS  # type: ignore[attr-defined]
 
     async def test_read_resource_returns_none_if_not_found(self, proxy_server):
-        with pytest.raises(
-            McpError, match="Unknown resource: 'resource://nonexistent'"
-        ):
+        with pytest.raises(McpError, match="Unknown resource: 'resource://nonexistent'"):
             async with Client(proxy_server) as client:
                 await client.read_resource("resource://nonexistent")
 
@@ -333,9 +321,7 @@ class TestResources:
 
         async with Client(proxy_server) as client:
             resources = await client.list_resources()
-            wave_resource = next(
-                r for r in resources if str(r.uri) == "resource://wave"
-            )
+            wave_resource = next(r for r in resources if str(r.uri) == "resource://wave")
             assert wave_resource.name == "overwritten_wave"
 
     async def test_proxy_can_list_overwritten_resource_if_disabled(self, proxy_server):
@@ -364,9 +350,7 @@ class TestResourceTemplates:
         get_user_template = templates["data://user/{user_id}"]
         assert get_user_template.meta == {"_fastmcp": {"tags": ["users"]}}
 
-    async def test_list_resource_templates_same_as_original(
-        self, fastmcp_server, proxy_server
-    ):
+    async def test_list_resource_templates_same_as_original(self, fastmcp_server, proxy_server):
         result = await fastmcp_server._list_resource_templates_mcp()
         proxy_result = await proxy_server._list_resource_templates_mcp()
         assert proxy_result == result
@@ -377,9 +361,7 @@ class TestResourceTemplates:
             result = await client.read_resource(f"data://user/{id}")
         assert json.loads(result[0].text) == USERS[id - 1]  # type: ignore[attr-defined]
 
-    async def test_read_resource_template_same_as_original(
-        self, fastmcp_server, proxy_server
-    ):
+    async def test_read_resource_template_same_as_original(self, fastmcp_server, proxy_server):
         async with Client(fastmcp_server) as client:
             result = await client.read_resource("data://user/1")
         async with Client(proxy_server) as client:
@@ -406,9 +388,7 @@ class TestResourceTemplates:
         assert user_data["name"] == "Overwritten User"
         assert user_data["extra"] == "data"
 
-    async def test_proxy_errors_if_overwritten_resource_template_is_disabled(
-        self, proxy_server
-    ):
+    async def test_proxy_errors_if_overwritten_resource_template_is_disabled(self, proxy_server):
         """
         Test that a resource template defined on the proxy is not accessible if it is disabled,
         and it doesn't fall back to the proxied template with the same URI template
@@ -433,14 +413,10 @@ class TestResourceTemplates:
 
         async with Client(proxy_server) as client:
             templates = await client.list_resource_templates()
-            user_template = next(
-                t for t in templates if t.uriTemplate == "data://user/{user_id}"
-            )
+            user_template = next(t for t in templates if t.uriTemplate == "data://user/{user_id}")
             assert user_template.name == "overwritten_get_user"
 
-    async def test_proxy_can_list_overwritten_resource_template_if_disabled(
-        self, proxy_server
-    ):
+    async def test_proxy_can_list_overwritten_resource_template_if_disabled(self, proxy_server):
         """
         Test that a resource template defined on the proxy is not listed if it is disabled,
         and it doesn't fall back to the proxied template with the same URI template
@@ -452,9 +428,7 @@ class TestResourceTemplates:
 
         async with Client(proxy_server) as client:
             templates = await client.list_resource_templates()
-            user_templates = [
-                t for t in templates if t.uriTemplate == "data://user/{user_id}"
-            ]
+            user_templates = [t for t in templates if t.uriTemplate == "data://user/{user_id}"]
             assert len(user_templates) == 0
 
 
@@ -500,9 +474,7 @@ class TestPrompts:
             return f"Overwritten welcome, {name}! You are my {extra}."
 
         async with Client(proxy_server) as client:
-            result = await client.get_prompt(
-                "welcome", {"name": "Alice", "extra": "colleague"}
-            )
+            result = await client.get_prompt("welcome", {"name": "Alice", "extra": "colleague"})
         assert result.messages[0].role == "user"
         assert (
             result.messages[0].content.text  # type: ignore[attr-defined]
@@ -574,9 +546,7 @@ async def test_proxy_handles_multiple_concurrent_tasks_correctly(
         AnyUrl("data://users"),
         AnyUrl("resource://wave"),
     )
-    assert [r.name for r in results["resources"].values()] == Contains(
-        "get_users", "wave"
-    )
+    assert [r.name for r in results["resources"].values()] == Contains("get_users", "wave")
     assert list(results["tools"]) == Contains(
         "greet", "add", "error_tool", "tool_without_description"
     )

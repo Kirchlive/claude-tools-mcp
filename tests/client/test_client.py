@@ -288,9 +288,7 @@ async def test_client_serialization_error():
     client = Client(transport=FastMCPTransport(server))
 
     async with client:
-        with pytest.raises(
-            pydantic_core.PydanticSerializationError, match="Unable to serialize"
-        ):
+        with pytest.raises(pydantic_core.PydanticSerializationError, match="Unable to serialize"):
             await client.get_prompt("any_prompt", {"data": UnserializableClass()})
 
 
@@ -330,9 +328,7 @@ async def test_read_resource(fastmcp_server):
 
     async with client:
         # Use the URI from the resource we know exists in our server
-        uri = cast(
-            AnyUrl, "data://users"
-        )  # Use cast for type hint only, the URI is valid
+        uri = cast(AnyUrl, "data://users")  # Use cast for type hint only, the URI is valid
         result = await client.read_resource(uri)
 
         # The contents should include our user list
@@ -348,9 +344,7 @@ async def test_read_resource_mcp(fastmcp_server):
 
     async with client:
         # Use the URI from the resource we know exists in our server
-        uri = cast(
-            AnyUrl, "data://users"
-        )  # Use cast for type hint only, the URI is valid
+        uri = cast(AnyUrl, "data://users")  # Use cast for type hint only, the URI is valid
         result = await client.read_resource_mcp(uri)
 
         # Check that we got the raw MCP ReadResourceResult object
@@ -794,9 +788,7 @@ class TestErrorHandling:
 )
 class TestTimeout:
     async def test_timeout(self, fastmcp_server: FastMCP):
-        async with Client(
-            transport=FastMCPTransport(fastmcp_server), timeout=0.05
-        ) as client:
+        async with Client(transport=FastMCPTransport(fastmcp_server), timeout=0.05) as client:
             with pytest.raises(
                 McpError,
                 match="Timed out while waiting for response to ClientRequest. Waited 0.05 seconds",
@@ -808,9 +800,7 @@ class TestTimeout:
             with pytest.raises(McpError):
                 await client.call_tool("sleep", {"seconds": 0.1}, timeout=0.01)
 
-    async def test_timeout_tool_call_overrides_client_timeout(
-        self, fastmcp_server: FastMCP
-    ):
+    async def test_timeout_tool_call_overrides_client_timeout(self, fastmcp_server: FastMCP):
         async with Client(
             transport=FastMCPTransport(fastmcp_server),
             timeout=2,
@@ -941,12 +931,7 @@ class TestInferTransport:
         transport = infer_transport(config)
         assert isinstance(transport, MCPConfigTransport)
         assert isinstance(transport.transport, FastMCPTransport)
-        assert (
-            len(
-                cast(FastMCP, transport.transport.server)._tool_manager._mounted_servers
-            )
-            == 2
-        )
+        assert len(cast(FastMCP, transport.transport.server)._tool_manager._mounted_servers) == 2
 
     def test_infer_fastmcp_server(self, fastmcp_server):
         """FastMCP server instances should infer to FastMCPTransport."""
@@ -972,9 +957,7 @@ class TestAuth:
             Client(transport=StdioTransport("echo", ["hello"]), auth="oauth")
 
     def test_oauth_literal_sets_up_oauth_shttp(self):
-        client = Client(
-            transport=StreamableHttpTransport("http://localhost:8000"), auth="oauth"
-        )
+        client = Client(transport=StreamableHttpTransport("http://localhost:8000"), auth="oauth")
         assert isinstance(client.transport, StreamableHttpTransport)
         assert isinstance(client.transport.auth, OAuthClientProvider)
 
@@ -1006,9 +989,7 @@ class TestAuth:
 
     def test_auth_string_pass_direct_to_transport_shttp(self):
         client = Client(
-            transport=StreamableHttpTransport(
-                "http://localhost:8000", auth="test_token"
-            ),
+            transport=StreamableHttpTransport("http://localhost:8000", auth="test_token"),
         )
         assert isinstance(client.transport, StreamableHttpTransport)
         assert isinstance(client.transport.auth, BearerAuth)

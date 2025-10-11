@@ -63,13 +63,9 @@ class MiddlewareServerSession(ServerSession):
             async def call_original_handler(
                 ctx: MiddlewareContext,
             ) -> None:
-                return await super(MiddlewareServerSession, self)._received_request(
-                    responder
-                )
+                return await super(MiddlewareServerSession, self)._received_request(responder)
 
-            async with fastmcp.server.context.Context(
-                fastmcp=self.fastmcp
-            ) as fastmcp_ctx:
+            async with fastmcp.server.context.Context(fastmcp=self.fastmcp) as fastmcp_ctx:
                 # Create the middleware context.
                 mw_context = MiddlewareContext(
                     message=responder.request.root,
@@ -79,9 +75,7 @@ class MiddlewareServerSession(ServerSession):
                     fastmcp_context=fastmcp_ctx,
                 )
 
-                return await self.fastmcp._apply_middleware(
-                    mw_context, call_original_handler
-                )
+                return await self.fastmcp._apply_middleware(mw_context, call_original_handler)
         else:
             return await super()._received_request(responder)
 

@@ -46,9 +46,7 @@ def test_streamable_http_app_deprecation_warning():
     """Test that streamable_http_app raises a deprecation warning."""
     server = FastMCP("TestServer")
 
-    with pytest.warns(
-        DeprecationWarning, match="The streamable_http_app method is deprecated"
-    ):
+    with pytest.warns(DeprecationWarning, match="The streamable_http_app method is deprecated"):
         app = server.streamable_http_app()
         assert isinstance(app, Starlette)
 
@@ -59,9 +57,7 @@ async def test_run_sse_async_deprecation_warning():
 
     # Use patch to avoid actually running the server
     with patch.object(server, "run_http_async", new_callable=AsyncMock) as mock_run:
-        with pytest.warns(
-            DeprecationWarning, match="The run_sse_async method is deprecated"
-        ):
+        with pytest.warns(DeprecationWarning, match="The run_sse_async method is deprecated"):
             await server.run_sse_async()
 
         # Verify the mock was called with the right transport

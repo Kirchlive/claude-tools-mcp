@@ -27,7 +27,7 @@ from __future__ import annotations
 import datetime
 import re
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Literal, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self, cast
 from urllib.parse import urlparse
 
 import httpx
@@ -38,7 +38,7 @@ from pydantic import (
     Field,
     model_validator,
 )
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from fastmcp.tools.tool_transform import ToolTransformConfig
 from fastmcp.utilities.types import FastMCPBaseModel
@@ -259,8 +259,7 @@ class MCPConfig(BaseModel):
         if "mcpServers" not in values:
             # Check if any values look like server configs
             has_servers = any(
-                isinstance(v, dict) and ("command" in v or "url" in v)
-                for v in values.values()
+                isinstance(v, dict) and ("command" in v or "url" in v) for v in values.values()
             )
             if has_servers:
                 # Move all server-like configs under mcpServers

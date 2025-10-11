@@ -27,9 +27,7 @@ class TestBasicMount:
 
         sub_tool = Tool.from_function(tool)
 
-        transformed_tool = TransformedTool.from_tool(
-            name="transformed_tool", tool=sub_tool
-        )
+        transformed_tool = TransformedTool.from_tool(name="transformed_tool", tool=sub_tool)
 
         sub_app = FastMCP("SubApp", tools=[transformed_tool, sub_tool])
 
@@ -264,9 +262,7 @@ class TestMultipleServerMount:
         assert "api_first_tool" in tools
         assert "api_second_tool" in tools
 
-    @pytest.mark.skipif(
-        sys.platform == "win32", reason="Windows asyncio networking timeouts."
-    )
+    @pytest.mark.skipif(sys.platform == "win32", reason="Windows asyncio networking timeouts.")
     async def test_mount_with_unreachable_proxy_servers(self, caplog):
         """Test graceful handling when multiple mounted servers fail to connect."""
 
@@ -295,9 +291,7 @@ class TestMultipleServerMount:
         )
 
         # Create a proxy server that will fail to connect
-        unreachable_proxy = FastMCP.as_proxy(
-            unreachable_client, name="unreachable_proxy"
-        )
+        unreachable_proxy = FastMCP.as_proxy(unreachable_client, name="unreachable_proxy")
 
         # Mount the unreachable proxy
         main_app.mount(unreachable_proxy, "unreachable")
@@ -329,8 +323,7 @@ class TestMultipleServerMount:
             record.message for record in caplog.records if record.levelname == "WARNING"
         ]
         assert any(
-            "Failed to get tools from server: 'unreachable_proxy', mounted at: 'unreachable'"
-            in msg
+            "Failed to get tools from server: 'unreachable_proxy', mounted at: 'unreachable'" in msg
             for msg in warning_messages
         )
         assert any(
@@ -458,9 +451,7 @@ class TestPrefixConflictResolution:
             resources = await client.list_resources()
             resource_uris = [str(r.uri) for r in resources]
             assert "shared://api/data" in resource_uris
-            assert (
-                resource_uris.count("shared://api/data") == 1
-            )  # Should only appear once
+            assert resource_uris.count("shared://api/data") == 1  # Should only appear once
 
             # Test that reading the resource uses the later server's implementation
             result = await client.read_resource("shared://api/data")
@@ -489,9 +480,7 @@ class TestPrefixConflictResolution:
             templates = await client.list_resource_templates()
             template_uris = [t.uriTemplate for t in templates]
             assert "users://{user_id}/profile" in template_uris
-            assert (
-                template_uris.count("users://{user_id}/profile") == 1
-            )  # Should only appear once
+            assert template_uris.count("users://{user_id}/profile") == 1  # Should only appear once
 
             # Test that reading the resource uses the later server's implementation
             result = await client.read_resource("users://123/profile")
@@ -581,9 +570,7 @@ class TestPrefixConflictResolution:
             prompts = await client.list_prompts()
             prompt_names = [p.name for p in prompts]
             assert "api_shared_prompt" in prompt_names
-            assert (
-                prompt_names.count("api_shared_prompt") == 1
-            )  # Should only appear once
+            assert prompt_names.count("api_shared_prompt") == 1  # Should only appear once
 
             # Test that getting the prompt uses the later server's implementation
             result = await client.get_prompt("api_shared_prompt", {})

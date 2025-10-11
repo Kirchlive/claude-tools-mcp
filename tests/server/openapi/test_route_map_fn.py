@@ -121,9 +121,7 @@ def test_component_fn_customization(sample_openapi_spec, http_client):
 
         # Modify resource descriptions
         if isinstance(component, OpenAPIResource):
-            component.description = (
-                component.description or ""
-            ) + " [CUSTOMIZED RESOURCE]"
+            component.description = (component.description or "") + " [CUSTOMIZED RESOURCE]"
 
     server = FastMCPOpenAPI(
         openapi_spec=sample_openapi_spec,
@@ -179,9 +177,7 @@ def test_route_map_fn_called_for_excluded_routes(sample_openapi_spec, http_clien
 
     # Exclude all admin routes
     route_maps = [
-        RouteMap(
-            methods=["GET", "POST"], pattern=r".*/admin/.*", mcp_type=MCPType.EXCLUDE
-        )
+        RouteMap(methods=["GET", "POST"], pattern=r".*/admin/.*", mcp_type=MCPType.EXCLUDE)
     ]
 
     called_routes = []
@@ -301,9 +297,7 @@ def test_route_map_fn_signature_validation():
     from fastmcp.utilities import openapi
 
     # This is more of a type checking test
-    def valid_route_map_fn(
-        route: openapi.HTTPRoute, mcp_type: MCPType
-    ) -> MCPType | None:
+    def valid_route_map_fn(route: openapi.HTTPRoute, mcp_type: MCPType) -> MCPType | None:
         return None
 
     # Should be assignable to RouteMapFn type

@@ -78,9 +78,7 @@ def test_parse_extra_keys():
 
     serialized_mcp_config = mcp_config.to_dict()
     assert serialized_mcp_config["root_extra"] == "root_extra"
-    assert (
-        serialized_mcp_config["mcpServers"]["test_server"]["leaf_extra"] == "leaf_extra"
-    )
+    assert serialized_mcp_config["mcpServers"]["test_server"]["leaf_extra"] == "leaf_extra"
 
 
 def test_parse_mcpservers_at_root():
@@ -120,14 +118,12 @@ def test_parse_mcpservers_discriminator():
 
     canonical_mcp_config = CanonicalMCPConfig.from_dict(config)
 
-    canonical_test_server: CanonicalMCPServerTypes = canonical_mcp_config.mcpServers[
-        "test_server"
-    ]
+    canonical_test_server: CanonicalMCPServerTypes = canonical_mcp_config.mcpServers["test_server"]
     assert isinstance(canonical_test_server, StdioMCPServer)
 
-    canonical_test_server_two: CanonicalMCPServerTypes = (
-        canonical_mcp_config.mcpServers["test_server_two"]
-    )
+    canonical_test_server_two: CanonicalMCPServerTypes = canonical_mcp_config.mcpServers[
+        "test_server_two"
+    ]
     assert isinstance(canonical_test_server_two, StdioMCPServer)
 
 
@@ -193,9 +189,7 @@ def test_parse_multiple_servers():
     assert isinstance(mcp_config.mcpServers["test_server"].to_transport(), SSETransport)
 
     assert isinstance(mcp_config.mcpServers["test_server_2"], StdioMCPServer)
-    assert isinstance(
-        mcp_config.mcpServers["test_server_2"].to_transport(), StdioTransport
-    )
+    assert isinstance(mcp_config.mcpServers["test_server_2"].to_transport(), StdioTransport)
     assert mcp_config.mcpServers["test_server_2"].command == "echo"
     assert mcp_config.mcpServers["test_server_2"].args == ["hello"]
     assert mcp_config.mcpServers["test_server_2"].env == {"TEST": "test"}

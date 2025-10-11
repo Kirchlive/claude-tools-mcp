@@ -54,9 +54,7 @@ class TestDescopeProvider:
     def test_environment_variable_loading(self):
         """Test that environment variables are loaded correctly."""
         # This test verifies that the provider can be created with environment variables
-        provider = DescopeProvider(
-            project_id="P2env123", base_url="http://env-server.com"
-        )
+        provider = DescopeProvider(project_id="P2env123", base_url="http://env-server.com")
 
         # Should have loaded from environment
         assert provider.project_id == "P2env123"

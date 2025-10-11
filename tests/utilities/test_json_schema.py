@@ -396,9 +396,7 @@ class TestCompressSchema:
                 "bar": {
                     "title": "Bar Property",
                     "type": "object",
-                    "properties": {
-                        "nested": {"title": "Nested Property", "type": "string"}
-                    },
+                    "properties": {"nested": {"title": "Nested Property", "type": "string"}},
                 },
             },
         }
@@ -429,10 +427,7 @@ class TestCompressSchema:
         result = compress_schema(schema)
         assert "additionalProperties" not in result
         assert "additionalProperties" not in result["properties"]["foo"]
-        assert (
-            "additionalProperties"
-            not in result["properties"]["foo"]["properties"]["nested"]
-        )
+        assert "additionalProperties" not in result["properties"]["foo"]["properties"]["nested"]
 
     def test_title_pruning_preserves_parameter_named_title(self):
         """Test that a parameter named 'title' is not removed during title pruning.
@@ -501,7 +496,5 @@ class TestCompressSchema:
         assert "title" not in compressed["properties"]["title"]
 
         # Nested metadata titles should be removed
-        assert (
-            "title" not in compressed["properties"]["title"]["properties"]["subtitle"]
-        )
+        assert "title" not in compressed["properties"]["title"]["properties"]["subtitle"]
         assert "title" not in compressed["properties"]["normal_field"]

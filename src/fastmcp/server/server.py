@@ -105,12 +105,8 @@ async def default_lifespan(server: FastMCP[LifespanResultT]) -> AsyncIterator[An
 
 def _lifespan_wrapper(
     app: FastMCP[LifespanResultT],
-    lifespan: Callable[
-        [FastMCP[LifespanResultT]], AbstractAsyncContextManager[LifespanResultT]
-    ],
-) -> Callable[
-    [LowLevelServer[LifespanResultT]], AbstractAsyncContextManager[LifespanResultT]
-]:
+    lifespan: Callable[[FastMCP[LifespanResultT]], AbstractAsyncContextManager[LifespanResultT]],
+) -> Callable[[LowLevelServer[LifespanResultT]], AbstractAsyncContextManager[LifespanResultT]]:
     @asynccontextmanager
     async def wrap(
         s: LowLevelServer[LifespanResultT],
@@ -656,9 +652,7 @@ class FastMCP(Generic[LifespanResultT]):
             )
 
             # Apply the middleware chain.
-            return await self._apply_middleware(
-                mw_context, self._list_resource_templates
-            )
+            return await self._apply_middleware(mw_context, self._list_resource_templates)
 
     async def _list_resource_templates(
         self,
@@ -743,9 +737,7 @@ class FastMCP(Generic[LifespanResultT]):
         Returns:
             List of MCP Content objects containing the tool results
         """
-        logger.debug(
-            f"[{self.name}] Handler called: call_tool %s with %s", key, arguments
-        )
+        logger.debug(f"[{self.name}] Handler called: call_tool %s with %s", key, arguments)
 
         async with fastmcp.server.context.Context(fastmcp=self):
             try:
@@ -859,9 +851,7 @@ class FastMCP(Generic[LifespanResultT]):
         """
         import fastmcp.server.context
 
-        logger.debug(
-            f"[{self.name}] Handler called: get_prompt %s with %s", name, arguments
-        )
+        logger.debug(f"[{self.name}] Handler called: get_prompt %s with %s", name, arguments)
 
         async with fastmcp.server.context.Context(fastmcp=self):
             try:
@@ -946,9 +936,7 @@ class FastMCP(Generic[LifespanResultT]):
         except RuntimeError:
             pass  # No context available
 
-    def add_tool_transformation(
-        self, tool_name: str, transformation: ToolTransformConfig
-    ) -> None:
+    def add_tool_transformation(self, tool_name: str, transformation: ToolTransformConfig) -> None:
         """Add a tool transformation."""
         self._tool_manager.add_tool_transformation(tool_name, transformation)
 
@@ -1295,9 +1283,7 @@ class FastMCP(Generic[LifespanResultT]):
             has_uri_params = "{" in uri and "}" in uri
             # check if the function has any parameters (other than injected context)
             has_func_params = any(
-                p
-                for p in inspect.signature(fn).parameters.values()
-                if p.annotation is not Context
+                p for p in inspect.signature(fn).parameters.values() if p.annotation is not Context
             )
 
             if has_uri_params or has_func_params:
@@ -1527,9 +1513,7 @@ class FastMCP(Generic[LifespanResultT]):
             meta=meta,
         )
 
-    async def run_stdio_async(
-        self, show_banner: bool = True, log_level: str | None = None
-    ) -> None:
+    async def run_stdio_async(self, show_banner: bool = True, log_level: str | None = None) -> None:
         """Run the server using stdio transport.
 
         Args:
@@ -1580,9 +1564,7 @@ class FastMCP(Generic[LifespanResultT]):
         """
         host = host or self._deprecated_settings.host
         port = port or self._deprecated_settings.port
-        default_log_level_to_use = (
-            log_level or self._deprecated_settings.log_level
-        ).lower()
+        default_log_level_to_use = (log_level or self._deprecated_settings.log_level).lower()
 
         app = self.http_app(
             path=path,
@@ -1731,8 +1713,7 @@ class FastMCP(Generic[LifespanResultT]):
         if transport in ("streamable-http", "http"):
             return create_streamable_http_app(
                 server=self,
-                streamable_http_path=path
-                or self._deprecated_settings.streamable_http_path,
+                streamable_http_path=path or self._deprecated_settings.streamable_http_path,
                 event_store=None,
                 auth=self.auth,
                 json_response=(
@@ -2002,9 +1983,7 @@ class FastMCP(Generic[LifespanResultT]):
         # Import resources and templates from the server
         for key, resource in (await server.get_resources()).items():
             if prefix:
-                resource_key = add_resource_prefix(
-                    key, prefix, self.resource_prefix_format
-                )
+                resource_key = add_resource_prefix(key, prefix, self.resource_prefix_format)
                 resource = resource.model_copy(
                     update={"name": f"{prefix}_{resource.name}"}, key=resource_key
                 )
@@ -2012,9 +1991,7 @@ class FastMCP(Generic[LifespanResultT]):
 
         for key, template in (await server.get_resource_templates()).items():
             if prefix:
-                template_key = add_resource_prefix(
-                    key, prefix, self.resource_prefix_format
-                )
+                template_key = add_resource_prefix(key, prefix, self.resource_prefix_format)
                 template = template.model_copy(
                     update={"name": f"{prefix}_{template.name}"}, key=template_key
                 )
@@ -2027,9 +2004,7 @@ class FastMCP(Generic[LifespanResultT]):
             self._prompt_manager.add_prompt(prompt)
 
         if prefix:
-            logger.debug(
-                f"[{self.name}] Imported server {server.name} with prefix '{prefix}'"
-            )
+            logger.debug(f"[{self.name}] Imported server {server.name} with prefix '{prefix}'")
         else:
             logger.debug(f"[{self.name}] Imported server {server.name}")
 
@@ -2205,9 +2180,7 @@ class FastMCP(Generic[LifespanResultT]):
         return FastMCPProxy(client_factory=client_factory, **settings)
 
     @classmethod
-    def from_client(
-        cls, client: Client[ClientTransportT], **settings: Any
-    ) -> FastMCPProxy:
+    def from_client(cls, client: Client[ClientTransportT], **settings: Any) -> FastMCPProxy:
         """
         Create a FastMCP proxy server from a FastMCP client.
         """
@@ -2321,9 +2294,7 @@ def add_resource_prefix(
         # Split the URI into protocol and path
         match = URI_PATTERN.match(uri)
         if not match:
-            raise ValueError(
-                f"Invalid URI format: {uri}. Expected protocol://path format."
-            )
+            raise ValueError(f"Invalid URI format: {uri}. Expected protocol://path format.")
 
         protocol, path = match.groups()
 
@@ -2382,9 +2353,7 @@ def remove_resource_prefix(
         # Split the URI into protocol and path
         match = URI_PATTERN.match(uri)
         if not match:
-            raise ValueError(
-                f"Invalid URI format: {uri}. Expected protocol://path format."
-            )
+            raise ValueError(f"Invalid URI format: {uri}. Expected protocol://path format.")
 
         protocol, path = match.groups()
 
@@ -2449,9 +2418,7 @@ def has_resource_prefix(
         # Split the URI into protocol and path
         match = URI_PATTERN.match(uri)
         if not match:
-            raise ValueError(
-                f"Invalid URI format: {uri}. Expected protocol://path format."
-            )
+            raise ValueError(f"Invalid URI format: {uri}. Expected protocol://path format.")
 
         _, path = match.groups()
 

@@ -128,9 +128,7 @@ async def run_command(
             port = port or config.deployment.port
             path = path or config.deployment.path
             log_level = log_level or config.deployment.log_level
-            server_args = (
-                server_args if server_args is not None else config.deployment.args
-            )
+            server_args = server_args if server_args is not None else config.deployment.args
 
             # Prepare source only (environment is handled by uv run)
             await config.prepare_source() if not skip_source else None

@@ -91,14 +91,10 @@ class TestKeepAlive:
         assert client.transport.keep_alive is True
 
     async def test_keep_alive_set_false(self):
-        client = Client(
-            transport=StdioTransport(command="python", args=[""], keep_alive=False)
-        )
+        client = Client(transport=StdioTransport(command="python", args=[""], keep_alive=False))
         assert client.transport.keep_alive is False
 
-    async def test_keep_alive_maintains_session_across_multiple_calls(
-        self, stdio_script
-    ):
+    async def test_keep_alive_maintains_session_across_multiple_calls(self, stdio_script):
         client = Client(transport=PythonStdioTransport(script_path=stdio_script))
         assert client.transport.keep_alive is True
 
@@ -183,12 +179,8 @@ class TestKeepAlive:
                 psutil.Process(pid)
                 await asyncio.sleep(0.1)
 
-    async def test_keep_alive_false_starts_new_session_across_multiple_calls(
-        self, stdio_script
-    ):
-        client = Client(
-            transport=PythonStdioTransport(script_path=stdio_script, keep_alive=False)
-        )
+    async def test_keep_alive_false_starts_new_session_across_multiple_calls(self, stdio_script):
+        client = Client(transport=PythonStdioTransport(script_path=stdio_script, keep_alive=False))
         assert client.transport.keep_alive is False
 
         async with client:
@@ -245,9 +237,7 @@ class TestKeepAlive:
 
     async def test_session_task_failure_raises_immediately_on_enter(self):
         # Use a command that will fail to start
-        client = Client(
-            transport=StdioTransport(command="nonexistent_command", args=[])
-        )
+        client = Client(transport=StdioTransport(command="nonexistent_command", args=[]))
 
         # Should raise RuntimeError immediately, not defer until first use
         with pytest.raises(RuntimeError, match="Client failed to connect"):

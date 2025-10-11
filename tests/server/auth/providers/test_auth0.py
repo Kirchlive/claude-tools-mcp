@@ -46,9 +46,7 @@ class TestAuth0ProviderSettings:
                 "FASTMCP_SERVER_AUTH_AUTH0_AUDIENCE": TEST_AUDIENCE,
                 "FASTMCP_SERVER_AUTH_AUTH0_BASE_URL": TEST_BASE_URL,
                 "FASTMCP_SERVER_AUTH_AUTH0_REDIRECT_PATH": TEST_REDIRECT_PATH,
-                "FASTMCP_SERVER_AUTH_AUTH0_REQUIRED_SCOPES": ",".join(
-                    TEST_REQUIRED_SCOPES
-                ),
+                "FASTMCP_SERVER_AUTH_AUTH0_REQUIRED_SCOPES": ",".join(TEST_REQUIRED_SCOPES),
             },
         ):
             settings = Auth0ProviderSettings()
@@ -95,9 +93,7 @@ class TestAuth0Provider:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             provider = Auth0Provider(
@@ -116,10 +112,7 @@ class TestAuth0Provider:
             assert str(call_args[0][0]) == TEST_CONFIG_URL
 
             assert provider._upstream_client_id == TEST_CLIENT_ID
-            assert (
-                provider._upstream_client_secret.get_secret_value()
-                == TEST_CLIENT_SECRET
-            )
+            assert provider._upstream_client_secret.get_secret_value() == TEST_CLIENT_SECRET
 
             assert isinstance(provider._token_validator, JWTVerifier)
             assert provider._token_validator.audience == TEST_AUDIENCE
@@ -153,9 +146,7 @@ class TestAuth0Provider:
                 "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
             ) as mock_get,
         ):
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             provider = Auth0Provider()
@@ -166,10 +157,7 @@ class TestAuth0Provider:
             assert str(call_args[0][0]) == TEST_CONFIG_URL
 
             assert provider._upstream_client_id == TEST_CLIENT_ID
-            assert (
-                provider._upstream_client_secret.get_secret_value()
-                == TEST_CLIENT_SECRET
-            )
+            assert provider._upstream_client_secret.get_secret_value() == TEST_CLIENT_SECRET
 
             assert isinstance(provider._token_validator, JWTVerifier)
             assert provider._token_validator.audience == TEST_AUDIENCE
@@ -194,9 +182,7 @@ class TestAuth0Provider:
                 "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
             ) as mock_get,
         ):
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             provider = Auth0Provider(
@@ -205,9 +191,7 @@ class TestAuth0Provider:
             )
 
             assert provider._upstream_client_id == "explicit_client"
-            assert (
-                provider._upstream_client_secret.get_secret_value() == "explicit_secret"
-            )
+            assert provider._upstream_client_secret.get_secret_value() == "explicit_secret"
 
     def test_init_missing_config_url_raises_error(self):
         """Test that missing config_url raises ValueError."""
@@ -258,9 +242,7 @@ class TestAuth0Provider:
         with patch(
             "fastmcp.server.auth.oidc_proxy.OIDCConfiguration.get_oidc_configuration"
         ) as mock_get:
-            oidc_config = OIDCConfiguration.model_validate(
-                valid_oidc_configuration_dict
-            )
+            oidc_config = OIDCConfiguration.model_validate(valid_oidc_configuration_dict)
             mock_get.return_value = oidc_config
 
             provider = Auth0Provider(

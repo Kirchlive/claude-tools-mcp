@@ -31,9 +31,7 @@ def fastmcp_server():
             [
                 "Hello!",
                 SamplingMessage(
-                    content=TextContent(
-                        type="text", text="How can I assist you today?"
-                    ),
+                    content=TextContent(type="text", text="How can I assist you today?"),
                     role="assistant",
                 ),
             ]
@@ -80,9 +78,7 @@ async def test_sampling_with_system_prompt(fastmcp_server: FastMCP):
         return params.systemPrompt
 
     async with Client(fastmcp_server, sampling_handler=sampling_handler) as client:
-        result = await client.call_tool(
-            "sample_with_system_prompt", {"message": "Hello, world!"}
-        )
+        result = await client.call_tool("sample_with_system_prompt", {"message": "Hello, world!"})
         assert result.data == "You love FastMCP"
 
 
@@ -102,9 +98,7 @@ async def test_sampling_with_messages(fastmcp_server: FastMCP):
         return "I need to think."
 
     async with Client(fastmcp_server, sampling_handler=sampling_handler) as client:
-        result = await client.call_tool(
-            "sample_with_messages", {"message": "Hello, world!"}
-        )
+        result = await client.call_tool("sample_with_messages", {"message": "Hello, world!"})
         assert result.data == "I need to think."
 
 
@@ -137,9 +131,7 @@ async def test_sampling_with_image(fastmcp_server: FastMCP):
 
     async with Client(fastmcp_server, sampling_handler=sampling_handler) as client:
         image_bytes = b"abc123"
-        result = await client.call_tool(
-            "sample_with_image", {"image_bytes": image_bytes}
-        )
+        result = await client.call_tool("sample_with_image", {"image_bytes": image_bytes})
         assert json.loads(result.data) == [
             {
                 "role": "user",

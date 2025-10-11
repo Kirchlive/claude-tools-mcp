@@ -40,9 +40,7 @@ class ClientNotFoundError(Exception):
     pass
 
 
-async def check_if_auth_required(
-    mcp_url: str, httpx_kwargs: dict[str, Any] | None = None
-) -> bool:
+async def check_if_auth_required(mcp_url: str, httpx_kwargs: dict[str, Any] | None = None) -> bool:
     """
     Check if the MCP endpoint requires authentication by making a test request.
 
@@ -116,9 +114,7 @@ class TokenStorageAdapter(TokenStorage):
 
     @override
     async def get_client_info(self) -> OAuthClientInformationFull | None:
-        return await self._storage_client_info.get(
-            key=self._get_client_info_cache_key()
-        )
+        return await self._storage_client_info.get(key=self._get_client_info_cache_key())
 
     @override
     async def set_client_info(self, client_info: OAuthClientInformationFull) -> None:
@@ -230,9 +226,7 @@ class OAuth(OAuthClientProvider):
 
             # OAuth typically returns redirects, but some providers return 200 with HTML login pages
             if response.status_code not in (200, 302, 303, 307, 308):
-                raise RuntimeError(
-                    f"Unexpected authorization response: {response.status_code}"
-                )
+                raise RuntimeError(f"Unexpected authorization response: {response.status_code}")
 
         logger.info(f"OAuth authorization URL: {authorization_url}")
         webbrowser.open(authorization_url)
@@ -290,9 +284,7 @@ class OAuth(OAuthClientProvider):
                     break
 
         except ClientNotFoundError:
-            logger.debug(
-                "OAuth client not found on server, clearing cache and retrying..."
-            )
+            logger.debug("OAuth client not found on server, clearing cache and retrying...")
 
             # Clear cached state and retry once
             self._initialized = False

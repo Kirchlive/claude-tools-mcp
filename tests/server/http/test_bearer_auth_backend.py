@@ -81,9 +81,7 @@ class TestBearerAuthBackendTokenVerifierIntegration:
         result = await backend.authenticate(conn)
         assert result is None
 
-    async def test_bearer_auth_backend_authenticate_with_no_header(
-        self, jwt_verifier: JWTVerifier
-    ):
+    async def test_bearer_auth_backend_authenticate_with_no_header(self, jwt_verifier: JWTVerifier):
         """Test BearerAuthBackend authentication with no Authorization header."""
         backend = BearerAuthBackend(jwt_verifier)
 

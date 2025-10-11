@@ -404,9 +404,7 @@ class OAuthProxy(OAuthProvider):
         self._refresh_to_access: dict[str, str] = {}
 
         # OAuth transaction storage for IdP callback forwarding
-        self._oauth_transactions: dict[
-            str, dict[str, Any]
-        ] = {}  # txn_id -> transaction_data
+        self._oauth_transactions: dict[str, dict[str, Any]] = {}  # txn_id -> transaction_data
         self._client_codes: dict[str, dict[str, Any]] = {}  # client_code -> code_data
 
         # Use the provided token validator
@@ -469,8 +467,7 @@ class OAuthProxy(OAuthProvider):
             client_id=client_info.client_id,
             client_secret=client_info.client_secret,
             redirect_uris=client_info.redirect_uris or [AnyUrl("http://localhost")],
-            grant_types=client_info.grant_types
-            or ["authorization_code", "refresh_token"],
+            grant_types=client_info.grant_types or ["authorization_code", "refresh_token"],
             scope=client_info.scope or self._default_scope_str,
             token_endpoint_auth_method="none",
             allowed_redirect_uri_patterns=self._allowed_client_redirect_uris,
@@ -587,7 +584,9 @@ class OAuthProxy(OAuthProvider):
 
         # Build the upstream authorization URL
         separator = "&" if "?" in self._upstream_authorization_endpoint else "?"
-        upstream_url = f"{self._upstream_authorization_endpoint}{separator}{urlencode(query_params)}"
+        upstream_url = (
+            f"{self._upstream_authorization_endpoint}{separator}{urlencode(query_params)}"
+        )
 
         logger.debug(
             "Starting OAuth transaction %s for client %s, redirecting to IdP (PKCE forwarding: %s)",
@@ -671,9 +670,7 @@ class OAuthProxy(OAuthProvider):
         # Extract token information for local tracking
         access_token_value = idp_tokens["access_token"]
         refresh_token_value = idp_tokens.get("refresh_token")
-        expires_in = int(
-            idp_tokens.get("expires_in", DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS)
-        )
+        expires_in = int(idp_tokens.get("expires_in", DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS))
         expires_at = int(time.time() + expires_in)
 
         # Store access token locally for tracking
@@ -751,15 +748,11 @@ class OAuthProxy(OAuthProvider):
 
         except Exception as e:
             logger.error("Authlib refresh token exchange failed: %s", e)
-            raise TokenError(
-                "invalid_grant", f"Upstream refresh token exchange failed: {e}"
-            ) from e
+            raise TokenError("invalid_grant", f"Upstream refresh token exchange failed: {e}") from e
 
         # Update local token storage
         new_access_token = token_response["access_token"]
-        expires_in = int(
-            token_response.get("expires_in", DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS)
-        )
+        expires_in = int(token_response.get("expires_in", DEFAULT_ACCESS_TOKEN_EXPIRY_SECONDS))
 
         self._access_tokens[new_access_token] = AccessToken(
             token=new_access_token,
@@ -835,9 +828,7 @@ class OAuthProxy(OAuthProvider):
         # Attempt upstream revocation if endpoint is configured
         if self._upstream_revocation_endpoint:
             try:
-                async with httpx.AsyncClient(
-                    timeout=HTTP_TIMEOUT_SECONDS
-                ) as http_client:
+                async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS) as http_client:
                     await http_client.post(
                         self._upstream_revocation_endpoint,
                         data={"token": token.token},
@@ -872,9 +863,7 @@ class OAuthProxy(OAuthProvider):
         custom_routes = []
         token_route_found = False
 
-        logger.debug(
-            f"get_routes called - configuring OAuth routes in {len(routes)} routes"
-        )
+        logger.debug(f"get_routes called - configuring OAuth routes in {len(routes)} routes")
 
         for i, route in enumerate(routes):
             logger.debug(
@@ -896,9 +885,7 @@ class OAuthProxy(OAuthProvider):
                 custom_routes.append(
                     Route(
                         path="/token",
-                        endpoint=cors_middleware(
-                            token_handler.handle, ["POST", "OPTIONS"]
-                        ),
+                        endpoint=cors_middleware(token_handler.handle, ["POST", "OPTIONS"]),
                         methods=["POST", "OPTIONS"],
                     )
                 )
@@ -975,9 +962,7 @@ class OAuthProxy(OAuthProvider):
             )
 
             try:
-                idp_redirect_uri = (
-                    f"{str(self.base_url).rstrip('/')}{self._redirect_path}"
-                )
+                idp_redirect_uri = f"{str(self.base_url).rstrip('/')}{self._redirect_path}"
                 logger.debug(
                     f"Exchanging IdP code for tokens with redirect_uri: {idp_redirect_uri}"
                 )
@@ -1007,9 +992,7 @@ class OAuthProxy(OAuthProvider):
                         list(self._extra_token_params.keys()),
                     )
 
-                idp_tokens: dict[str, Any] = await oauth_client.fetch_token(
-                    **token_params
-                )  # type: ignore[misc]
+                idp_tokens: dict[str, Any] = await oauth_client.fetch_token(**token_params)  # type: ignore[misc]
 
                 logger.debug(
                     f"Successfully exchanged IdP code for tokens (transaction: {txn_id}, PKCE: {bool(proxy_code_verifier)})"
@@ -1053,9 +1036,7 @@ class OAuthProxy(OAuthProvider):
 
             # Add query parameters to client redirect URI
             separator = "&" if "?" in client_redirect_uri else "?"
-            client_callback_url = (
-                f"{client_redirect_uri}{separator}{urlencode(callback_params)}"
-            )
+            client_callback_url = f"{client_redirect_uri}{separator}{urlencode(callback_params)}"
 
             logger.debug(f"Forwarding to client callback for transaction {txn_id}")
 

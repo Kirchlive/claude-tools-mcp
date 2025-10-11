@@ -101,12 +101,8 @@ class DirectoryResource(Resource):
     """A resource that lists files in a directory."""
 
     path: Path = Field(description="Path to the directory")
-    recursive: bool = Field(
-        default=False, description="Whether to list files recursively"
-    )
-    pattern: str | None = Field(
-        default=None, description="Optional glob pattern to filter files"
-    )
+    recursive: bool = Field(default=False, description="Whether to list files recursively")
+    pattern: str | None = Field(default=None, description="Optional glob pattern to filter files")
     mime_type: str = Field(
         default="application/json", description="MIME type of the resource content"
     )
@@ -133,11 +129,7 @@ class DirectoryResource(Resource):
                     if not self.recursive
                     else list(self.path.rglob(self.pattern))
                 )
-            return (
-                list(self.path.glob("*"))
-                if not self.recursive
-                else list(self.path.rglob("*"))
-            )
+            return list(self.path.glob("*")) if not self.recursive else list(self.path.rglob("*"))
         except Exception as e:
             raise ResourceError(f"Error listing directory {self.path}: {e}")
 

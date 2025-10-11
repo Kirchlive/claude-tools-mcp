@@ -53,20 +53,14 @@ class BaseLoggingMiddleware(Middleware):
         else:
             return " ".join([f"{k}={v}" for k, v in message.items()])
 
-    def _create_before_message(
-        self, context: MiddlewareContext[Any]
-    ) -> dict[str, str | int]:
+    def _create_before_message(self, context: MiddlewareContext[Any]) -> dict[str, str | int]:
         message = {
             "event": context.type + "_start",
             "method": context.method or "unknown",
             "source": context.source,
         }
 
-        if (
-            self.include_payloads
-            or self.include_payload_length
-            or self.estimate_payload_tokens
-        ):
+        if self.include_payloads or self.include_payload_length or self.estimate_payload_tokens:
             payload = self._serialize_payload(context)
 
             if self.include_payload_length or self.estimate_payload_tokens:
@@ -116,9 +110,7 @@ class BaseLoggingMiddleware(Middleware):
         }
         return message
 
-    def _log_message(
-        self, message: dict[str, str | int | float], log_level: int | None = None
-    ):
+    def _log_message(self, message: dict[str, str | int | float], log_level: int | None = None):
         self.logger.log(log_level or self.log_level, self._format_message(message))
 
     async def on_message(
@@ -139,9 +131,7 @@ class BaseLoggingMiddleware(Middleware):
 
             return result
         except Exception as e:
-            self._log_message(
-                self._create_error_message(context, start_time, e), logging.ERROR
-            )
+            self._log_message(self._create_error_message(context, start_time, e), logging.ERROR)
             raise
 
 
@@ -239,9 +229,7 @@ class StructuredLoggingMiddleware(BaseLoggingMiddleware):
             payload_serializer: Callable that converts objects to a JSON string for the
                 payload. If not provided, uses FastMCP's default tool serializer.
         """
-        self.logger: Logger = logger or logging.getLogger(
-            "fastmcp.middleware.structured_logging"
-        )
+        self.logger: Logger = logger or logging.getLogger("fastmcp.middleware.structured_logging")
         self.log_level: int = log_level
         self.include_payloads: bool = include_payloads
         self.include_payload_length: bool = include_payload_length

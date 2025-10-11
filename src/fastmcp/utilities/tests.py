@@ -104,9 +104,7 @@ def run_server_in_process(
     if provide_host_and_port:
         kwargs |= {"host": host, "port": port}
 
-    proc = multiprocessing.Process(
-        target=server_fn, args=args, kwargs=kwargs, daemon=True
-    )
+    proc = multiprocessing.Process(target=server_fn, args=args, kwargs=kwargs, daemon=True)
     proc.start()
 
     # Wait for server to be running
@@ -189,9 +187,7 @@ class HeadlessOAuth(OAuth):
             if "error" in query_params:
                 error = query_params["error"][0]
                 error_desc = query_params.get("error_description", ["Unknown error"])[0]
-                raise RuntimeError(
-                    f"OAuth authorization failed: {error} - {error_desc}"
-                )
+                raise RuntimeError(f"OAuth authorization failed: {error} - {error_desc}")
 
             auth_code = query_params["code"][0]
             state = query_params.get("state", [None])[0]

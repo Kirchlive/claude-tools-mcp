@@ -29,9 +29,7 @@ class CallToolRequestResult(CallToolResult):
     """
 
     tool: str = Field(description="The name of the tool that was called.")
-    arguments: dict[str, Any] = Field(
-        description="The arguments used for the tool call."
-    )
+    arguments: dict[str, Any] = Field(description="The arguments used for the tool call.")
 
     @classmethod
     def from_call_tool_result(
@@ -115,9 +113,7 @@ class BulkToolCaller(MCPMixin):
 
         return results
 
-    async def _call_tool(
-        self, tool: str, arguments: dict[str, Any]
-    ) -> CallToolRequestResult:
+    async def _call_tool(self, tool: str, arguments: dict[str, Any]) -> CallToolRequestResult:
         """
         Helper method to call a tool with the provided arguments.
         """

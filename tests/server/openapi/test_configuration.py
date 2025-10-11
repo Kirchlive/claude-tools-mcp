@@ -51,9 +51,7 @@ class TestRouteMapWildcard:
         transport = httpx.MockTransport(_responder)
         return httpx.AsyncClient(transport=transport, base_url="http://test")
 
-    async def test_wildcard_matches_all_methods(
-        self, basic_openapi_spec, mock_basic_client
-    ):
+    async def test_wildcard_matches_all_methods(self, basic_openapi_spec, mock_basic_client):
         """Test that a RouteMap with methods='*' matches all HTTP methods."""
         # Create a single route map with wildcard method
         route_maps = [RouteMap(methods="*", pattern=r".*", mcp_type=MCPType.TOOL)]
@@ -162,9 +160,7 @@ class TestRouteMapTags:
         """Test that routes with specific tags are excluded."""
         # Exclude routes with "internal" tag
         route_maps = [
-            RouteMap(
-                methods="*", pattern=r".*", mcp_type=MCPType.EXCLUDE, tags={"internal"}
-            ),
+            RouteMap(methods="*", pattern=r".*", mcp_type=MCPType.EXCLUDE, tags={"internal"}),
             RouteMap(methods=["GET"], pattern=r".*", mcp_type=MCPType.RESOURCE),
             RouteMap(methods=["POST"], pattern=r".*", mcp_type=MCPType.TOOL),
         ]
@@ -438,15 +434,11 @@ class TestMCPNames:
 
         resources_dict = await server._resource_manager.get_resources()
         resource_names = {
-            resource.name
-            for resource in resources_dict.values()
-            if resource.name is not None
+            resource.name for resource in resources_dict.values() if resource.name is not None
         }
 
         # Special chars and spaces should be slugified
-        slugified_name = next(
-            (name for name in resource_names if "special" in name), None
-        )
+        slugified_name = next((name for name in resource_names if "special" in name), None)
         assert slugified_name is not None
         # Should not contain special characters or spaces
         assert "@" not in slugified_name
@@ -455,9 +447,7 @@ class TestMCPNames:
         assert "%" not in slugified_name
         assert " " not in slugified_name
 
-    async def test_names_are_truncated_to_56_chars(
-        self, mcp_names_openapi_spec, mock_client
-    ):
+    async def test_names_are_truncated_to_56_chars(self, mcp_names_openapi_spec, mock_client):
         """Test that names are truncated to 56 characters maximum."""
         server = FastMCPOpenAPI(
             openapi_spec=mcp_names_openapi_spec,
@@ -479,9 +469,7 @@ class TestMCPNames:
 
         # All names should be 56 characters or less
         for name in all_names:
-            assert len(name) <= 56, (
-                f"Name '{name}' exceeds 56 characters (length: {len(name)})"
-            )
+            assert len(name) <= 56, f"Name '{name}' exceeds 56 characters (length: {len(name)})"
 
         # Verify that the long operationId was actually truncated
         long_name = next((name for name in all_names if len(name) > 50), None)
@@ -559,25 +547,17 @@ class TestMCPNames:
 
         resources_dict = await server._resource_manager.get_resources()
         resource_names = {
-            resource.name
-            for resource in resources_dict.values()
-            if resource.name is not None
+            resource.name for resource in resources_dict.values() if resource.name is not None
         }
 
         # Find the resource that should have the custom name
         truncated_name = next(
-            (
-                name
-                for name in resource_names
-                if "this_is_a_very_long_custom_name" in name
-            ),
+            (name for name in resource_names if "this_is_a_very_long_custom_name" in name),
             None,
         )
         assert truncated_name is not None
         assert len(truncated_name) <= 56
-        assert (
-            len(truncated_name) == 56
-        )  # Should be exactly 56 since original was longer
+        assert len(truncated_name) == 56  # Should be exactly 56 since original was longer
 
 
 class TestRouteMapMCPTags:
@@ -657,9 +637,7 @@ class TestRouteMapMCPTags:
                 mcp_tags={"list-data", "public-api"},
             ),
             # Default mapping for other routes
-            RouteMap(
-                methods=["GET"], pattern=r".*", mcp_type=MCPType.RESOURCE_TEMPLATE
-            ),
+            RouteMap(methods=["GET"], pattern=r".*", mcp_type=MCPType.RESOURCE_TEMPLATE),
             RouteMap(methods=["POST"], pattern=r".*", mcp_type=MCPType.TOOL),
         ]
 
@@ -681,9 +659,7 @@ class TestRouteMapMCPTags:
         assert "list-data" in get_users_resource.tags  # Added via mcp_tags
         assert "public-api" in get_users_resource.tags  # Added via mcp_tags
 
-    async def test_mcp_tags_added_to_resource_templates(
-        self, simple_fastapi_app, mock_client
-    ):
+    async def test_mcp_tags_added_to_resource_templates(self, simple_fastapi_app, mock_client):
         """Test that mcp_tags are added to ResourceTemplates created from routes."""
         # Create route map that adds custom tags to GET endpoints with path params
         route_maps = [
@@ -818,9 +794,7 @@ class TestGlobalTagsParameter:
             simple_fastapi_app,
             tags=global_tags,
             route_maps=[
-                RouteMap(
-                    methods=["GET"], pattern=r"^/items$", mcp_type=MCPType.RESOURCE
-                ),
+                RouteMap(methods=["GET"], pattern=r"^/items$", mcp_type=MCPType.RESOURCE),
                 RouteMap(
                     methods=["GET"],
                     pattern=r".*\{.*\}.*",
@@ -860,9 +834,7 @@ class TestGlobalTagsParameter:
             client=mock_client,
             tags=global_tags,
             route_maps=[
-                RouteMap(
-                    methods=["GET"], pattern=r"^/items$", mcp_type=MCPType.RESOURCE
-                ),
+                RouteMap(methods=["GET"], pattern=r"^/items$", mcp_type=MCPType.RESOURCE),
                 RouteMap(
                     methods=["GET"],
                     pattern=r".*\{.*\}.*",
@@ -893,9 +865,7 @@ class TestGlobalTagsParameter:
         assert "openapi-global" in get_item_template.tags  # Global tag
         assert "service" in get_item_template.tags  # Global tag
 
-    async def test_global_tags_combine_with_route_map_tags(
-        self, simple_fastapi_app, mock_client
-    ):
+    async def test_global_tags_combine_with_route_map_tags(self, simple_fastapi_app, mock_client):
         """Test that global tags combine with both OpenAPI tags and RouteMap mcp_tags."""
         global_tags = {"global"}
         route_map_tags = {"route-specific"}

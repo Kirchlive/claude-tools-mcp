@@ -56,9 +56,7 @@ async def test_sse_app_with_custom_middleware():
 
     # Create custom middleware
     custom_middleware = [
-        Middleware(
-            HeaderMiddleware, header_name="X-Custom-Header", header_value="test-value"
-        )
+        Middleware(HeaderMiddleware, header_name="X-Custom-Header", header_value="test-value")
     ]
 
     # Add a test route to server's additional routes
@@ -70,9 +68,7 @@ async def test_sse_app_with_custom_middleware():
 
     # Create a test client
     transport = ASGITransport(app=app)
-    async with httpx.AsyncClient(
-        transport=transport, base_url="http://testserver"
-    ) as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         response = await client.get("/test")
 
         # Verify middleware was applied
@@ -86,9 +82,7 @@ async def test_streamable_http_app_with_custom_middleware():
 
     # Create custom middleware
     custom_middleware = [
-        Middleware(
-            HeaderMiddleware, header_name="X-Custom-Header", header_value="test-value"
-        )
+        Middleware(HeaderMiddleware, header_name="X-Custom-Header", header_value="test-value")
     ]
 
     # Add a test route to server's additional routes
@@ -100,9 +94,7 @@ async def test_streamable_http_app_with_custom_middleware():
 
     # Create a test client
     transport = ASGITransport(app=app)
-    async with httpx.AsyncClient(
-        transport=transport, base_url="http://testserver"
-    ) as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         response = await client.get("/test")
 
         # Verify middleware was applied
@@ -133,9 +125,7 @@ async def test_create_sse_app_with_custom_middleware():
 
     # Create a test client
     transport = ASGITransport(app=app)
-    async with httpx.AsyncClient(
-        transport=transport, base_url="http://testserver"
-    ) as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         response = await client.get("/test")
 
         # Verify middleware was applied
@@ -167,9 +157,7 @@ async def test_create_streamable_http_app_with_custom_middleware():
 
     # Create a test client
     transport = ASGITransport(app=app)
-    async with httpx.AsyncClient(
-        transport=transport, base_url="http://testserver"
-    ) as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         response = await client.get("/test")
 
         # Verify middleware was applied
@@ -185,12 +173,8 @@ async def test_multiple_middleware_ordering():
 
     # Create multiple middleware
     custom_middleware = [
-        Middleware(
-            HeaderMiddleware, header_name="X-First-Header", header_value="first"
-        ),
-        Middleware(
-            HeaderMiddleware, header_name="X-Second-Header", header_value="second"
-        ),
+        Middleware(HeaderMiddleware, header_name="X-First-Header", header_value="first"),
+        Middleware(HeaderMiddleware, header_name="X-Second-Header", header_value="second"),
     ]
 
     # Add a test route to server's additional routes
@@ -202,9 +186,7 @@ async def test_multiple_middleware_ordering():
 
     # Create a test client
     transport = ASGITransport(app=app)
-    async with httpx.AsyncClient(
-        transport=transport, base_url="http://testserver"
-    ) as client:
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         response = await client.get("/test")
 
         # Verify both middleware were applied

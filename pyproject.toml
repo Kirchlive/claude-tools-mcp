@@ -1,5 +1,5 @@
 [project]
-name = "claude-tools-mcp"
+name = "subagent-mcp-tools"
 dynamic = ["version"]
 description = "MCP server providing Claude Code native tools as MCP capabilities for nested sub-agent spawning"
 authors = [{ name = "Kirchlive" }]
@@ -55,13 +55,13 @@ dev = [
 ]
 
 [project.scripts]
-claude-tools-mcp = "mcp_server.server:main"
+subagent-mcp-tools = "mcp_server.server:main"
 
 [project.urls]
-Homepage = "https://github.com/Kirchlive/claude-tools-mcp"
-Repository = "https://github.com/Kirchlive/claude-tools-mcp"
-Documentation = "https://github.com/Kirchlive/claude-tools-mcp#readme"
-Issues = "https://github.com/Kirchlive/claude-tools-mcp/issues"
+Homepage = "https://github.com/Kirchlive/subagent-mcp-tools"
+Repository = "https://github.com/Kirchlive/subagent-mcp-tools"
+Documentation = "https://github.com/Kirchlive/subagent-mcp-tools#readme"
+Issues = "https://github.com/Kirchlive/subagent-mcp-tools/issues"
 
 [build-system]
 requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]

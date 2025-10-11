@@ -139,8 +139,8 @@ class ProxyResourceManager(ResourceManager, ProxyManagerMixin):
                 client_resources = await client.list_resources()
                 for resource in client_resources:
                     if str(resource.uri) not in all_resources:
-                        all_resources[str(resource.uri)] = (
-                            ProxyResource.from_mcp_resource(client, resource)
+                        all_resources[str(resource.uri)] = ProxyResource.from_mcp_resource(
+                            client, resource
                         )
         except McpError as e:
             if e.error.code == METHOD_NOT_FOUND:
@@ -162,8 +162,8 @@ class ProxyResourceManager(ResourceManager, ProxyManagerMixin):
                 client_templates = await client.list_resource_templates()
                 for template in client_templates:
                     if template.uriTemplate not in all_templates:
-                        all_templates[template.uriTemplate] = (
-                            ProxyTemplate.from_mcp_template(client, template)
+                        all_templates[template.uriTemplate] = ProxyTemplate.from_mcp_template(
+                            client, template
                         )
         except McpError as e:
             if e.error.code == METHOD_NOT_FOUND:
@@ -220,9 +220,7 @@ class ProxyPromptManager(PromptManager, ProxyManagerMixin):
                 client_prompts = await client.list_prompts()
                 for prompt in client_prompts:
                     if prompt.name not in all_prompts:
-                        all_prompts[prompt.name] = ProxyPrompt.from_mcp_prompt(
-                            client, prompt
-                        )
+                        all_prompts[prompt.name] = ProxyPrompt.from_mcp_prompt(client, prompt)
         except McpError as e:
             if e.error.code == METHOD_NOT_FOUND:
                 pass  # No prompts available from proxy
@@ -422,9 +420,7 @@ class ProxyPrompt(Prompt, MirroredComponent):
         self._client = client
 
     @classmethod
-    def from_mcp_prompt(
-        cls, client: Client, mcp_prompt: mcp.types.Prompt
-    ) -> ProxyPrompt:
+    def from_mcp_prompt(cls, client: Client, mcp_prompt: mcp.types.Prompt) -> ProxyPrompt:
         """Factory method to create a ProxyPrompt from a raw MCP prompt schema."""
         arguments = [
             PromptArgument(
@@ -512,9 +508,7 @@ class FastMCPProxy(FastMCP):
             # Propagate the transformations from the base class tool manager
             transformations=self._tool_manager.transformations,
         )
-        self._resource_manager = ProxyResourceManager(
-            client_factory=self.client_factory
-        )
+        self._resource_manager = ProxyResourceManager(client_factory=self.client_factory)
         self._prompt_manager = ProxyPromptManager(client_factory=self.client_factory)
 
 

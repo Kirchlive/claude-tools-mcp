@@ -14,10 +14,7 @@ def test_schema_has_correct_id():
 
     assert generated_schema is not None
     assert "$id" in generated_schema
-    assert (
-        generated_schema["$id"]
-        == "https://gofastmcp.com/public/schemas/fastmcp.json/v1.json"
-    )
+    assert generated_schema["$id"] == "https://gofastmcp.com/public/schemas/fastmcp.json/v1.json"
 
 
 def test_schema_has_required_fields():

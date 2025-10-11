@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any, Self
 
 import pydantic_core
 from mcp.types import Annotations
@@ -17,7 +17,6 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from typing_extensions import Self
 
 from fastmcp.server.dependencies import get_context
 from fastmcp.utilities.components import FastMCPComponent
@@ -133,9 +132,7 @@ class Resource(FastMCPComponent):
             mimeType=overrides.get("mimeType", self.mime_type),
             title=overrides.get("title", self.title),
             annotations=overrides.get("annotations", self.annotations),
-            _meta=overrides.get(
-                "_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)
-            ),
+            _meta=overrides.get("_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)),
         )
 
     def __repr__(self) -> str:
@@ -212,9 +209,7 @@ class FunctionResource(Resource):
 
         if isinstance(result, Resource):
             return await result.read()
-        elif isinstance(result, bytes):
-            return result
-        elif isinstance(result, str):
+        elif isinstance(result, bytes) or isinstance(result, str):
             return result
         else:
             return pydantic_core.to_json(result, fallback=str).decode()

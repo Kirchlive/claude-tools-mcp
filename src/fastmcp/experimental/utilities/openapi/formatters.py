@@ -54,18 +54,12 @@ def format_array_parameter(
         else:
             # For path parameters, fallback to string representation without Python syntax
             str_value = (
-                str(values)
-                .replace("[", "")
-                .replace("]", "")
-                .replace("'", "")
-                .replace('"', "")
+                str(values).replace("[", "").replace("]", "").replace("'", "").replace('"', "")
             )
             return str_value
 
 
-def format_deep_object_parameter(
-    param_value: dict, parameter_name: str
-) -> dict[str, str]:
+def format_deep_object_parameter(param_value: dict, parameter_name: str) -> dict[str, str]:
     """
     Format a dictionary parameter for deepObject style serialization.
 
@@ -112,11 +106,7 @@ def generate_example_from_schema(schema: JsonSchema | None) -> Any:
     if "enum" in schema and isinstance(schema["enum"], list) and schema["enum"]:
         return schema["enum"][0]
     # Use first example if provided
-    if (
-        "examples" in schema
-        and isinstance(schema["examples"], list)
-        and schema["examples"]
-    ):
+    if "examples" in schema and isinstance(schema["examples"], list) and schema["examples"]:
         return schema["examples"][0]
     if "example" in schema:
         return schema["example"]
@@ -129,20 +119,14 @@ def generate_example_from_schema(schema: JsonSchema | None) -> Any:
         if isinstance(properties, dict):
             # Generate example for first few properties or required ones? Limit complexity.
             required_props = set(schema.get("required", []))
-            props_to_include = list(properties.keys())[
-                :3
-            ]  # Limit to first 3 for brevity
+            props_to_include = list(properties.keys())[:3]  # Limit to first 3 for brevity
             for prop_name in props_to_include:
                 if prop_name in properties:
-                    result[prop_name] = generate_example_from_schema(
-                        properties[prop_name]
-                    )
+                    result[prop_name] = generate_example_from_schema(properties[prop_name])
             # Ensure required props are present if possible
             for req_prop in required_props:
                 if req_prop not in result and req_prop in properties:
-                    result[req_prop] = generate_example_from_schema(
-                        properties[req_prop]
-                    )
+                    result[req_prop] = generate_example_from_schema(properties[req_prop])
         return result if result else {"key": "value"}  # Basic object if no props
 
     elif schema_type == "array":
@@ -224,9 +208,7 @@ def format_simple_description(
 
 def format_description_with_responses(
     base_description: str,
-    responses: dict[
-        str, Any
-    ],  # Changed from specific ResponseInfo type to avoid circular imports
+    responses: dict[str, Any],  # Changed from specific ResponseInfo type to avoid circular imports
     parameters: list[ParameterInfo] | None = None,  # Add parameters parameter
     request_body: RequestBodyInfo | None = None,  # Add request_body parameter
 ) -> str:
@@ -289,10 +271,7 @@ def format_description_with_responses(
                 if isinstance(schema, dict) and "properties" in schema:
                     desc_parts.append("\n\n**Request Properties:**")
                     for prop_name, prop_schema in schema["properties"].items():
-                        if (
-                            isinstance(prop_schema, dict)
-                            and "description" in prop_schema
-                        ):
+                        if isinstance(prop_schema, dict) and "description" in prop_schema:
                             required = prop_name in schema.get("required", [])
                             req_mark = " (Required)" if required else ""
                             desc_parts.append(
@@ -339,14 +318,9 @@ def format_description_with_responses(
                         # Handle array responses
                         if schema.get("type") == "array" and "items" in schema:
                             items_schema = schema["items"]
-                            if (
-                                isinstance(items_schema, dict)
-                                and "properties" in items_schema
-                            ):
+                            if isinstance(items_schema, dict) and "properties" in items_schema:
                                 desc_parts.append("\n  - **Response Item Properties:**")
-                                for prop_name, prop_schema in items_schema[
-                                    "properties"
-                                ].items():
+                                for prop_name, prop_schema in items_schema["properties"].items():
                                     if (
                                         isinstance(prop_schema, dict)
                                         and "description" in prop_schema
@@ -358,10 +332,7 @@ def format_description_with_responses(
                         elif "properties" in schema:
                             desc_parts.append("\n  - **Response Properties:**")
                             for prop_name, prop_schema in schema["properties"].items():
-                                if (
-                                    isinstance(prop_schema, dict)
-                                    and "description" in prop_schema
-                                ):
+                                if isinstance(prop_schema, dict) and "description" in prop_schema:
                                     desc_parts.append(
                                         f"\n    - **{prop_name}**: {prop_schema['description']}"
                                     )
@@ -371,9 +342,7 @@ def format_description_with_responses(
                         example = generate_example_from_schema(schema)
                         if example != "unknown_type" and example is not None:
                             desc_parts.append("\n  - **Example:**")
-                            desc_parts.append(
-                                format_json_for_description(example, indent=2)
-                            )
+                            desc_parts.append(format_json_for_description(example, indent=2))
 
     return "\n".join(desc_parts)
 

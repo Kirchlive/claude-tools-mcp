@@ -103,9 +103,7 @@ async def test_fastapi_client_headers_sse_tool(sse_server: str):
 
 
 async def test_client_headers_sse_resource(sse_server: str):
-    async with Client(
-        transport=SSETransport(sse_server, headers={"X-TEST": "test-123"})
-    ) as client:
+    async with Client(transport=SSETransport(sse_server, headers={"X-TEST": "test-123"})) as client:
         result = await client.read_resource("resource://get_headers_headers_get")
         headers = json.loads(result[0].text)  # type: ignore[attr-defined]
         assert headers["x-test"] == "test-123"
@@ -121,12 +119,8 @@ async def test_client_headers_shttp_resource(shttp_server: str):
 
 
 async def test_client_headers_sse_resource_template(sse_server: str):
-    async with Client(
-        transport=SSETransport(sse_server, headers={"X-TEST": "test-123"})
-    ) as client:
-        result = await client.read_resource(
-            "resource://get_header_by_name_headers/x-test"
-        )
+    async with Client(transport=SSETransport(sse_server, headers={"X-TEST": "test-123"})) as client:
+        result = await client.read_resource("resource://get_header_by_name_headers/x-test")
         header = json.loads(result[0].text)  # type: ignore[attr-defined]
         assert header == "test-123"
 
@@ -135,17 +129,13 @@ async def test_client_headers_shttp_resource_template(shttp_server: str):
     async with Client(
         transport=StreamableHttpTransport(shttp_server, headers={"X-TEST": "test-123"})
     ) as client:
-        result = await client.read_resource(
-            "resource://get_header_by_name_headers/x-test"
-        )
+        result = await client.read_resource("resource://get_header_by_name_headers/x-test")
         header = json.loads(result[0].text)  # type: ignore[attr-defined]
         assert header == "test-123"
 
 
 async def test_client_headers_sse_tool(sse_server: str):
-    async with Client(
-        transport=SSETransport(sse_server, headers={"X-TEST": "test-123"})
-    ) as client:
+    async with Client(transport=SSETransport(sse_server, headers={"X-TEST": "test-123"})) as client:
         result = await client.call_tool("post_headers_headers_post")
         headers: dict[str, str] = result.data
         assert headers["x-test"] == "test-123"
@@ -162,9 +152,7 @@ async def test_client_headers_shttp_tool(shttp_server: str):
 
 async def test_client_overrides_server_headers(shttp_server: str):
     async with Client(
-        transport=StreamableHttpTransport(
-            shttp_server, headers={"x-server-header": "test-client"}
-        )
+        transport=StreamableHttpTransport(shttp_server, headers={"x-server-header": "test-client"})
     ) as client:
         result = await client.read_resource("resource://get_headers_headers_get")
         headers = json.loads(result[0].text)  # type: ignore[attr-defined]

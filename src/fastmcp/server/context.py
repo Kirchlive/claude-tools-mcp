@@ -178,9 +178,7 @@ class Context:
         """
 
         progress_token = (
-            self.request_context.meta.progressToken
-            if self.request_context.meta
-            else None
+            self.request_context.meta.progressToken if self.request_context.meta else None
         )
 
         if progress_token is None:
@@ -288,7 +286,7 @@ class Context:
             session_id = str(uuid4())
 
         # Save the session id to the session attributes
-        setattr(session, "_fastmcp_id", session_id)
+        session._fastmcp_id = session_id
         return session_id
 
     @property
@@ -304,9 +302,7 @@ class Context:
         extra: Mapping[str, Any] | None = None,
     ) -> None:
         """Send a debug log message."""
-        await self.log(
-            level="debug", message=message, logger_name=logger_name, extra=extra
-        )
+        await self.log(level="debug", message=message, logger_name=logger_name, extra=extra)
 
     async def info(
         self,
@@ -315,9 +311,7 @@ class Context:
         extra: Mapping[str, Any] | None = None,
     ) -> None:
         """Send an info log message."""
-        await self.log(
-            level="info", message=message, logger_name=logger_name, extra=extra
-        )
+        await self.log(level="info", message=message, logger_name=logger_name, extra=extra)
 
     async def warning(
         self,
@@ -326,9 +320,7 @@ class Context:
         extra: Mapping[str, Any] | None = None,
     ) -> None:
         """Send a warning log message."""
-        await self.log(
-            level="warning", message=message, logger_name=logger_name, extra=extra
-        )
+        await self.log(level="warning", message=message, logger_name=logger_name, extra=extra)
 
     async def error(
         self,
@@ -337,9 +329,7 @@ class Context:
         extra: Mapping[str, Any] | None = None,
     ) -> None:
         """Send an error log message."""
-        await self.log(
-            level="error", message=message, logger_name=logger_name, extra=extra
-        )
+        await self.log(level="error", message=message, logger_name=logger_name, extra=extra)
 
     async def list_roots(self) -> list[Root]:
         """List the roots available to the server, as indicated by the client."""
@@ -380,9 +370,7 @@ class Context:
 
         if isinstance(messages, str):
             sampling_messages = [
-                SamplingMessage(
-                    content=TextContent(text=messages, type="text"), role="user"
-                )
+                SamplingMessage(content=TextContent(text=messages, type="text"), role="user")
             ]
         elif isinstance(messages, Sequence):
             sampling_messages = [
@@ -425,9 +413,7 @@ class Context:
                 return create_message_result.content
 
             else:
-                raise ValueError(
-                    f"Unexpected sampling handler result: {create_message_result}"
-                )
+                raise ValueError(f"Unexpected sampling handler result: {create_message_result}")
 
         result: CreateMessageResult = await self.session.create_message(
             messages=sampling_messages,
@@ -446,9 +432,7 @@ class Context:
         self,
         message: str,
         response_type: None,
-    ) -> (
-        AcceptedElicitation[dict[str, Any]] | DeclinedElicitation | CancelledElicitation
-    ): ...
+    ) -> AcceptedElicitation[dict[str, Any]] | DeclinedElicitation | CancelledElicitation: ...
 
     """When response_type is None, the accepted elicitation will contain an
     empty dict"""
@@ -514,20 +498,18 @@ class Context:
             if isinstance(response_type, list):
                 if not all(isinstance(item, str) for item in response_type):
                     raise ValueError(
-                        "List of options must be a list of strings. Received: "
-                        f"{response_type}"
+                        f"List of options must be a list of strings. Received: {response_type}"
                     )
                 # Convert list of options to Literal type and wrap
                 choice_literal = Literal[tuple(response_type)]  # type: ignore
                 response_type = ScalarElicitationType[choice_literal]  # type: ignore
             # if the user provided a primitive scalar, wrap it in an object schema
-            elif response_type in {bool, int, float, str}:
-                response_type = ScalarElicitationType[response_type]  # type: ignore
-            # if the user provided a Literal type, wrap it in an object schema
-            elif get_origin(response_type) is Literal:
-                response_type = ScalarElicitationType[response_type]  # type: ignore
-            # if the user provided an Enum type, wrap it in an object schema
-            elif isinstance(response_type, type) and issubclass(response_type, Enum):
+            elif (
+                response_type in {bool, int, float, str}
+                or get_origin(response_type) is Literal
+                or isinstance(response_type, type)
+                and issubclass(response_type, Enum)
+            ):
                 response_type = ScalarElicitationType[response_type]  # type: ignore
 
             response_type = cast(type[T], response_type)
@@ -553,8 +535,7 @@ class Context:
                     return AcceptedElicitation[T](data=cast(T, validated_data))
             elif result.content:
                 raise ValueError(
-                    "Elicitation expected an empty response, but received: "
-                    f"{result.content}"
+                    f"Elicitation expected an empty response, but received: {result.content}"
                 )
             else:
                 return AcceptedElicitation[dict[str, Any]](data={})
@@ -667,8 +648,7 @@ def _parse_model_preferences(
         # List of model hints (strings)
         if not all(isinstance(h, str) for h in model_preferences):
             raise ValueError(
-                "All elements of model_preferences list must be"
-                " strings (model name hints)."
+                "All elements of model_preferences list must be strings (model name hints)."
             )
         return ModelPreferences(hints=[ModelHint(name=h) for h in model_preferences])
     else:

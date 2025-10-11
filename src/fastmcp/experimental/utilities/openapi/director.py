@@ -37,14 +37,10 @@ class RequestDirector:
         Returns:
             httpx.Request: Properly formatted HTTP request
         """
-        logger.debug(
-            f"Building request for {route.method} {route.path} with args: {flat_args}"
-        )
+        logger.debug(f"Building request for {route.method} {route.path} with args: {flat_args}")
 
         # Step 1: Un-flatten arguments into path, query, body, etc. using parameter map
-        path_params, query_params, header_params, body = self._unflatten_arguments(
-            route, flat_args
-        )
+        path_params, query_params, header_params, body = self._unflatten_arguments(route, flat_args)
 
         logger.debug(
             f"Unflattened - path: {path_params}, query: {query_params}, headers: {header_params}, body: {body}"
@@ -121,9 +117,7 @@ class RequestDirector:
                 elif location == "body":
                     body_props[openapi_name] = value
                 else:
-                    logger.warning(
-                        f"Unknown parameter location '{location}' for {arg_name}"
-                    )
+                    logger.warning(f"Unknown parameter location '{location}' for {arg_name}")
         else:
             # Fallback: try to map arguments based on parameter definitions
             logger.debug("No parameter map available, using fallback mapping")
@@ -186,9 +180,7 @@ class RequestDirector:
 
         return path_params, query_params, header_params, body
 
-    def _build_url(
-        self, path_template: str, path_params: dict[str, Any], base_url: str
-    ) -> str:
+    def _build_url(self, path_template: str, path_params: dict[str, Any], base_url: str) -> str:
         """
         Build URL by substituting path parameters in the template.
 

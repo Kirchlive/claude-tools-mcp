@@ -52,9 +52,7 @@ def set_up_component_manager(
         routes.extend(build_component_manager_endpoints(route_configs, path))
     else:
         if path != "/":
-            mounts.append(
-                build_component_manager_mount(route_configs, path, required_scopes)
-            )
+            mounts.append(build_component_manager_mount(route_configs, path, required_scopes))
         else:
             mounts.append(
                 build_component_manager_mount(
@@ -94,9 +92,7 @@ def make_endpoint(action, component, config):
 
         try:
             await config[action](name)
-            return JSONResponse(
-                {"message": f"{action.capitalize()}d {component}: {name}"}
-            )
+            return JSONResponse({"message": f"{action.capitalize()}d {component}: {name}"})
         except NotFoundError:
             raise StarletteHTTPException(
                 status_code=404,
@@ -180,7 +176,5 @@ def build_component_manager_mount(route_configs, root_path, required_scopes) -> 
 
     return Mount(
         f"{root_path}",
-        app=RequireAuthMiddleware(
-            Starlette(routes=component_management_routes), required_scopes
-        ),
+        app=RequireAuthMiddleware(Starlette(routes=component_management_routes), required_scopes),
     )

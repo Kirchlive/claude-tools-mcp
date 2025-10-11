@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Annotated, Any, TypedDict
+from typing import Annotated, Any, Self, TypedDict
 
 from pydantic import BeforeValidator, Field, PrivateAttr
-from typing_extensions import Self, TypeVar
+from typing_extensions import TypeVar
 
 import fastmcp
 from fastmcp.utilities.types import FastMCPBaseModel
@@ -67,9 +67,7 @@ class FastMCPComponent(FastMCPBaseModel):
         """
         return self._key or self.name
 
-    def get_meta(
-        self, include_fastmcp_meta: bool | None = None
-    ) -> dict[str, Any] | None:
+    def get_meta(self, include_fastmcp_meta: bool | None = None) -> dict[str, Any] | None:
         """
         Get the meta information about the component.
 

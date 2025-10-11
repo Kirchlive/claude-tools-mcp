@@ -96,9 +96,7 @@ class TestOpenAPIComprehensive:
                                     "application/json": {
                                         "schema": {
                                             "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/User"
-                                            },
+                                            "items": {"$ref": "#/components/schemas/User"},
                                         }
                                     }
                                 },
@@ -248,9 +246,7 @@ class TestOpenAPIComprehensive:
                                             "properties": {
                                                 "results": {
                                                     "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/User"
-                                                    },
+                                                    "items": {"$ref": "#/components/schemas/User"},
                                                 },
                                                 "total": {"type": "integer"},
                                                 "page": {"type": "integer"},
@@ -353,9 +349,7 @@ class TestOpenAPIComprehensive:
         }
 
     @pytest.mark.asyncio
-    async def test_comprehensive_server_initialization(
-        self, comprehensive_openapi_spec
-    ):
+    async def test_comprehensive_server_initialization(self, comprehensive_openapi_spec):
         """Test server initialization with comprehensive spec."""
         async with httpx.AsyncClient(base_url="https://api.example.com") as client:
             server = FastMCPOpenAPI(
@@ -416,9 +410,7 @@ class TestOpenAPIComprehensive:
             async with Client(server) as mcp_client:
                 tools = await mcp_client.list_tools()
 
-                collision_tool = next(
-                    tool for tool in tools if tool.name == "collision_test"
-                )
+                collision_tool = next(tool for tool in tools if tool.name == "collision_test")
                 schema = collision_tool.inputSchema
                 properties = schema["properties"]
 
@@ -448,9 +440,7 @@ class TestOpenAPIComprehensive:
             async with Client(server) as mcp_client:
                 tools = await mcp_client.list_tools()
 
-                search_tool = next(
-                    tool for tool in tools if tool.name == "search_users"
-                )
+                search_tool = next(tool for tool in tools if tool.name == "search_users")
                 schema = search_tool.inputSchema
                 properties = schema["properties"]
 
@@ -504,9 +494,7 @@ class TestOpenAPIComprehensive:
             assert "users/123" in str(request.url)
 
     @pytest.mark.asyncio
-    async def test_complex_request_with_body_and_parameters(
-        self, comprehensive_openapi_spec
-    ):
+    async def test_complex_request_with_body_and_parameters(self, comprehensive_openapi_spec):
         """Test complex request with both parameters and body."""
         mock_client = Mock(spec=httpx.AsyncClient)
         mock_client.base_url = "https://api.example.com"
@@ -609,9 +597,7 @@ class TestOpenAPIComprehensive:
 
         # Configure raise_for_status to raise HTTPStatusError
         def raise_for_status():
-            raise httpx.HTTPStatusError(
-                "404 Not Found", request=Mock(), response=mock_response
-            )
+            raise httpx.HTTPStatusError("404 Not Found", request=Mock(), response=mock_response)
 
         mock_response.raise_for_status = raise_for_status
         mock_client.send = AsyncMock(return_value=mock_response)
@@ -673,9 +659,7 @@ class TestOpenAPIComprehensive:
                 assert "properties" in schema
 
                 # Check search_users tool - has required query parameter
-                search_tool = next(
-                    tool for tool in tools if tool.name == "search_users"
-                )
+                search_tool = next(tool for tool in tools if tool.name == "search_users")
                 search_schema = search_tool.inputSchema
                 # Should have some required parameters
                 assert len(search_schema["properties"]) > 0

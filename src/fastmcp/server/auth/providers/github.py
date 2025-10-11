@@ -120,9 +120,7 @@ class GitHubTokenVerifier(TokenVerifier):
                 # Extract scopes from X-OAuth-Scopes header if available
                 oauth_scopes_header = scopes_response.headers.get("x-oauth-scopes", "")
                 token_scopes = [
-                    scope.strip()
-                    for scope in oauth_scopes_header.split(",")
-                    if scope.strip()
+                    scope.strip() for scope in oauth_scopes_header.split(",") if scope.strip()
                 ]
 
                 # If no scopes in header, assume basic scopes based on successful user API call

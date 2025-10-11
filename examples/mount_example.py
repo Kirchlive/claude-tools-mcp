@@ -86,18 +86,12 @@ async def get_server_details():
     resources = await app.get_resources()
 
     native_resources = [
-        uri
-        for uri, _ in resources.items()
-        if urlparse(uri).netloc not in ("weather", "news")
+        uri for uri, _ in resources.items() if urlparse(uri).netloc not in ("weather", "news")
     ]
 
     # Imported resources - categorized by source app
-    weather_resources = [
-        uri for uri, _ in resources.items() if urlparse(uri).netloc == "weather"
-    ]
-    news_resources = [
-        uri for uri, _ in resources.items() if urlparse(uri).netloc == "news"
-    ]
+    weather_resources = [uri for uri, _ in resources.items() if urlparse(uri).netloc == "weather"]
+    news_resources = [uri for uri, _ in resources.items() if urlparse(uri).netloc == "news"]
 
     print(f"  - Native app resources: {native_resources}")
     print(f"  - Imported from weather app: {weather_resources}")

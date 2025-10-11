@@ -52,9 +52,7 @@ def search_for_posts(query: str, limit: int = 10) -> SearchResult:
     """Search for posts containing specific text."""
     try:
         client = get_client()
-        search_results = client.app.bsky.feed.search_posts(
-            params={"q": query, "limit": limit}
-        )
+        search_results = client.app.bsky.feed.search_posts(params={"q": query, "limit": limit})
 
         posts = []
         for post in search_results.posts:
@@ -92,9 +90,7 @@ def fetch_notifications(limit: int = 10) -> NotificationsResult:
     """Fetch recent notifications."""
     try:
         client = get_client()
-        notifs = client.app.bsky.notification.list_notifications(
-            params={"limit": limit}
-        )
+        notifs = client.app.bsky.notification.list_notifications(params={"limit": limit})
 
         notifications = []
         for notif in notifs.notifications:

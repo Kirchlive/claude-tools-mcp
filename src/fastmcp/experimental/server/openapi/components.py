@@ -56,7 +56,9 @@ class OpenAPITool(Tool):
 
     def __repr__(self) -> str:
         """Custom representation to prevent recursion errors when printing."""
-        return f"OpenAPITool(name={self.name!r}, method={self._route.method}, path={self._route.path})"
+        return (
+            f"OpenAPITool(name={self.name!r}, method={self._route.method}, path={self._route.path})"
+        )
 
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
         """Execute the HTTP request using RequestDirector for simplified parameter handling."""
@@ -136,9 +138,7 @@ class OpenAPITool(Tool):
 
         except httpx.HTTPStatusError as e:
             # Handle HTTP errors (4xx, 5xx)
-            error_message = (
-                f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
-            )
+            error_message = f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
             try:
                 error_data = e.response.json()
                 error_message += f" - {error_data}"
@@ -266,9 +266,7 @@ class OpenAPIResource(Resource):
 
         except httpx.HTTPStatusError as e:
             # Handle HTTP errors (4xx, 5xx)
-            error_message = (
-                f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
-            )
+            error_message = f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
             try:
                 error_data = e.response.json()
                 error_message += f" - {error_data}"

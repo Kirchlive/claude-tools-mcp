@@ -78,9 +78,7 @@ class TestOAuthProxyStorage:
         assert client.client_secret == "secret-456"
         assert client.scope == "read write"
 
-    async def test_client_persists_across_proxy_instances(
-        self, jwt_verifier, temp_storage
-    ):
+    async def test_client_persists_across_proxy_instances(self, jwt_verifier, temp_storage):
         """Test that clients persist when proxy is recreated."""
         # First proxy registers client
         proxy1 = self.create_proxy(jwt_verifier, storage=temp_storage)
@@ -105,9 +103,7 @@ class TestOAuthProxyStorage:
         client = await proxy.get_client("does-not-exist")
         assert client is None
 
-    async def test_proxy_dcr_client_redirect_validation(
-        self, jwt_verifier, temp_storage
-    ):
+    async def test_proxy_dcr_client_redirect_validation(self, jwt_verifier, temp_storage):
         """Test that ProxyDCRClient is created with redirect URI patterns."""
         proxy = OAuthProxy(
             upstream_authorization_endpoint="https://github.com/login/oauth/authorize",
@@ -132,9 +128,7 @@ class TestOAuthProxyStorage:
         assert client is not None
 
         # ProxyDCRClient should validate dynamic localhost ports
-        validated = client.validate_redirect_uri(
-            AnyUrl("http://localhost:12345/callback")
-        )
+        validated = client.validate_redirect_uri(AnyUrl("http://localhost:12345/callback"))
         assert validated is not None
 
     async def test_in_memory_storage_option(self, jwt_verifier):

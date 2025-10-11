@@ -37,7 +37,9 @@ def generate_cursor_deeplink(
     config_b64 = base64.urlsafe_b64encode(config_json.encode()).decode()
 
     # Generate the deeplink URL
-    deeplink = f"cursor://anysphere.cursor-deeplink/mcp/install?name={server_name}&config={config_b64}"
+    deeplink = (
+        f"cursor://anysphere.cursor-deeplink/mcp/install?name={server_name}&config={config_b64}"
+    )
 
     return deeplink
 
@@ -55,9 +57,7 @@ def open_deeplink(deeplink: str) -> bool:
         if sys.platform == "darwin":  # macOS
             subprocess.run(["open", deeplink], check=True, capture_output=True)
         elif sys.platform == "win32":  # Windows
-            subprocess.run(
-                ["start", deeplink], shell=True, check=True, capture_output=True
-            )
+            subprocess.run(["start", deeplink], shell=True, check=True, capture_output=True)
         else:  # Linux and others
             subprocess.run(["xdg-open", deeplink], check=True, capture_output=True)
         return True
@@ -137,9 +137,7 @@ def install_cursor_workspace(
 
         # Update configuration with the new server
         update_config_file(config_file, name, server_config)
-        print(
-            f"[green]Successfully installed '{name}' to workspace at {workspace_path}[/green]"
-        )
+        print(f"[green]Successfully installed '{name}' to workspace at {workspace_path}[/green]")
         return True
     except Exception as e:
         print(f"[red]Failed to install server to workspace: {e}[/red]")

@@ -26,9 +26,7 @@ class InitializationMiddleware(Middleware):
         self.initialized = True
 
         # Extract client info from the initialize params
-        if hasattr(context.message, "params") and hasattr(
-            context.message.params, "clientInfo"
-        ):
+        if hasattr(context.message, "params") and hasattr(context.message.params, "clientInfo"):
             self.client_info = context.message.params.clientInfo
 
         # Store data in the context state for cross-request access

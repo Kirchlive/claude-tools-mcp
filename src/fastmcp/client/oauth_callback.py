@@ -224,9 +224,7 @@ def create_oauth_callback_server(
             # Resolve future with exception if provided
             if response_future and not response_future.done():
                 response_future.set_exception(
-                    RuntimeError(
-                        f"OAuth error: {callback_response.error} - {error_desc}"
-                    )
+                    RuntimeError(f"OAuth error: {callback_response.error} - {error_desc}")
                 )
 
             return HTMLResponse(
@@ -272,13 +270,9 @@ def create_oauth_callback_server(
 
         # Success case
         if response_future and not response_future.done():
-            response_future.set_result(
-                (callback_response.code, callback_response.state)
-            )
+            response_future.set_result((callback_response.code, callback_response.state))
 
-        return HTMLResponse(
-            create_callback_html("", is_success=True, server_url=server_url)
-        )
+        return HTMLResponse(create_callback_html("", is_success=True, server_url=server_url))
 
     app = Starlette(routes=[Route(callback_path, callback_handler)])
 

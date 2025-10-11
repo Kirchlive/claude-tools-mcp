@@ -75,9 +75,7 @@ class ToolManager:
                 child_dict = {t.key: t for t in child_results}
                 if mounted.prefix:
                     for tool in child_dict.values():
-                        prefixed_tool = tool.model_copy(
-                            key=f"{mounted.prefix}_{tool.key}"
-                        )
+                        prefixed_tool = tool.model_copy(key=f"{mounted.prefix}_{tool.key}")
                         all_tools[prefixed_tool.key] = prefixed_tool
                 else:
                     all_tools.update(child_dict)
@@ -180,9 +178,7 @@ class ToolManager:
             self._tools[tool.key] = tool
         return tool
 
-    def add_tool_transformation(
-        self, tool_name: str, transformation: ToolTransformConfig
-    ) -> None:
+    def add_tool_transformation(self, tool_name: str, transformation: ToolTransformConfig) -> None:
         """Add a tool transformation."""
         self.transformations[tool_name] = transformation
 

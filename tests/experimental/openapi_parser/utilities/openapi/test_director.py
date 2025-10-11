@@ -167,9 +167,7 @@ class TestRequestDirector:
 
         assert request.method == "GET"
         assert request.url == "https://api.example.com/users/123"
-        assert (
-            request.content == b""
-        )  # httpx.Request sets content to empty bytes for GET
+        assert request.content == b""  # httpx.Request sets content to empty bytes for GET
 
     def test_build_complex_request(self, director, complex_route):
         """Test building a complex request with multiple parameter types."""
@@ -189,9 +187,7 @@ class TestRequestDirector:
 
         # Check headers
         headers = dict(request.headers) if request.headers else {}
-        assert (
-            headers.get("x-client-version") == "1.0.0"
-        )  # httpx normalizes headers to lowercase
+        assert headers.get("x-client-version") == "1.0.0"  # httpx normalizes headers to lowercase
 
         # Check body
         import json
@@ -266,9 +262,7 @@ class TestRequestDirector:
 
         flat_args = {"id": 123}
 
-        request = director.build(
-            route_without_map, flat_args, "https://api.example.com"
-        )
+        request = director.build(route_without_map, flat_args, "https://api.example.com")
 
         assert request.method == "GET"
         assert "123" in str(request.url)

@@ -215,7 +215,5 @@ async def test_tool_functionality_with_annotations():
 
     # Use the tool to verify functionality is preserved
     async with Client(mcp) as client:
-        result = await client.call_tool(
-            "create_item", {"name": "test_item", "value": 42}
-        )
+        result = await client.call_tool("create_item", {"name": "test_item", "value": 42})
         assert result.data == {"name": "test_item", "value": 42}

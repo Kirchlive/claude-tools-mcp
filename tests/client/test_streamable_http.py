@@ -114,16 +114,12 @@ async def streamable_http_server(
     request,
 ) -> AsyncGenerator[str, None]:
     stateless_http = getattr(request, "param", False)
-    with run_server_in_process(
-        run_server, stateless_http=stateless_http, transport="http"
-    ) as url:
+    with run_server_in_process(run_server, stateless_http=stateless_http, transport="http") as url:
         yield f"{url}/mcp"
 
 
 @pytest.fixture()
-async def streamable_http_server_with_streamable_http_alias() -> AsyncGenerator[
-    str, None
-]:
+async def streamable_http_server_with_streamable_http_alias() -> AsyncGenerator[str, None]:
     """Test that the "streamable-http" transport alias works."""
     with run_server_in_process(run_server, transport="streamable-http") as url:
         yield f"{url}/mcp"
@@ -131,9 +127,7 @@ async def streamable_http_server_with_streamable_http_alias() -> AsyncGenerator[
 
 async def test_ping(streamable_http_server: str):
     """Test pinging the server."""
-    async with Client(
-        transport=StreamableHttpTransport(streamable_http_server)
-    ) as client:
+    async with Client(transport=StreamableHttpTransport(streamable_http_server)) as client:
         result = await client.ping()
         assert result is True
 
@@ -143,9 +137,7 @@ async def test_ping_with_streamable_http_alias(
 ):
     """Test pinging the server."""
     async with Client(
-        transport=StreamableHttpTransport(
-            streamable_http_server_with_streamable_http_alias
-        )
+        transport=StreamableHttpTransport(streamable_http_server_with_streamable_http_alias)
     ) as client:
         result = await client.ping()
         assert result is True
@@ -154,9 +146,7 @@ async def test_ping_with_streamable_http_alias(
 async def test_http_headers(streamable_http_server: str):
     """Test getting HTTP headers from the server."""
     async with Client(
-        transport=StreamableHttpTransport(
-            streamable_http_server, headers={"X-DEMO-HEADER": "ABC"}
-        )
+        transport=StreamableHttpTransport(streamable_http_server, headers={"X-DEMO-HEADER": "ABC"})
     ) as client:
         raw_result = await client.read_resource("request://headers")
         json_result = json.loads(raw_result[0].text)  # type: ignore[attr-defined]
@@ -237,9 +227,7 @@ class TestTimeout:
             with pytest.raises(McpError):
                 await client.call_tool("sleep", {"seconds": 0.2}, timeout=0.1)
 
-    async def test_timeout_tool_call_overrides_client_timeout(
-        self, streamable_http_server: str
-    ):
+    async def test_timeout_tool_call_overrides_client_timeout(self, streamable_http_server: str):
         async with Client(
             transport=StreamableHttpTransport(streamable_http_server),
             timeout=2,

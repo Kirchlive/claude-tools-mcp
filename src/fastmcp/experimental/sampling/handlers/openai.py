@@ -44,11 +44,9 @@ class OpenAISamplingHandler(BaseLLMSamplingHandler):
         context: RequestContext[ServerSession, LifespanContextT]
         | RequestContext[ClientSession, LifespanContextT],
     ) -> CreateMessageResult:
-        openai_messages: list[ChatCompletionMessageParam] = (
-            self._convert_to_openai_messages(
-                system_prompt=params.systemPrompt,
-                messages=messages,
-            )
+        openai_messages: list[ChatCompletionMessageParam] = self._convert_to_openai_messages(
+            system_prompt=params.systemPrompt,
+            messages=messages,
         )
 
         model: ChatModel = self._select_model_from_preferences(params.modelPreferences)
@@ -70,9 +68,7 @@ class OpenAISamplingHandler(BaseLLMSamplingHandler):
         if model_preferences is None:
             return
 
-        if isinstance(model_preferences, str) and model_preferences in get_args(
-            ChatModel
-        ):
+        if isinstance(model_preferences, str) and model_preferences in get_args(ChatModel):
             yield model_preferences
 
         if isinstance(model_preferences, list):

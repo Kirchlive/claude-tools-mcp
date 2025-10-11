@@ -38,9 +38,7 @@ class TestFileSystemSource:
 
     def test_filesystem_source_entrypoint(self):
         """Test FileSystemSource entrypoint format."""
-        config = MCPServerConfig(
-            source=FileSystemSource(path="src/server.py", entrypoint="mcp")
-        )
+        config = MCPServerConfig(source=FileSystemSource(path="src/server.py", entrypoint="mcp"))
         assert isinstance(config.source, FileSystemSource)
         assert config.source.path == "src/server.py"
         assert config.source.entrypoint == "mcp"
@@ -88,9 +86,7 @@ class TestEnvironment:
         assert config.environment._must_run_with_uv()
 
         # With Python version - needs UV
-        config = MCPServerConfig(
-            source={"path": "server.py"}, environment={"python": "3.12"}
-        )
+        config = MCPServerConfig(source={"path": "server.py"}, environment={"python": "3.12"})
         assert config.environment._must_run_with_uv()
 
     def test_build_uv_run_command(self):
@@ -258,8 +254,7 @@ class TestMCPServerConfig:
         # Check they have no values set
         assert not config.environment._must_run_with_uv()
         assert all(
-            getattr(config.deployment, field, None) is None
-            for field in Deployment.model_fields
+            getattr(config.deployment, field, None) is None for field in Deployment.model_fields
         )
 
     def test_nested_structure(self):
@@ -410,20 +405,15 @@ class TestMCPServerConfig:
         assert isinstance(config.deployment, Deployment)
 
         # Only environment with values
-        config = MCPServerConfig(
-            source={"path": "server.py"}, environment={"python": "3.12"}
-        )
+        config = MCPServerConfig(source={"path": "server.py"}, environment={"python": "3.12"})
         assert config.environment.python == "3.12"
         assert isinstance(config.deployment, Deployment)
         assert all(
-            getattr(config.deployment, field, None) is None
-            for field in Deployment.model_fields
+            getattr(config.deployment, field, None) is None for field in Deployment.model_fields
         )
 
         # Only deployment with values
-        config = MCPServerConfig(
-            source={"path": "server.py"}, deployment={"transport": "http"}
-        )
+        config = MCPServerConfig(source={"path": "server.py"}, deployment={"transport": "http"})
         assert isinstance(config.environment, UVEnvironment)
         # Check all fields except 'type' which has a default value
         assert all(

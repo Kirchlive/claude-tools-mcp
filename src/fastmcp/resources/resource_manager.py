@@ -69,9 +69,7 @@ class ResourceManager:
         """Get all registered templates, keyed by URI template."""
         return await self._load_resource_templates(apply_filtering=False)
 
-    async def _load_resources(
-        self, *, apply_filtering: bool = False
-    ) -> dict[str, Resource]:
+    async def _load_resources(self, *, apply_filtering: bool = False) -> dict[str, Resource]:
         """
         The single, consolidated recursive method for fetching resources. The 'apply_filtering'
         parameter determines the communication path.
@@ -85,17 +83,11 @@ class ResourceManager:
             try:
                 if apply_filtering:
                     # Use the server-to-server filtered path
-                    child_resources_list = (
-                        await mounted.server._list_resources_middleware()
-                    )
-                    child_resources = {
-                        resource.key: resource for resource in child_resources_list
-                    }
+                    child_resources_list = await mounted.server._list_resources_middleware()
+                    child_resources = {resource.key: resource for resource in child_resources_list}
                 else:
                     # Use the manager-to-manager unfiltered path
-                    child_resources = (
-                        await mounted.server._resource_manager.get_resources()
-                    )
+                    child_resources = await mounted.server._resource_manager.get_resources()
 
                 # Apply prefix if needed
                 if mounted.prefix:
@@ -142,9 +134,7 @@ class ResourceManager:
             try:
                 if apply_filtering:
                     # Use the server-to-server filtered path
-                    child_templates = (
-                        await mounted.server._list_resource_templates_middleware()
-                    )
+                    child_templates = await mounted.server._list_resource_templates_middleware()
                 else:
                     # Use the manager-to-manager unfiltered path
                     child_templates = (
@@ -224,19 +214,13 @@ class ResourceManager:
         has_uri_params = "{" in uri and "}" in uri
         # check if the function has any parameters (other than injected context)
         has_func_params = any(
-            p
-            for p in inspect.signature(fn).parameters.values()
-            if p.annotation is not Context
+            p for p in inspect.signature(fn).parameters.values() if p.annotation is not Context
         )
 
         if has_uri_params or has_func_params:
-            return self.add_template_from_fn(
-                fn, uri, name, description, mime_type, tags
-            )
+            return self.add_template_from_fn(fn, uri, name, description, mime_type, tags)
         elif not has_uri_params and not has_func_params:
-            return self.add_resource_from_fn(
-                fn, uri, name, description, mime_type, tags
-            )
+            return self.add_resource_from_fn(fn, uri, name, description, mime_type, tags)
         else:
             raise ValueError(
                 "Invalid resource or template definition due to a "
@@ -414,9 +398,7 @@ class ResourceManager:
                         raise ValueError("Error creating resource from template") from e
                     else:
                         # Include original error details
-                        raise ValueError(
-                            f"Error creating resource from template: {e}"
-                        ) from e
+                        raise ValueError(f"Error creating resource from template: {e}") from e
 
         raise NotFoundError(f"Unknown resource: {uri_str}")
 
@@ -449,9 +431,7 @@ class ResourceManager:
                     raise ResourceError(f"Error reading resource {uri_str!r}") from e
                 else:
                     # Include original error details
-                    raise ResourceError(
-                        f"Error reading resource {uri_str!r}: {e}"
-                    ) from e
+                    raise ResourceError(f"Error reading resource {uri_str!r}: {e}") from e
 
         # 1b. Check local templates if not found in concrete resources
         for key, template in self._templates.items():
@@ -460,14 +440,10 @@ class ResourceManager:
                     resource = await template.create_resource(uri_str, params=params)
                     return await resource.read()
                 except ResourceError as e:
-                    logger.exception(
-                        f"Error reading resource from template {uri_str!r}"
-                    )
+                    logger.exception(f"Error reading resource from template {uri_str!r}")
                     raise e
                 except Exception as e:
-                    logger.exception(
-                        f"Error reading resource from template {uri_str!r}"
-                    )
+                    logger.exception(f"Error reading resource from template {uri_str!r}")
                     if self.mask_error_details:
                         raise ResourceError(
                             f"Error reading resource from template {uri_str!r}"

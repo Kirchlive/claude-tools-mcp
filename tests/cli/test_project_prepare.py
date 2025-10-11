@@ -128,9 +128,7 @@ class TestEnvironmentPrepare:
     async def test_prepare_with_python(self, mock_which, mock_run, tmp_path):
         """Test that prepare() runs uv with python version."""
         mock_which.return_value = "/usr/bin/uv"
-        mock_run.return_value = MagicMock(
-            returncode=0, stdout="Environment cached", stderr=""
-        )
+        mock_run.return_value = MagicMock(returncode=0, stdout="Environment cached", stderr="")
 
         env = UVEnvironment(python="3.10")
 
@@ -176,9 +174,7 @@ class TestEnvironmentPrepare:
     async def test_prepare_command_fails(self, mock_which, mock_run, tmp_path):
         """Test that prepare() raises error when uv command fails."""
         mock_which.return_value = "/usr/bin/uv"
-        mock_run.side_effect = subprocess.CalledProcessError(
-            1, ["uv"], stderr="Package not found"
-        )
+        mock_run.side_effect = subprocess.CalledProcessError(1, ["uv"], stderr="Package not found")
 
         env = UVEnvironment(python="3.10")
 

@@ -46,9 +46,7 @@ def _get_npx_command():
         # Try both npx.cmd and npx.exe on Windows
         for cmd in ["npx.cmd", "npx.exe", "npx"]:
             try:
-                subprocess.run(
-                    [cmd, "--version"], check=True, capture_output=True, shell=True
-                )
+                subprocess.run([cmd, "--version"], check=True, capture_output=True, shell=True)
                 return cmd
             except subprocess.CalledProcessError:
                 continue
@@ -270,9 +268,7 @@ async def dev(
             inspector_cmd += f"@{inspector_version}"
 
         # Use the environment from config (already has CLI overrides applied)
-        uv_cmd = config.environment.build_command(
-            ["fastmcp", "run", server_spec, "--no-banner"]
-        )
+        uv_cmd = config.environment.build_command(["fastmcp", "run", server_spec, "--no-banner"])
 
         # Set marker to prevent infinite loops when subprocess calls FastMCP
         env = dict(os.environ.items()) | env_vars | {"FASTMCP_UV_SPAWNED": "1"}
@@ -699,9 +695,7 @@ async def inspect(
 
         # Check for invalid combination
         if output and not format:
-            console.print(
-                "[bold red]Error:[/bold red] --format is required when using -o/--output"
-            )
+            console.print("[bold red]Error:[/bold red] --format is required when using -o/--output")
             console.print(
                 "[dim]Use --format fastmcp or --format mcp to specify the output format[/dim]"
             )
@@ -736,9 +730,7 @@ async def inspect(
             console.print(f"  MCP:          {info.mcp_version}")
             console.print()
 
-            console.print(
-                "[dim]Use --format \\[fastmcp|mcp] for complete JSON output[/dim]"
-            )
+            console.print("[dim]Use --format \\[fastmcp|mcp] for complete JSON output[/dim]")
             return
 
         # Generate formatted JSON output

@@ -273,9 +273,7 @@ class TestToolFromFunction:
         )
 
     def test_lambda_with_no_name(self):
-        with pytest.raises(
-            ValueError, match="You must provide a name for lambda functions"
-        ):
+        with pytest.raises(ValueError, match="You must provide a name for lambda functions"):
             Tool.from_function(lambda x: x)
 
     def test_private_arguments(self):
@@ -285,9 +283,7 @@ class TestToolFromFunction:
 
         tool = Tool.from_function(add)
 
-        assert tool.model_dump(
-            exclude_none=True, exclude={"output_schema", "fn"}
-        ) == snapshot(
+        assert tool.model_dump(exclude_none=True, exclude={"output_schema", "fn"}) == snapshot(
             {
                 "name": "add",
                 "description": "Add two numbers.",
@@ -309,9 +305,7 @@ class TestToolFromFunction:
             """Add two numbers."""
             return a + b
 
-        with pytest.raises(
-            ValueError, match=r"Functions with \*args are not supported as tools"
-        ):
+        with pytest.raises(ValueError, match=r"Functions with \*args are not supported as tools"):
             Tool.from_function(func)
 
     def test_tool_with_varkwargs_not_allowed(self):
@@ -366,9 +360,7 @@ class TestToolFromFunction:
 
         obj = MyClass()
 
-        with pytest.raises(
-            ValueError, match=r"Functions with \*args are not supported as tools"
-        ):
+        with pytest.raises(ValueError, match=r"Functions with \*args are not supported as tools"):
             Tool.from_function(obj.add)
 
     async def test_instance_method_with_varkwargs_not_allowed(self):
@@ -537,9 +529,7 @@ class TestToolFromFunctionOutputSchema:
             return Person(name="John", age=30)
 
         tool = Tool.from_function(func)
-        expected_schema = compress_schema(
-            TypeAdapter(Person).json_schema(), prune_titles=True
-        )
+        expected_schema = compress_schema(TypeAdapter(Person).json_schema(), prune_titles=True)
         assert tool.output_schema == expected_schema
 
     async def test_base_model_return_annotation(self):
@@ -894,9 +884,7 @@ class TestToolFromFunctionOutputSchema:
 
         # Default (NotSet) should infer from return type
         tool_default = Tool.from_function(func)
-        assert (
-            tool_default.output_schema is not None
-        )  # Should infer schema from dict return type
+        assert tool_default.output_schema is not None  # Should infer schema from dict return type
 
         # Different behavior: None vs inferred
         result_none = await tool_none.run({})
@@ -926,9 +914,7 @@ class TestToolFromFunctionOutputSchema:
         ]
 
         for schema in non_object_schemas:
-            with pytest.raises(
-                ValueError, match='Output schemas must have "type" set to "object"'
-            ):
+            with pytest.raises(ValueError, match='Output schemas must have "type" set to "object"'):
                 Tool.from_function(func, output_schema=schema)
 
 
@@ -1053,19 +1039,11 @@ class TestConvertResultToContent:
         argvalues=[
             (
                 Image(data=b"fakeimagedata"),
-                [
-                    ImageContent(
-                        type="image", data="ZmFrZWltYWdlZGF0YQ==", mimeType="image/png"
-                    )
-                ],
+                [ImageContent(type="image", data="ZmFrZWltYWdlZGF0YQ==", mimeType="image/png")],
             ),
             (
                 Audio(data=b"fakeaudiodata"),
-                [
-                    AudioContent(
-                        type="audio", data="ZmFrZWF1ZGlvZGF0YQ==", mimeType="audio/wav"
-                    )
-                ],
+                [AudioContent(type="audio", data="ZmFrZWF1ZGlvZGF0YQ==", mimeType="audio/wav")],
             ),
             (
                 File(data=b"filedata", format="octet-stream"),
@@ -1123,12 +1101,8 @@ class TestConvertResultToContent:
                 TextContent(type="text", text="123.45"),
                 TextContent(type="text", text='{"key":"value"}'),
                 TextContent(type="text", text='{"x":1,"y":"hello"}'),
-                ImageContent(
-                    type="image", data="ZmFrZWltYWdlZGF0YQ==", mimeType="image/png"
-                ),
-                AudioContent(
-                    type="audio", data="ZmFrZWF1ZGlvZGF0YQ==", mimeType="audio/wav"
-                ),
+                ImageContent(type="image", data="ZmFrZWltYWdlZGF0YQ==", mimeType="image/png"),
+                AudioContent(type="audio", data="ZmFrZWF1ZGlvZGF0YQ==", mimeType="audio/wav"),
                 ResourceLink(
                     name="test resource",
                     uri=AnyUrl("resource://test"),
@@ -1167,9 +1141,7 @@ class TestConvertResultToContent:
 
         result = _convert_to_content({"a": 1}, serializer=custom_serializer)
 
-        assert result == snapshot(
-            [TextContent(type="text", text="Serialized: {'a': 1}")]
-        )
+        assert result == snapshot([TextContent(type="text", text="Serialized: {'a': 1}")])
 
     def test_custom_serializer_error_fallback(self, caplog):
         """Test that if a custom serializer fails, it falls back to the default."""
@@ -1178,9 +1150,7 @@ class TestConvertResultToContent:
             raise ValueError("Serialization failed")
 
         with caplog_for_fastmcp(caplog):
-            result = _convert_to_content(
-                {"a": 1}, serializer=custom_serializer_that_fails
-            )
+            result = _convert_to_content({"a": 1}, serializer=custom_serializer_that_fails)
 
         assert isinstance(result, list)
         assert result == snapshot([TextContent(type="text", text='{"a":1}')])
@@ -1311,9 +1281,7 @@ class TestAutomaticStructuredContent:
         result = await tool.run({})
 
         assert result.structured_content is None
-        assert result.content == snapshot(
-            [TextContent(type="text", text="[1,2,3,4,5]")]
-        )
+        assert result.content == snapshot([TextContent(type="text", text="[1,2,3,4,5]")])
 
     async def test_audio_return_creates_no_structured_content(self):
         """Test that audio returns don't create structured content."""
@@ -1328,11 +1296,7 @@ class TestAutomaticStructuredContent:
         result = await tool.run({})
 
         assert result.content == snapshot(
-            [
-                AudioContent(
-                    type="audio", data="ZmFrZWF1ZGlvZGF0YQ==", mimeType="audio/wav"
-                )
-            ]
+            [AudioContent(type="audio", data="ZmFrZWF1ZGlvZGF0YQ==", mimeType="audio/wav")]
         )
         assert result.structured_content is None
 
@@ -1503,9 +1467,7 @@ class TestSerializationAlias:
 
         async with Client(mcp) as client:
             # Execute the tool - this should work without validation errors
-            result = await client.call_tool(
-                "get_component", {"component_id": "test123"}
-            )
+            result = await client.call_tool("get_component", {"component_id": "test123"})
 
             # The result should contain the serialized form with 'componentId'
             assert result.structured_content is not None
@@ -1537,9 +1499,7 @@ class TestToolTitle:
         # Test MCP conversion includes title
         mcp_tool = tool.to_mcp_tool()
         assert mcp_tool.name == "calc"
-        assert (
-            hasattr(mcp_tool, "title") and mcp_tool.title == "Advanced Calculator Tool"
-        )
+        assert hasattr(mcp_tool, "title") and mcp_tool.title == "Advanced Calculator Tool"
 
     def test_tool_without_title(self):
         """Test that tools without titles use name as display name."""

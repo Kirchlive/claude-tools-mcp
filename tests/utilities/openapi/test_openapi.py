@@ -101,9 +101,7 @@ def petstore_schema() -> dict[str, Any]:
                     "description": "Pet object",
                     "required": True,
                     "content": {
-                        "application/json": {
-                            "schema": {"$ref": "#/components/schemas/Pet"}
-                        }
+                        "application/json": {"schema": {"$ref": "#/components/schemas/Pet"}}
                     },
                 }
             },
@@ -224,16 +222,12 @@ def parsed_bookstore_routes(bookstore_schema: dict[str, Any]) -> list[HTTPRoute]
     return parse_openapi_to_http_routes(bookstore_schema)
 
 
-def get_route(
-    routes: list[HTTPRoute], method: HttpMethod, path: str
-) -> HTTPRoute | None:
+def get_route(routes: list[HTTPRoute], method: HttpMethod, path: str) -> HTTPRoute | None:
     """Get a route by method and path."""
     return next((r for r in routes if r.method == method and r.path == path), None)
 
 
-def get_parameter(
-    parameters: Sequence[ParameterInfo], name: str
-) -> ParameterInfo | None:
+def get_parameter(parameters: Sequence[ParameterInfo], name: str) -> ParameterInfo | None:
     """Get a parameter by name."""
     return next((p for p in parameters if p.name == name), None)
 
@@ -264,9 +258,7 @@ def fastapi_app() -> FastAPI:
     @app.get("/items/", operation_id="list_items")
     async def list_items(skip: int = 0, limit: int = 10):
         """List all items with pagination."""
-        return [
-            {"name": f"Item {i}", "price": float(i)} for i in range(skip, skip + limit)
-        ]
+        return [{"name": f"Item {i}", "price": float(i)} for i in range(skip, skip + limit)]
 
     @app.post("/items/", operation_id="create_item")
     async def create_item(item: Item):
@@ -334,9 +326,7 @@ def parsed_fastapi_routes(fastapi_openapi_schema: dict[str, Any]) -> list[HTTPRo
 @pytest.fixture
 def fastapi_route_map(parsed_fastapi_routes: list[HTTPRoute]) -> dict[str, HTTPRoute]:
     """Return a dictionary of routes by operation ID."""
-    return {
-        r.operation_id: r for r in parsed_fastapi_routes if r.operation_id is not None
-    }
+    return {r.operation_id: r for r in parsed_fastapi_routes if r.operation_id is not None}
 
 
 @pytest.fixture
@@ -406,9 +396,7 @@ def openapi_30_with_references() -> dict[str, Any]:
                     "operationId": "createProduct",
                     "requestBody": {
                         "content": {
-                            "application/json": {
-                                "schema": {"$ref": "#/components/schemas/Product"}
-                            }
+                            "application/json": {"schema": {"$ref": "#/components/schemas/Product"}}
                         },
                         "required": True,
                     },
@@ -462,9 +450,7 @@ def openapi_31_with_references() -> dict[str, Any]:
                     "operationId": "createProduct",
                     "requestBody": {
                         "content": {
-                            "application/json": {
-                                "schema": {"$ref": "#/components/schemas/Product"}
-                            }
+                            "application/json": {"schema": {"$ref": "#/components/schemas/Product"}}
                         },
                         "required": True,
                     },
@@ -641,9 +627,7 @@ def test_tags_parsing_in_petstore_routes(parsed_petstore_routes: list[HTTPRoute]
     """Test that tags are correctly parsed from the OpenAPI schema."""
     # All petstore routes should have the "pets" tag
     for route in parsed_petstore_routes:
-        assert "pets" in route.tags, (
-            f"Route {route.method} {route.path} is missing 'pets' tag"
-        )
+        assert "pets" in route.tags, f"Route {route.method} {route.path} is missing 'pets' tag"
 
 
 def test_tag_list_structure(parsed_petstore_routes: list[HTTPRoute]):
@@ -1169,19 +1153,12 @@ def test_consistent_output_across_versions(
     # Compare parameters
     assert len(route_30_dict["parameters"]) == len(route_31_dict["parameters"])
     # Compare request body
-    assert (
-        route_30_dict["request_body"]["required"]
-        == route_31_dict["request_body"]["required"]
-    )
+    assert route_30_dict["request_body"]["required"] == route_31_dict["request_body"]["required"]
     # Compare response structure
     assert "201" in route_30_dict["responses"] and "201" in route_31_dict["responses"]
     # The schemas should contain the same essential fields
-    schema_30 = route_30_dict["request_body"]["content_schema"]["application/json"][
-        "properties"
-    ]
-    schema_31 = route_31_dict["request_body"]["content_schema"]["application/json"][
-        "properties"
-    ]
+    schema_30 = route_30_dict["request_body"]["content_schema"]["application/json"]["properties"]
+    schema_31 = route_31_dict["request_body"]["content_schema"]["application/json"]["properties"]
     assert set(schema_30.keys()) == set(schema_31.keys())
 
 
@@ -1256,30 +1233,22 @@ class TestReplaceRefWithDefs:
     def test_replace_any_of_refs(self, schemas):
         """Test replacing $ref in anyOf schemas."""
         result = _replace_ref_with_defs(schemas["any_of_type"])
-        assert result == {
-            "anyOf": [{"$ref": "#/$defs/AnyOfFoo"}, {"$ref": "#/$defs/AnyOfBar"}]
-        }
+        assert result == {"anyOf": [{"$ref": "#/$defs/AnyOfFoo"}, {"$ref": "#/$defs/AnyOfBar"}]}
 
     def test_replace_all_of_refs(self, schemas):
         """Test replacing $ref in allOf schemas."""
         result = _replace_ref_with_defs(schemas["all_of_type"])
-        assert result == {
-            "allOf": [{"$ref": "#/$defs/AllOfFoo"}, {"$ref": "#/$defs/AllOfBar"}]
-        }
+        assert result == {"allOf": [{"$ref": "#/$defs/AllOfFoo"}, {"$ref": "#/$defs/AllOfBar"}]}
 
     def test_replace_one_of_refs(self, schemas):
         """Test replacing $ref in oneOf schemas."""
         result = _replace_ref_with_defs(schemas["one_of_type"])
-        assert result == {
-            "oneOf": [{"$ref": "#/$defs/OneOfFoo"}, {"$ref": "#/$defs/OneOfBar"}]
-        }
+        assert result == {"oneOf": [{"$ref": "#/$defs/OneOfFoo"}, {"$ref": "#/$defs/OneOfBar"}]}
 
     def test_replace_nested_refs(self, schemas):
         """Test replacing $ref in deeply nested schema structures."""
         result = _replace_ref_with_defs(schemas["nested_type"])
         assert result == {
             "type": "object",
-            "properties": {
-                "pets": {"oneOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}]}
-            },
+            "properties": {"pets": {"oneOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}]}},
         }

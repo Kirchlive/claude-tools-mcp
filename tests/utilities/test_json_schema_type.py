@@ -298,15 +298,11 @@ class TestArrayTypes:
 
     @pytest.fixture
     def min_items_array(self):
-        return json_schema_to_type(
-            {"type": "array", "items": {"type": "string"}, "minItems": 2}
-        )
+        return json_schema_to_type({"type": "array", "items": {"type": "string"}, "minItems": 2})
 
     @pytest.fixture
     def max_items_array(self):
-        return json_schema_to_type(
-            {"type": "array", "items": {"type": "string"}, "maxItems": 3}
-        )
+        return json_schema_to_type({"type": "array", "items": {"type": "string"}, "maxItems": 3})
 
     @pytest.fixture
     def unique_items_array(self):
@@ -422,9 +418,7 @@ class TestObjectTypes:
 
     def test_object_accepts_extra_properties(self, simple_object):
         validator = TypeAdapter(simple_object)
-        result = validator.validate_python(
-            {"name": "test", "age": 30, "extra": "field"}
-        )
+        result = validator.validate_python({"name": "test", "age": 30, "extra": "field"})
         assert result.name == "test"
         assert result.age == 30
         assert not hasattr(result, "extra")
@@ -502,9 +496,7 @@ class TestDefaultValues:
                             "name": {"type": "string", "default": "anonymous"},
                             "settings": {
                                 "type": "object",
-                                "properties": {
-                                    "theme": {"type": "string", "default": "light"}
-                                },
+                                "properties": {"theme": {"type": "string", "default": "light"}},
                                 "default": {"theme": "dark"},
                             },
                         },
@@ -548,9 +540,7 @@ class TestUnionTypes:
 
     @pytest.fixture
     def union_with_constraints(self):
-        return json_schema_to_type(
-            {"type": ["string", "number"], "minLength": 3, "minimum": 0}
-        )
+        return json_schema_to_type({"type": ["string", "number"], "minLength": 3, "minimum": 0})
 
     @pytest.fixture
     def union_with_formats(self):
@@ -558,9 +548,7 @@ class TestUnionTypes:
 
     @pytest.fixture
     def nested_union_array(self):
-        return json_schema_to_type(
-            {"type": "array", "items": {"type": ["string", "number"]}}
-        )
+        return json_schema_to_type({"type": "array", "items": {"type": ["string", "number"]}})
 
     @pytest.fixture
     def nested_union_object(self):
@@ -791,9 +779,7 @@ class TestCircularReferences:
 
     def test_self_ref_single_level(self, self_referential):
         validator = TypeAdapter(self_referential)
-        result = validator.validate_python(
-            {"name": "parent", "child": {"name": "child"}}
-        )
+        result = validator.validate_python({"name": "parent", "child": {"name": "child"}})
         assert result.name == "parent"
         assert result.child.name == "child"
         assert result.child.child is None
@@ -866,9 +852,7 @@ class TestIdentifierNormalization:
         assert result.field_type == "person"  # @type -> field_type
         assert result.first_name == "Alice"  # first-name -> first_name
         assert result.last_name == "Smith"  # last.name -> last_name
-        assert (
-            result.field_2nd_address == "456 Oak St"
-        )  # 2nd_address -> field_2nd_address
+        assert result.field_2nd_address == "456 Oak St"  # 2nd_address -> field_2nd_address
         assert result.field_ref == "12345"  # $ref -> field_ref
 
 
@@ -942,9 +926,7 @@ class TestConstantValues:
 
     def test_object_consts_valid(self, object_with_consts):
         validator = TypeAdapter(object_with_consts)
-        result = validator.validate_python(
-            {"env": "production", "version": 1, "enabled": True}
-        )
+        result = validator.validate_python({"env": "production", "version": 1, "enabled": True})
         assert result.env == "production"
         assert result.version == 1
         assert result.enabled is True
@@ -994,8 +976,7 @@ class TestSchemaCaching:
         # Both main classes and their nested classes should be identical
         assert class1 is class2
         assert (
-            get_dataclass_field(class1, "nested").type
-            is get_dataclass_field(class2, "nested").type
+            get_dataclass_field(class1, "nested").type is get_dataclass_field(class2, "nested").type
         )
 
 
@@ -1099,9 +1080,7 @@ class TestDefaultMerging:
                         "name": {"type": "string", "default": "anonymous"},
                         "settings": {
                             "type": "object",
-                            "properties": {
-                                "theme": {"type": "string", "default": "light"}
-                            },
+                            "properties": {"theme": {"type": "string", "default": "light"}},
                         },
                     },
                 }
@@ -1130,9 +1109,7 @@ class TestDefaultMerging:
         result2 = _merge_defaults({"settings": {}}, schema)  # Uses object default
         assert result2["settings"]["theme"] == "dark"
 
-        result3 = _merge_defaults(
-            {"settings": {"theme": "custom"}}, schema
-        )  # Uses provided data
+        result3 = _merge_defaults({"settings": {"theme": "custom"}}, schema)  # Uses provided data
         assert result3["settings"]["theme"] == "custom"
 
 
@@ -1346,15 +1323,11 @@ class TestAdditionalProperties:
         assert result == data
         assert isinstance(result, dict)
 
-    def test_properties_with_additional_returns_basemodel(
-        self, properties_with_additional
-    ):
+    def test_properties_with_additional_returns_basemodel(self, properties_with_additional):
         """Test that schema with properties + additionalProperties=True returns BaseModel"""
         assert issubclass(properties_with_additional, BaseModel)
 
-    def test_properties_with_additional_accepts_extra_fields(
-        self, properties_with_additional
-    ):
+    def test_properties_with_additional_accepts_extra_fields(self, properties_with_additional):
         """Test that BaseModel with extra='allow' accepts additional properties"""
         validator = TypeAdapter(properties_with_additional)
         data = {
@@ -1375,9 +1348,7 @@ class TestAdditionalProperties:
         assert hasattr(result, "another")
         assert result.another == {"nested": "data"}
 
-    def test_properties_with_additional_validates_known_fields(
-        self, properties_with_additional
-    ):
+    def test_properties_with_additional_validates_known_fields(self, properties_with_additional):
         """Test that BaseModel still validates known fields"""
         validator = TypeAdapter(properties_with_additional)
 
@@ -1391,9 +1362,7 @@ class TestAdditionalProperties:
         with pytest.raises(ValidationError):
             validator.validate_python({"name": "Alice", "age": "not_a_number"})
 
-    def test_properties_without_additional_is_dataclass(
-        self, properties_without_additional
-    ):
+    def test_properties_without_additional_is_dataclass(self, properties_without_additional):
         """Test that schema with properties but no additionalProperties returns dataclass"""
         assert not issubclass(properties_without_additional, BaseModel)
         assert hasattr(properties_without_additional, "__dataclass_fields__")
@@ -1413,9 +1382,7 @@ class TestAdditionalProperties:
         # Check extra property is ignored
         assert not hasattr(result, "extra")
 
-    def test_required_properties_with_additional(
-        self, required_properties_with_additional
-    ):
+    def test_required_properties_with_additional(self, required_properties_with_additional):
         """Test BaseModel with required fields and additional properties"""
         validator = TypeAdapter(required_properties_with_additional)
 

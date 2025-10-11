@@ -385,9 +385,7 @@ class TestOpenAPIVersionDifferences:
                             "required": True,
                             "content": {
                                 "application/json": {
-                                    "schema": {
-                                        "$ref": "#/components/schemas/LoanDetails"
-                                    }
+                                    "schema": {"$ref": "#/components/schemas/LoanDetails"}
                                 }
                             },
                         },
@@ -433,9 +431,7 @@ class TestOpenAPIVersionDifferences:
                             "required": True,
                             "content": {
                                 "application/json": {
-                                    "schema": {
-                                        "$ref": "#/components/schemas/LoanDetails"
-                                    }
+                                    "schema": {"$ref": "#/components/schemas/LoanDetails"}
                                 }
                             },
                         },

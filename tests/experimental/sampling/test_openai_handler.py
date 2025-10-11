@@ -25,12 +25,8 @@ def test_convert_sampling_messages_to_openai_messages():
     msgs = OpenAISamplingHandler._convert_to_openai_messages(
         system_prompt="sys",
         messages=[
-            SamplingMessage(
-                role="user", content=TextContent(type="text", text="hello")
-            ),
-            SamplingMessage(
-                role="assistant", content=TextContent(type="text", text="ok")
-            ),
+            SamplingMessage(role="user", content=TextContent(type="text", text="hello")),
+            SamplingMessage(role="assistant", content=TextContent(type="text", text="ok")),
         ],
     )
 

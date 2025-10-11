@@ -77,9 +77,7 @@ class TestResourceTemplate:
         def my_func() -> dict:
             return {"data": "value"}
 
-        with pytest.raises(
-            ValueError, match="URI template must contain at least one parameter"
-        ):
+        with pytest.raises(ValueError, match="URI template must contain at least one parameter"):
             ResourceTemplate.from_function(
                 fn=my_func,
                 uri_template="test://no-params",
@@ -115,9 +113,7 @@ class TestResourceTemplate:
         """Test validation rule: Required function parameters must be in URI parameters."""
 
         # Function with required parameters
-        def func_with_required(
-            required_param: str, optional_param: str = "default"
-        ) -> dict:
+        def func_with_required(required_param: str, optional_param: str = "default") -> dict:
             return {"required": required_param, "optional": optional_param}
 
         # This should work - required param is in URI
@@ -408,9 +404,7 @@ class TestMatchUriTemplate:
             ("test://a/1-2/b", {"x": "1-2"}),
         ],
     )
-    def test_match_uri_template_single_param(
-        self, uri: str, expected_params: dict[str, str]
-    ):
+    def test_match_uri_template_single_param(self, uri: str, expected_params: dict[str, str]):
         """Test that match_uri_template uses the slash delimiter."""
         uri_template = "test://a/{x}/b"
         result = match_uri_template(uri=uri, uri_template=uri_template)
@@ -476,9 +470,7 @@ class TestMatchUriTemplate:
             ("other+prefix+test://foo/test/123", None),
         ],
     )
-    def test_match_uri_template_with_prefix(
-        self, uri: str, expected_params: dict[str, str] | None
-    ):
+    def test_match_uri_template_with_prefix(self, uri: str, expected_params: dict[str, str] | None):
         """Test matching URIs against a template with a prefix."""
         uri_template = "prefix+test://{x}/test/{y}"
         result = match_uri_template(uri=uri, uri_template=uri_template)
@@ -503,9 +495,7 @@ class TestMatchUriTemplate:
             ("test://a/x/y/z", None),
         ],
     )
-    def test_match_uri_template_wildcard_param(
-        self, uri: str, expected_params: dict[str, str]
-    ):
+    def test_match_uri_template_wildcard_param(self, uri: str, expected_params: dict[str, str]):
         """Test that match_uri_template uses the slash delimiter."""
         uri_template = "test://a/{x*}/b"
         result = match_uri_template(uri=uri, uri_template=uri_template)
@@ -898,9 +888,7 @@ class TestQueryParameterWithDefaults:
     async def test_partial_query_params(self):
         """Test providing only some query parameters."""
 
-        def get_data(
-            id: str, format: str = "json", limit: int = 10, offset: int = 0
-        ) -> dict:
+        def get_data(id: str, format: str = "json", limit: int = 10, offset: int = 0) -> dict:
             return {"id": id, "format": format, "limit": limit, "offset": offset}
 
         template = ResourceTemplate.from_function(

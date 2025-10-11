@@ -15,9 +15,7 @@ class TestLogLevelParameter:
 
         # Mock the stdio_server to avoid actual stdio operations
         with patch("fastmcp.server.server.stdio_server") as mock_stdio:
-            mock_stdio.return_value.__aenter__ = AsyncMock(
-                return_value=(AsyncMock(), AsyncMock())
-            )
+            mock_stdio.return_value.__aenter__ = AsyncMock(return_value=(AsyncMock(), AsyncMock()))
             mock_stdio.return_value.__aexit__ = AsyncMock()
 
             # Mock the underlying MCP server run method
@@ -28,7 +26,7 @@ class TestLogLevelParameter:
                         server.run_stdio_async(log_level="DEBUG", show_banner=False),
                         timeout=0.1,
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     pass  # Expected since we're mocking
 
     async def test_run_http_accepts_log_level(self):
@@ -53,20 +51,14 @@ class TestLogLevelParameter:
         server = FastMCP("TestServer")
 
         # Test stdio transport
-        with patch.object(
-            server, "run_stdio_async", new_callable=AsyncMock
-        ) as mock_stdio:
+        with patch.object(server, "run_stdio_async", new_callable=AsyncMock) as mock_stdio:
             await server.run_async(transport="stdio", log_level="WARNING")
             mock_stdio.assert_called_once_with(show_banner=True, log_level="WARNING")
 
         # Test http transport
-        with patch.object(
-            server, "run_http_async", new_callable=AsyncMock
-        ) as mock_http:
+        with patch.object(server, "run_http_async", new_callable=AsyncMock) as mock_http:
             await server.run_async(transport="http", log_level="ERROR")
-            mock_http.assert_called_once_with(
-                transport="http", show_banner=True, log_level="ERROR"
-            )
+            mock_http.assert_called_once_with(transport="http", show_banner=True, log_level="ERROR")
 
     def test_sync_run_accepts_log_level(self):
         """Test that the synchronous run method accepts log_level."""

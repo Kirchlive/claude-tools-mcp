@@ -66,9 +66,7 @@ def parse_openapi_to_http_routes(openapi_dict: dict[str, Any]) -> list[HTTPRoute
         if openapi_version.startswith("3.0"):
             # Use OpenAPI 3.0 models
             openapi_30 = OpenAPI_30.model_validate(openapi_dict)
-            logger.debug(
-                f"Successfully parsed OpenAPI 3.0 schema version: {openapi_30.openapi}"
-            )
+            logger.debug(f"Successfully parsed OpenAPI 3.0 schema version: {openapi_30.openapi}")
             parser = OpenAPIParser(
                 openapi_30,
                 Reference_30,
@@ -84,9 +82,7 @@ def parse_openapi_to_http_routes(openapi_dict: dict[str, Any]) -> list[HTTPRoute
         else:
             # Default to OpenAPI 3.1 models
             openapi_31 = OpenAPI.model_validate(openapi_dict)
-            logger.debug(
-                f"Successfully parsed OpenAPI 3.1 schema version: {openapi_31.openapi}"
-            )
+            logger.debug(f"Successfully parsed OpenAPI 3.1 schema version: {openapi_31.openapi}")
             parser = OpenAPIParser(
                 openapi_31,
                 Reference,
@@ -159,9 +155,7 @@ class OpenAPIParser(
                 return item
             try:
                 if not ref_str.startswith("#/"):
-                    raise ValueError(
-                        f"External or non-local reference not supported: {ref_str}"
-                    )
+                    raise ValueError(f"External or non-local reference not supported: {ref_str}")
 
                 parts = ref_str.strip("#/").split("/")
                 target = self.openapi
@@ -178,7 +172,7 @@ class OpenAPIParser(
                         else:
                             # Special handling for components
                             if part == "components" and hasattr(target, "components"):
-                                target = getattr(target, "components")
+                                target = target.components
                             elif hasattr(target, part):  # Fallback check
                                 target = getattr(target, part, None)
                             else:
@@ -186,14 +180,10 @@ class OpenAPIParser(
                     elif isinstance(target, dict):
                         target = target.get(part)
                     else:
-                        raise ValueError(
-                            f"Cannot traverse part '{part}' in reference '{ref_str}'"
-                        )
+                        raise ValueError(f"Cannot traverse part '{part}' in reference '{ref_str}'")
 
                     if target is None:
-                        raise ValueError(
-                            f"Reference part '{part}' not found in path '{ref_str}'"
-                        )
+                        raise ValueError(f"Reference part '{part}' not found in path '{ref_str}'")
 
                 # Handle nested references
                 if isinstance(target, self.reference_cls):
@@ -212,9 +202,7 @@ class OpenAPIParser(
 
             if isinstance(resolved_schema, self.schema_cls):
                 # Convert schema to dictionary
-                result = resolved_schema.model_dump(
-                    mode="json", by_alias=True, exclude_none=True
-                )
+                result = resolved_schema.model_dump(mode="json", by_alias=True, exclude_none=True)
             elif isinstance(resolved_schema, dict):
                 result = resolved_schema
             else:
@@ -244,9 +232,7 @@ class OpenAPIParser(
     ) -> list[ParameterInfo]:
         """Extract and resolve parameters from operation and path item."""
         extracted_params: list[ParameterInfo] = []
-        seen_params: dict[
-            tuple[str, str], bool
-        ] = {}  # Use tuple of (name, location) as key
+        seen_params: dict[tuple[str, str], bool] = {}  # Use tuple of (name, location) as key
         all_params = (operation_params or []) + (path_item_params or [])
 
         for param_or_ref in all_params:
@@ -264,9 +250,7 @@ class OpenAPIParser(
                 # Handle enum or string parameter locations
                 from enum import Enum
 
-                param_in_str = (
-                    param_in.value if isinstance(param_in, Enum) else param_in
-                )
+                param_in_str = param_in.value if isinstance(param_in, Enum) else param_in
                 param_location = self._convert_to_parameter_location(param_in_str)
                 param_schema_obj = parameter.param_schema  # Both use param_schema
 
@@ -327,12 +311,8 @@ class OpenAPIParser(
                 )
                 extracted_params.append(param_info)
             except Exception as e:
-                param_name = getattr(
-                    param_or_ref, "name", getattr(param_or_ref, "ref", "unknown")
-                )
-                logger.error(
-                    f"Failed to extract parameter '{param_name}': {e}", exc_info=False
-                )
+                param_name = getattr(param_or_ref, "name", getattr(param_or_ref, "ref", "unknown"))
+                logger.error(f"Failed to extract parameter '{param_name}': {e}", exc_info=False)
 
         return extracted_params
 
@@ -368,14 +348,10 @@ class OpenAPIParser(
                             schema_dict = self._extract_schema_as_dict(
                                 media_type_obj.media_type_schema
                             )
-                            request_body_info.content_schema[media_type_str] = (
-                                schema_dict
-                            )
+                            request_body_info.content_schema[media_type_str] = schema_dict
                         except ValueError as e:
                             # Re-raise ValueError for external reference errors
-                            if "External or non-local reference not supported" in str(
-                                e
-                            ):
+                            if "External or non-local reference not supported" in str(e):
                                 raise
                             logger.error(
                                 f"Failed to extract schema for media type '{media_type_str}': {e}"
@@ -391,15 +367,11 @@ class OpenAPIParser(
             if "External or non-local reference not supported" in str(e):
                 raise
             ref_name = getattr(request_body_or_ref, "ref", "unknown")
-            logger.error(
-                f"Failed to extract request body '{ref_name}': {e}", exc_info=False
-            )
+            logger.error(f"Failed to extract request body '{ref_name}': {e}", exc_info=False)
             return None
         except Exception as e:
             ref_name = getattr(request_body_or_ref, "ref", "unknown")
-            logger.error(
-                f"Failed to extract request body '{ref_name}': {e}", exc_info=False
-            )
+            logger.error(f"Failed to extract request body '{ref_name}': {e}", exc_info=False)
             return None
 
     def _is_success_status_code(self, status_code: str) -> bool:
@@ -480,9 +452,7 @@ class OpenAPIParser(
                             resp_info.content_schema[media_type_str] = schema_dict
                         except ValueError as e:
                             # Re-raise ValueError for external reference errors
-                            if "External or non-local reference not supported" in str(
-                                e
-                            ):
+                            if "External or non-local reference not supported" in str(e):
                                 raise
                             logger.error(
                                 f"Failed to extract schema for media type '{media_type_str}' "
@@ -541,9 +511,7 @@ class OpenAPIParser(
                 if "$ref" in obj and isinstance(obj["$ref"], str):
                     ref = obj["$ref"]
                     # Handle both converted and unconverted refs
-                    if ref.startswith("#/$defs/"):
-                        schema_name = ref.split("/")[-1]
-                    elif ref.startswith("#/components/schemas/"):
+                    if ref.startswith("#/$defs/") or ref.startswith("#/components/schemas/"):
                         schema_name = ref.split("/")[-1]
                     else:
                         return
@@ -600,9 +568,7 @@ class OpenAPIParser(
                 needed_schemas.update(deps)
 
         # Return only the needed input schemas
-        return {
-            name: all_schemas[name] for name in needed_schemas if name in all_schemas
-        }
+        return {name: all_schemas[name] for name in needed_schemas if name in all_schemas}
 
     def _extract_output_schema_dependencies(
         self,
@@ -625,15 +591,11 @@ class OpenAPIParser(
         for response in responses.values():
             if response.content_schema:
                 for content_schema in response.content_schema.values():
-                    deps = self._extract_schema_dependencies(
-                        content_schema, all_schemas
-                    )
+                    deps = self._extract_schema_dependencies(content_schema, all_schemas)
                     needed_schemas.update(deps)
 
         # Return only the needed output schemas
-        return {
-            name: all_schemas[name] for name in needed_schemas if name in all_schemas
-        }
+        return {name: all_schemas[name] for name in needed_schemas if name in all_schemas}
 
     def parse(self) -> list[HTTPRoute]:
         """Parse the OpenAPI schema into HTTP routes."""
@@ -652,17 +614,11 @@ class OpenAPIParser(
                     try:
                         if isinstance(schema, self.reference_cls):
                             resolved_schema = self._resolve_ref(schema)
-                            schema_definitions[name] = self._extract_schema_as_dict(
-                                resolved_schema
-                            )
+                            schema_definitions[name] = self._extract_schema_as_dict(resolved_schema)
                         else:
-                            schema_definitions[name] = self._extract_schema_as_dict(
-                                schema
-                            )
+                            schema_definitions[name] = self._extract_schema_as_dict(schema)
                     except Exception as e:
-                        logger.warning(
-                            f"Failed to extract schema definition '{name}': {e}"
-                        )
+                        logger.warning(f"Failed to extract schema definition '{name}': {e}")
 
         # Convert schema definitions refs from OpenAPI to JSON Schema format (once)
         if schema_definitions:
@@ -680,9 +636,7 @@ class OpenAPIParser(
                 continue
 
             path_level_params = (
-                path_item_obj.parameters
-                if hasattr(path_item_obj, "parameters")
-                else None
+                path_item_obj.parameters if hasattr(path_item_obj, "parameters") else None
             )
 
             # Get HTTP methods from the path item class fields
@@ -712,16 +666,12 @@ class OpenAPIParser(
                             getattr(operation, "requestBody", None)
                         )
 
-                        responses = self._extract_responses(
-                            getattr(operation, "responses", None)
-                        )
+                        responses = self._extract_responses(getattr(operation, "responses", None))
 
                         extensions = {}
                         if hasattr(operation, "model_extra") and operation.model_extra:
                             extensions = {
-                                k: v
-                                for k, v in operation.model_extra.items()
-                                if k.startswith("x-")
+                                k: v for k, v in operation.model_extra.items() if k.startswith("x-")
                             }
 
                         # Extract schemas separately for input and output
@@ -773,9 +723,7 @@ class OpenAPIParser(
                         routes.append(route)
                     except ValueError as op_error:
                         # Re-raise ValueError for external reference errors
-                        if "External or non-local reference not supported" in str(
-                            op_error
-                        ):
+                        if "External or non-local reference not supported" in str(op_error):
                             raise
                         op_id = getattr(operation, "operationId", "unknown")
                         logger.error(

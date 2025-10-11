@@ -63,9 +63,7 @@ class RouteMap:
     )
     mcp_tags: set[str] = field(
         default_factory=set,
-        metadata={
-            "description": "A set of tags to apply to the generated FastMCP component."
-        },
+        metadata={"description": "A set of tags to apply to the generated FastMCP component."},
     )
 
 

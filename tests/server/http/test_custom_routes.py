@@ -33,9 +33,7 @@ class TestCustomRoutes:
 
         assert custom_route_found, "Custom route was not found in app routes"
 
-    def test_custom_routes_via_streamable_http_app_direct(
-        self, server_with_custom_route
-    ):
+    def test_custom_routes_via_streamable_http_app_direct(self, server_with_custom_route):
         """Test that custom routes are included when using create_streamable_http_app directly."""
         # Create the app by calling the constructor function directly
         app = create_streamable_http_app(
@@ -100,6 +98,4 @@ class TestCustomRoutes:
             route_in_app2 = any(
                 isinstance(route, Route) and route.path == path for route in app2.routes
             )
-            assert route_in_app2, (
-                f"Route {path} not found in create_streamable_http_app()"
-            )
+            assert route_in_app2, f"Route {path} not found in create_streamable_http_app()"

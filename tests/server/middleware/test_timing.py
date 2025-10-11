@@ -189,9 +189,7 @@ def timing_server():
 class TestTimingMiddlewareIntegration:
     """Integration tests for timing middleware with real FastMCP server."""
 
-    async def test_timing_middleware_measures_tool_execution(
-        self, timing_server, caplog
-    ):
+    async def test_timing_middleware_measures_tool_execution(self, timing_server, caplog):
         """Test that timing middleware accurately measures tool execution times."""
         timing_server.add_middleware(TimingMiddleware())
 
@@ -210,13 +208,9 @@ class TestTimingMiddlewareIntegration:
 
         # Should have timing logs for all three calls (plus any extra list_tools calls)
         timing_logs = [
-            line
-            for line in log_text.split("\n")
-            if "completed in" in line and "ms" in line
+            line for line in log_text.split("\n") if "completed in" in line and "ms" in line
         ]
-        assert (
-            len(timing_logs) >= 3
-        )  # At least 3 tool calls, may have additional list_tools calls
+        assert len(timing_logs) >= 3  # At least 3 tool calls, may have additional list_tools calls
 
         # Verify that longer tasks show longer timing (roughly)
         assert "tools/call completed in" in log_text
@@ -236,9 +230,7 @@ class TestTimingMiddlewareIntegration:
         assert "tools/call failed after" in caplog.text
         assert "ms:" in caplog.text
 
-    async def test_detailed_timing_middleware_per_operation(
-        self, timing_server, caplog
-    ):
+    async def test_detailed_timing_middleware_per_operation(self, timing_server, caplog):
         """Test that detailed timing middleware provides operation-specific timing."""
         timing_server.add_middleware(DetailedTimingMiddleware())
 
@@ -287,9 +279,7 @@ class TestTimingMiddlewareIntegration:
 
         # Should have timing logs for all concurrent operations (including extra list_tools calls)
         timing_logs = [line for line in log_text.split("\n") if "completed in" in line]
-        assert (
-            len(timing_logs) >= 3
-        )  # At least 3 tool calls, may have additional list_tools calls
+        assert len(timing_logs) >= 3  # At least 3 tool calls, may have additional list_tools calls
 
     async def test_timing_middleware_custom_logger(self, timing_server, caplog):
         """Test timing middleware with custom logger configuration."""

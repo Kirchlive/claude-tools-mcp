@@ -19,9 +19,7 @@ def fastmcp_server():
     states: dict[int, int] = {}
 
     @mcp.tool
-    async def log(
-        message: str, level: LoggingLevel, logger: str, context: Context
-    ) -> None:
+    async def log(message: str, level: LoggingLevel, logger: str, context: Context) -> None:
         await context.log(message=message, level=level, logger_name=logger)
 
     @mcp.tool
@@ -54,9 +52,7 @@ async def stateless_server(stateful_proxy_server: FastMCP):
     url = f"http://127.0.0.1:{port}/mcp/"
 
     task = asyncio.create_task(
-        stateful_proxy_server.run_http_async(
-            host="127.0.0.1", port=port, stateless_http=True
-        )
+        stateful_proxy_server.run_http_async(host="127.0.0.1", port=port, stateless_http=True)
     )
     async with Client(transport=url) as client:
         assert await client.ping()
@@ -69,9 +65,7 @@ async def stateless_server(stateful_proxy_server: FastMCP):
 
 
 class TestStatefulProxyClient:
-    async def test_concurrent_log_requests_no_mixing(
-        self, stateful_proxy_server: FastMCP
-    ):
+    async def test_concurrent_log_requests_no_mixing(self, stateful_proxy_server: FastMCP):
         """Test that concurrent log requests don't mix handlers (fixes #1068)."""
         results: dict[str, LogMessage] = {}
 
@@ -131,12 +125,8 @@ class TestStatefulProxyClient:
         def tool_b() -> str:
             return "b"
 
-        proxy_mcp_a = FastMCPProxy(
-            client_factory=StatefulProxyClient(mcp_a).new_stateful
-        )
-        proxy_mcp_b = FastMCPProxy(
-            client_factory=StatefulProxyClient(mcp_b).new_stateful
-        )
+        proxy_mcp_a = FastMCPProxy(client_factory=StatefulProxyClient(mcp_a).new_stateful)
+        proxy_mcp_b = FastMCPProxy(client_factory=StatefulProxyClient(mcp_b).new_stateful)
         multi_proxy_mcp = FastMCP()
         multi_proxy_mcp.mount(proxy_mcp_a, prefix="a")
         multi_proxy_mcp.mount(proxy_mcp_b, prefix="b")

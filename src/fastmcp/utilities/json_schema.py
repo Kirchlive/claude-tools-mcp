@@ -80,9 +80,7 @@ def _single_pass_optimize(
     # Phase 1: Collect references and apply simple cleanups
     # Track which $defs are referenced from the main schema and from other $defs
     root_refs: set[str] = set()  # $defs referenced directly from main schema
-    def_dependencies: defaultdict[str, list[str]] = defaultdict(
-        list
-    )  # def A references def B
+    def_dependencies: defaultdict[str, list[str]] = defaultdict(list)  # def A references def B
     defs = schema.get("$defs")
 
     def traverse_and_clean(
@@ -129,10 +127,7 @@ def _single_pass_optimize(
                 ):
                     node.pop("title")
 
-            if (
-                prune_additional_properties
-                and node.get("additionalProperties") is False
-            ):
+            if prune_additional_properties and node.get("additionalProperties") is False:
                 node.pop("additionalProperties")
 
             # Recursive traversal
@@ -178,9 +173,7 @@ def _single_pass_optimize(
 
                 # If any referencing def is used, then this def is used
                 for referencing_def in referencing_defs:
-                    if referencing_def not in visiting and is_def_used(
-                        referencing_def, visiting
-                    ):
+                    if referencing_def not in visiting and is_def_used(referencing_def, visiting):
                         return True
 
             return False

@@ -132,9 +132,7 @@ class RSAKeyPair:
 
         # Create JWT
         jwt_lib = JsonWebToken(["RS256"])
-        token_bytes = jwt_lib.encode(
-            header, payload, self.private_key.get_secret_value()
-        )
+        token_bytes = jwt_lib.encode(header, payload, self.private_key.get_secret_value())
 
         return token_bytes.decode("utf-8")
 
@@ -325,9 +323,7 @@ class JWTVerifier(TokenVerifier):
             # Select the appropriate key
             if kid:
                 if kid not in self._jwks_cache:
-                    self.logger.debug(
-                        "JWKS key lookup failed: key ID '%s' not found", kid
-                    )
+                    self.logger.debug("JWKS key lookup failed: key ID '%s' not found", kid)
                     raise ValueError(f"Key ID '{kid}' not found in JWKS")
                 return self._jwks_cache[kid]
             else:
@@ -335,9 +331,7 @@ class JWTVerifier(TokenVerifier):
                 if len(self._jwks_cache) == 1:
                     return next(iter(self._jwks_cache.values()))
                 elif len(self._jwks_cache) > 1:
-                    raise ValueError(
-                        "Multiple keys in JWKS but no key ID (kid) in token"
-                    )
+                    raise ValueError("Multiple keys in JWKS but no key ID (kid) in token")
                 else:
                     raise ValueError("No keys found in JWKS")
 
@@ -387,9 +381,7 @@ class JWTVerifier(TokenVerifier):
             # Validate expiration
             exp = claims.get("exp")
             if exp and exp < time.time():
-                self.logger.debug(
-                    "Token validation failed: expired token for client %s", client_id
-                )
+                self.logger.debug("Token validation failed: expired token for client %s", client_id)
                 self.logger.info("Bearer token rejected for client %s", client_id)
                 return None
 
@@ -414,9 +406,7 @@ class JWTVerifier(TokenVerifier):
                     # self.audience is a list - check if any expected audience is present
                     if isinstance(aud, list):
                         # Both are lists - check for intersection
-                        audience_valid = any(
-                            expected in aud for expected in self.audience
-                        )
+                        audience_valid = any(expected in aud for expected in self.audience)
                     else:
                         # aud is a string - check if it's in our expected list
                         audience_valid = aud in cast(list, self.audience)

@@ -399,7 +399,7 @@ class TestToolReturnTypes:
             assert resource.mimeType == "application/octet-stream"
             # Verify base64 encoding
             assert hasattr(resource, "blob")
-            blob_data = getattr(resource, "blob")
+            blob_data = resource.blob
             decoded = base64.b64decode(blob_data)
             assert decoded == b"test file data"
             # Verify URI points to the file
@@ -422,13 +422,11 @@ class TestToolReturnTypes:
             resource = content3.resource
             assert resource.mimeType == "application/octet-stream"
             assert hasattr(resource, "blob")
-            blob_data = getattr(resource, "blob")
+            blob_data = resource.blob
             decoded = base64.b64decode(blob_data)
             assert decoded == b"abc"
 
-    async def test_tool_mixed_list_with_image(
-        self, tool_server: FastMCP, tmp_path: Path
-    ):
+    async def test_tool_mixed_list_with_image(self, tool_server: FastMCP, tmp_path: Path):
         """Test that lists containing Image objects and other types are handled
         correctly. Items now preserve their original order."""
         # Create a test image
@@ -436,9 +434,7 @@ class TestToolReturnTypes:
         image_path.write_bytes(b"test image data")
 
         async with Client(tool_server) as client:
-            result = await client.call_tool(
-                "mixed_list_fn", {"image_path": str(image_path)}
-            )
+            result = await client.call_tool("mixed_list_fn", {"image_path": str(image_path)})
             assert len(result.content) == 4  # Now each item is separate
             # Check text message (first item)
             content1 = result.content[0]
@@ -458,9 +454,7 @@ class TestToolReturnTypes:
             assert isinstance(content4, TextContent)
             assert content4.text == "direct content"
 
-    async def test_tool_mixed_list_with_audio(
-        self, tool_server: FastMCP, tmp_path: Path
-    ):
+    async def test_tool_mixed_list_with_audio(self, tool_server: FastMCP, tmp_path: Path):
         """Test that lists containing Audio objects and other types are handled
         correctly. Items now preserve their original order."""
         # Create a test audio file
@@ -468,9 +462,7 @@ class TestToolReturnTypes:
         audio_path.write_bytes(b"test audio data")
 
         async with Client(tool_server) as client:
-            result = await client.call_tool(
-                "mixed_audio_list_fn", {"audio_path": str(audio_path)}
-            )
+            result = await client.call_tool("mixed_audio_list_fn", {"audio_path": str(audio_path)})
             assert len(result.content) == 4  # Now each item is separate
             # Check text message (first item)
             content1 = result.content[0]
@@ -490,9 +482,7 @@ class TestToolReturnTypes:
             assert isinstance(content4, TextContent)
             assert content4.text == "direct content"
 
-    async def test_tool_mixed_list_with_file(
-        self, tool_server: FastMCP, tmp_path: Path
-    ):
+    async def test_tool_mixed_list_with_file(self, tool_server: FastMCP, tmp_path: Path):
         """Test that lists containing File objects and other types are handled
         correctly. Items now preserve their original order."""
         # Create a test file
@@ -500,9 +490,7 @@ class TestToolReturnTypes:
         file_path.write_bytes(b"test file data")
 
         async with Client(tool_server) as client:
-            result = await client.call_tool(
-                "mixed_file_list_fn", {"file_path": str(file_path)}
-            )
+            result = await client.call_tool("mixed_file_list_fn", {"file_path": str(file_path)})
             assert len(result.content) == 4  # Now each item is separate
             # Check text message (first item)
             content1 = result.content[0]
@@ -515,7 +503,7 @@ class TestToolReturnTypes:
             resource = content2.resource
             assert resource.mimeType == "application/octet-stream"
             assert hasattr(resource, "blob")
-            blob_data = getattr(resource, "blob")
+            blob_data = resource.blob
             assert base64.b64decode(blob_data) == b"test file data"
             # Check dict content (third item)
             content3 = result.content[2]
@@ -586,9 +574,7 @@ class TestToolParameters:
             return Image(data=image)
 
         async with Client(mcp) as client:
-            result = await client.call_tool(
-                "process_image", {"image": b"fake png data"}
-            )
+            result = await client.call_tool("process_image", {"image": b"fake png data"})
             assert result.structured_content is None
             assert isinstance(result.content[0], ImageContent)
             assert result.content[0].mimeType == "image/png"
@@ -841,9 +827,7 @@ class TestToolParameters:
             return x.isoformat()
 
         async with Client(mcp) as client:
-            result = await client.call_tool(
-                "send_datetime", {"x": "2021-01-01T00:00:00"}
-            )
+            result = await client.call_tool("send_datetime", {"x": "2021-01-01T00:00:00"})
             assert result.data == "2021-01-01T00:00:00"
 
     async def test_datetime_type_error(self):
@@ -887,9 +871,7 @@ class TestToolParameters:
             return str(x)
 
         async with Client(mcp) as client:
-            result = await client.call_tool(
-                "send_timedelta", {"x": datetime.timedelta(days=1)}
-            )
+            result = await client.call_tool("send_timedelta", {"x": datetime.timedelta(days=1)})
             assert result.data == "1 day, 0:00:00"
 
     async def test_timedelta_type_parse_int(self):
@@ -959,9 +941,7 @@ class TestToolOutputSchema:
         async with Client(mcp) as client:
             tools = await client.list_tools()
 
-            type_schema = compress_schema(
-                TypeAdapter(annotation).json_schema(), prune_titles=True
-            )
+            type_schema = compress_schema(TypeAdapter(annotation).json_schema(), prune_titles=True)
             assert len(tools) == 1
 
             # Normalize anyOf ordering for comparison since union type order
@@ -1132,13 +1112,9 @@ class TestToolOutputSchema:
             # List tools and verify schema is object type (not wrapped)
             tools = await client.list_tools()
             tool = next(t for t in tools if t.name == "dataclass_tool")
-            expected_schema = compress_schema(
-                TypeAdapter(User).json_schema(), prune_titles=True
-            )
+            expected_schema = compress_schema(TypeAdapter(User).json_schema(), prune_titles=True)
             assert tool.outputSchema == expected_schema
-            assert (
-                tool.outputSchema and "x-fastmcp-wrap-result" not in tool.outputSchema
-            )
+            assert tool.outputSchema and "x-fastmcp-wrap-result" not in tool.outputSchema
 
             # Call tool and verify structured content is direct
             result = await client.call_tool("dataclass_tool", {})
@@ -1291,9 +1267,7 @@ class TestToolContextInjection:
 
         async with Client(mcp) as client:
             result = await client.call_tool("tool_with_resource", {})
-            assert (
-                result.data == "Read resource: resource data with mime type text/plain"
-            )
+            assert result.data == "Read resource: resource data with mime type text/plain"
 
     async def test_tool_decorator_with_tags(self):
         """Test that the tool decorator properly sets tags."""
@@ -1427,9 +1401,7 @@ class TestResource:
         def get_text():
             return "Hello, world!"
 
-        resource = FunctionResource(
-            uri=AnyUrl("resource://test"), name="test", fn=get_text
-        )
+        resource = FunctionResource(uri=AnyUrl("resource://test"), name="test", fn=get_text)
         mcp.add_resource(resource)
 
         async with Client(mcp) as client:
@@ -1461,9 +1433,7 @@ class TestResource:
         text_file = tmp_path / "test.txt"
         text_file.write_text("Hello from file!")
 
-        resource = FileResource(
-            uri=AnyUrl("file://test.txt"), name="test.txt", path=text_file
-        )
+        resource = FileResource(uri=AnyUrl("file://test.txt"), name="test.txt", path=text_file)
         mcp.add_resource(resource)
 
         async with Client(mcp) as client:
@@ -1512,7 +1482,7 @@ class TestResource:
 
             assert resource.annotations is not None
             assert hasattr(resource.annotations, "httpMethod")
-            assert getattr(resource.annotations, "httpMethod") == "GET"
+            assert resource.annotations.httpMethod == "GET"
             assert hasattr(resource.annotations, "Cache-Control")
             assert getattr(resource.annotations, "Cache-Control") == "max-age=3600"
 
@@ -1764,9 +1734,7 @@ class TestResourceTemplates:
             return f"Data for {org}/{repo}"
 
         async with Client(mcp) as client:
-            result = await client.read_resource(
-                AnyUrl("resource://cursor/fastmcp/data")
-            )
+            result = await client.read_resource(AnyUrl("resource://cursor/fastmcp/data"))
             assert result[0].text == "Data for cursor/fastmcp"  # type: ignore[attr-defined]
 
     async def test_resource_multiple_mismatched_params(self):
@@ -1887,9 +1855,7 @@ class TestResourceTemplates:
             assert result[0].text == "id=123, format=xml, limit=10"  # type: ignore[attr-defined]
 
             # Multiple query params
-            result = await client.read_resource(
-                AnyUrl("data://123?format=csv&limit=50")
-            )
+            result = await client.read_resource(AnyUrl("data://123?format=csv&limit=50"))
             assert result[0].text == "id=123, format=csv, limit=50"  # type: ignore[attr-defined]
 
     async def test_templates_match_in_order_of_definition(self):
@@ -1957,7 +1923,7 @@ class TestResourceTemplates:
 
             assert template.annotations is not None
             assert hasattr(template.annotations, "httpMethod")
-            assert getattr(template.annotations, "httpMethod") == "GET"
+            assert template.annotations.httpMethod == "GET"
             assert hasattr(template.annotations, "Cache-Control")
             assert getattr(template.annotations, "Cache-Control") == "no-cache"
 
@@ -2055,9 +2021,7 @@ class TestResourceTemplateContext:
             def __call__(self, param: str, ctx: Context) -> str:
                 return f"Resource template: {param} {ctx.request_id}"
 
-        template = ResourceTemplate.from_function(
-            MyResource(), uri_template="resource://{param}"
-        )
+        template = ResourceTemplate.from_function(MyResource(), uri_template="resource://{param}")
         mcp.add_template(template)
 
         async with Client(mcp) as client:
@@ -2275,12 +2239,9 @@ class TestPrompts:
             numbers_arg = args_by_name["numbers"]
             assert numbers_arg.description is not None
             assert (
-                "Provide as a JSON string matching the following schema:"
-                in numbers_arg.description
+                "Provide as a JSON string matching the following schema:" in numbers_arg.description
             )
-            assert (
-                '{"items":{"type":"integer"},"type":"array"}' in numbers_arg.description
-            )
+            assert '{"items":{"type":"integer"},"type":"array"}' in numbers_arg.description
 
             metadata_arg = args_by_name["metadata"]
             assert metadata_arg.description is not None
@@ -2625,9 +2586,7 @@ class TestMeta:
         """Test that resource tags appear in meta under _fastmcp key with default setting."""
         mcp = FastMCP()
 
-        @mcp.resource(
-            uri="test://resource", tags={"resource-example", "test-resource-tag"}
-        )
+        @mcp.resource(uri="test://resource", tags={"resource-example", "test-resource-tag"})
         def sample_resource() -> str:
             """A sample resource."""
             return "resource content"
@@ -2645,18 +2604,14 @@ class TestMeta:
         """Test that resource template tags appear in meta under _fastmcp key with default setting."""
         mcp = FastMCP()
 
-        @mcp.resource(
-            "test://template/{id}", tags={"template-example", "test-template-tag"}
-        )
+        @mcp.resource("test://template/{id}", tags={"template-example", "test-template-tag"})
         def sample_template(id: str) -> str:
             """A sample resource template."""
             return f"template content for {id}"
 
         async with Client(mcp) as client:
             templates = await client.list_resource_templates()
-            template = next(
-                t for t in templates if t.uriTemplate == "test://template/{id}"
-            )
+            template = next(t for t in templates if t.uriTemplate == "test://template/{id}")
             assert template.meta is not None
             assert set(template.meta["_fastmcp"]["tags"]) == {
                 "template-example",
@@ -2694,9 +2649,7 @@ class TestMeta:
     async def test_resource_meta_with_include_fastmcp_meta_false(self):
         mcp = FastMCP(include_fastmcp_meta=False)
 
-        @mcp.resource(
-            uri="test://resource", tags={"resource-example", "test-resource-tag"}
-        )
+        @mcp.resource(uri="test://resource", tags={"resource-example", "test-resource-tag"})
         def sample_resource() -> str:
             """A sample resource."""
             return "resource content"
@@ -2710,18 +2663,14 @@ class TestMeta:
     async def test_resource_template_meta_with_include_fastmcp_meta_false(self):
         mcp = FastMCP(include_fastmcp_meta=False)
 
-        @mcp.resource(
-            "test://template/{id}", tags={"template-example", "test-template-tag"}
-        )
+        @mcp.resource("test://template/{id}", tags={"template-example", "test-template-tag"})
         def sample_template(id: str) -> str:
             """A sample resource template."""
             return f"template content for {id}"
 
         async with Client(mcp) as client:
             templates = await client.list_resource_templates()
-            template = next(
-                t for t in templates if t.uriTemplate == "test://template/{id}"
-            )
+            template = next(t for t in templates if t.uriTemplate == "test://template/{id}")
             # Meta should be None when include_fastmcp_meta is False and no explicit meta is set
             assert template.meta is None
 

@@ -148,9 +148,7 @@ class WSTransport(ClientTransport):
 
         async with websocket_client(self.url) as transport:
             read_stream, write_stream = transport
-            async with ClientSession(
-                read_stream, write_stream, **session_kwargs
-            ) as session:
+            async with ClientSession(read_stream, write_stream, **session_kwargs) as session:
                 yield session
 
     def __repr__(self) -> str:
@@ -207,7 +205,7 @@ class SSETransport(ClientTransport):
         # instead we simply leave the kwarg out if it's not provided
         if self.sse_read_timeout is not None:
             client_kwargs["sse_read_timeout"] = self.sse_read_timeout.total_seconds()
-        if session_kwargs.get("read_timeout_seconds", None) is not None:
+        if session_kwargs.get("read_timeout_seconds") is not None:
             read_timeout_seconds = cast(
                 datetime.timedelta, session_kwargs.get("read_timeout_seconds")
             )
@@ -218,9 +216,7 @@ class SSETransport(ClientTransport):
 
         async with sse_client(self.url, auth=self.auth, **client_kwargs) as transport:
             read_stream, write_stream = transport
-            async with ClientSession(
-                read_stream, write_stream, **session_kwargs
-            ) as session:
+            async with ClientSession(read_stream, write_stream, **session_kwargs) as session:
                 yield session
 
     def __repr__(self) -> str:
@@ -277,7 +273,7 @@ class StreamableHttpTransport(ClientTransport):
         # instead we simply leave the kwarg out if it's not provided
         if self.sse_read_timeout is not None:
             client_kwargs["sse_read_timeout"] = self.sse_read_timeout
-        if session_kwargs.get("read_timeout_seconds", None) is not None:
+        if session_kwargs.get("read_timeout_seconds") is not None:
             client_kwargs["timeout"] = session_kwargs.get("read_timeout_seconds")
 
         if self.httpx_client_factory is not None:
@@ -289,9 +285,7 @@ class StreamableHttpTransport(ClientTransport):
             **client_kwargs,
         ) as transport:
             read_stream, write_stream, _ = transport
-            async with ClientSession(
-                read_stream, write_stream, **session_kwargs
-            ) as session:
+            async with ClientSession(read_stream, write_stream, **session_kwargs) as session:
                 yield session
 
     def __repr__(self) -> str:
@@ -353,9 +347,7 @@ class StdioTransport(ClientTransport):
             else:
                 logger.debug("Stdio transport has keep_alive=True, not disconnecting")
 
-    async def connect(
-        self, **session_kwargs: Unpack[SessionKwargs]
-    ) -> ClientSession | None:
+    async def connect(self, **session_kwargs: Unpack[SessionKwargs]) -> ClientSession | None:
         if self._connect_task is not None:
             return
 
@@ -411,9 +403,7 @@ class StdioTransport(ClientTransport):
             self._stop_event.set()
 
     def __repr__(self) -> str:
-        return (
-            f"<{self.__class__.__name__}(command='{self.command}', args={self.args})>"
-        )
+        return f"<{self.__class__.__name__}(command='{self.command}', args={self.args})>"
 
 
 async def _stdio_transport_connect_task(
@@ -569,9 +559,7 @@ class NodeStdioTransport(StdioTransport):
         if args:
             full_args.extend(args)
 
-        super().__init__(
-            command=node_cmd, args=full_args, env=env, cwd=cwd, keep_alive=keep_alive
-        )
+        super().__init__(command=node_cmd, args=full_args, env=env, cwd=cwd, keep_alive=keep_alive)
         self.script_path = script_path
 
 
@@ -592,9 +580,7 @@ class UvStdioTransport(StdioTransport):
     ):
         # Basic validation
         if project_directory and not project_directory.exists():
-            raise NotADirectoryError(
-                f"Project directory not found: {project_directory}"
-            )
+            raise NotADirectoryError(f"Project directory not found: {project_directory}")
 
         # Create Environment from provided parameters (internal use)
         env_config = UVEnvironment(
@@ -686,9 +672,7 @@ class UvxStdioTransport(StdioTransport):
         """
         # Basic validation
         if project_directory and not Path(project_directory).exists():
-            raise NotADirectoryError(
-                f"Project directory not found: {project_directory}"
-            )
+            raise NotADirectoryError(f"Project directory not found: {project_directory}")
 
         # Build uvx arguments
         uvx_args: list[str] = []
@@ -750,9 +734,7 @@ class NpxStdioTransport(StdioTransport):
 
         # Basic validation
         if project_directory and not Path(project_directory).exists():
-            raise NotADirectoryError(
-                f"Project directory not found: {project_directory}"
-            )
+            raise NotADirectoryError(f"Project directory not found: {project_directory}")
 
         # Build npx arguments
         npx_args = []
@@ -905,13 +887,9 @@ class MCPConfigTransport(ClientTransport):
             name = FastMCP.generate_name("MCPRouter")
             self._composite_server = FastMCP[Any](name=name)
 
-            for name, server, transport in mcp_config_to_servers_and_transports(
-                self.config
-            ):
+            for name, server, transport in mcp_config_to_servers_and_transports(self.config):
                 self._underlying_transports.append(transport)
-                self._composite_server.mount(
-                    server, prefix=name if name_as_prefix else None
-                )
+                self._composite_server.mount(server, prefix=name if name_as_prefix else None)
 
             self.transport = FastMCPTransport(mcp=self._composite_server)
 
@@ -959,9 +937,7 @@ def infer_transport(
 @overload
 def infer_transport(
     transport: str,
-) -> (
-    PythonStdioTransport | NodeStdioTransport | SSETransport | StreamableHttpTransport
-): ...
+) -> PythonStdioTransport | NodeStdioTransport | SSETransport | StreamableHttpTransport: ...
 
 
 @overload
@@ -1025,9 +1001,7 @@ def infer_transport(
 
     # the transport is a FastMCP server (2.x or 1.0)
     elif isinstance(transport, FastMCP | FastMCP1Server):
-        inferred_transport = FastMCPTransport(
-            mcp=cast(FastMCP[Any] | FastMCP1Server, transport)
-        )
+        inferred_transport = FastMCPTransport(mcp=cast(FastMCP[Any] | FastMCP1Server, transport))
 
     # the transport is a path to a script
     elif isinstance(transport, Path | str) and Path(transport).exists():
@@ -1040,21 +1014,15 @@ def infer_transport(
 
     # the transport is an http(s) URL
     elif isinstance(transport, AnyUrl | str) and str(transport).startswith("http"):
-        inferred_transport_type = infer_transport_type_from_url(
-            cast(AnyUrl | str, transport)
-        )
+        inferred_transport_type = infer_transport_type_from_url(cast(AnyUrl | str, transport))
         if inferred_transport_type == "sse":
             inferred_transport = SSETransport(url=cast(AnyUrl | str, transport))
         else:
-            inferred_transport = StreamableHttpTransport(
-                url=cast(AnyUrl | str, transport)
-            )
+            inferred_transport = StreamableHttpTransport(url=cast(AnyUrl | str, transport))
 
     # if the transport is a config dict or MCPConfig
     elif isinstance(transport, dict | MCPConfig):
-        inferred_transport = MCPConfigTransport(
-            config=cast(dict | MCPConfig, transport)
-        )
+        inferred_transport = MCPConfigTransport(config=cast(dict | MCPConfig, transport))
 
     # the transport is an unknown type
     else:

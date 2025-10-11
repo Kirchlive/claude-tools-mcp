@@ -283,9 +283,7 @@ class TestHTTPRoute:
         assert "id" in route.parameter_map
         assert route.parameter_map["id"]["location"] == "path"
 
-    @pytest.mark.parametrize(
-        "method", ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]
-    )
+    @pytest.mark.parametrize("method", ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"])
     def test_valid_http_methods(self, method):
         """Test that all valid HTTP methods are accepted."""
         route = HTTPRoute(

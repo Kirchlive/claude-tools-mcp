@@ -125,24 +125,16 @@ class TestDeepObjectStyle:
                                                     "notifications": {
                                                         "type": "object",
                                                         "properties": {
-                                                            "email": {
-                                                                "type": "boolean"
-                                                            },
+                                                            "email": {"type": "boolean"},
                                                             "push": {"type": "boolean"},
-                                                            "frequency": {
-                                                                "type": "string"
-                                                            },
+                                                            "frequency": {"type": "string"},
                                                         },
                                                     },
                                                     "privacy": {
                                                         "type": "object",
                                                         "properties": {
-                                                            "profile_visible": {
-                                                                "type": "boolean"
-                                                            },
-                                                            "analytics": {
-                                                                "type": "boolean"
-                                                            },
+                                                            "profile_visible": {"type": "boolean"},
+                                                            "analytics": {"type": "boolean"},
                                                         },
                                                     },
                                                 },
@@ -161,9 +153,7 @@ class TestDeepObjectStyle:
                                     "application/json": {
                                         "schema": {
                                             "type": "object",
-                                            "properties": {
-                                                "success": {"type": "boolean"}
-                                            },
+                                            "properties": {"success": {"type": "boolean"}},
                                         }
                                     }
                                 },
@@ -188,9 +178,7 @@ class TestDeepObjectStyle:
                 tools = await mcp_client.list_tools()
 
                 # Find the surveys tool
-                surveys_tool = next(
-                    tool for tool in tools if tool.name == "get_surveys"
-                )
+                surveys_tool = next(tool for tool in tools if tool.name == "get_surveys")
                 assert surveys_tool is not None
 
                 # Check that deepObject parameters are included in schema
@@ -220,9 +208,7 @@ class TestDeepObjectStyle:
 
             async with Client(server) as mcp_client:
                 tools = await mcp_client.list_tools()
-                surveys_tool = next(
-                    tool for tool in tools if tool.name == "get_surveys"
-                )
+                surveys_tool = next(tool for tool in tools if tool.name == "get_surveys")
 
                 # Check that explode=true parameters are properly structured
                 params = surveys_tool.inputSchema
@@ -246,9 +232,7 @@ class TestDeepObjectStyle:
 
             async with Client(server) as mcp_client:
                 tools = await mcp_client.list_tools()
-                surveys_tool = next(
-                    tool for tool in tools if tool.name == "get_surveys"
-                )
+                surveys_tool = next(tool for tool in tools if tool.name == "get_surveys")
 
                 # Check that explode=false parameters are handled
                 params = surveys_tool.inputSchema
@@ -277,9 +261,7 @@ class TestDeepObjectStyle:
                 tools = await mcp_client.list_tools()
 
                 # Find the preferences tool
-                prefs_tool = next(
-                    tool for tool in tools if tool.name == "update_preferences"
-                )
+                prefs_tool = next(tool for tool in tools if tool.name == "update_preferences")
                 assert prefs_tool is not None
 
                 # Check that nested object structure is preserved

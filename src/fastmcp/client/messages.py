@@ -97,14 +97,10 @@ class MessageHandler:
     async def on_progress(self, message: mcp.types.ProgressNotification) -> None:
         pass
 
-    async def on_logging_message(
-        self, message: mcp.types.LoggingMessageNotification
-    ) -> None:
+    async def on_logging_message(self, message: mcp.types.LoggingMessageNotification) -> None:
         pass
 
-    async def on_tool_list_changed(
-        self, message: mcp.types.ToolListChangedNotification
-    ) -> None:
+    async def on_tool_list_changed(self, message: mcp.types.ToolListChangedNotification) -> None:
         pass
 
     async def on_resource_list_changed(
@@ -117,9 +113,7 @@ class MessageHandler:
     ) -> None:
         pass
 
-    async def on_resource_updated(
-        self, message: mcp.types.ResourceUpdatedNotification
-    ) -> None:
+    async def on_resource_updated(self, message: mcp.types.ResourceUpdatedNotification) -> None:
         pass
 
     async def on_cancelled(self, message: mcp.types.CancelledNotification) -> None:

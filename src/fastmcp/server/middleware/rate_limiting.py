@@ -132,9 +132,7 @@ class RateLimitingMiddleware(Middleware):
 
         # Storage for rate limiters per client
         self.limiters: dict[str, TokenBucketRateLimiter] = defaultdict(
-            lambda: TokenBucketRateLimiter(
-                self.burst_capacity, self.max_requests_per_second
-            )
+            lambda: TokenBucketRateLimiter(self.burst_capacity, self.max_requests_per_second)
         )
 
         # Global rate limiter

@@ -172,9 +172,7 @@ class TestOAuthProxyRedirectValidation:
         await proxy.register_client(client_info)
 
         # Get the registered client
-        registered = await proxy.get_client(
-            "new-client"
-        )  # Use the client ID we registered
+        registered = await proxy.get_client("new-client")  # Use the client ID we registered
         assert isinstance(registered, ProxyDCRClient)
         assert registered.allowed_redirect_uri_patterns == custom_patterns
 

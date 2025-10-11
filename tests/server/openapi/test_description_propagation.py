@@ -168,9 +168,7 @@ class TestDescriptionPropagation:
                 return httpx.Response(200, json=[{"id": "1", "name": "Item 1"}])
             elif request.url.path.startswith("/items/") and request.method == "GET":
                 item_id = request.url.path.split("/")[-1]
-                return httpx.Response(
-                    200, json={"id": item_id, "name": f"Item {item_id}"}
-                )
+                return httpx.Response(200, json={"id": item_id, "name": f"Item {item_id}"})
             elif request.url.path == "/items/create" and request.method == "POST":
                 import json
 
@@ -194,13 +192,9 @@ class TestDescriptionPropagation:
 
     # --- RESOURCE TESTS ---
 
-    async def test_resource_includes_route_description(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_resource_includes_route_description(self, simple_mcp_server: FastMCP):
         """Test that a Resource includes the route description."""
-        resources = list(
-            (await simple_mcp_server._resource_manager.get_resources()).values()
-        )
+        resources = list((await simple_mcp_server._resource_manager.get_resources()).values())
         list_resource = next((r for r in resources if r.name == "listItems"), None)
 
         assert list_resource is not None, "listItems resource wasn't created"
@@ -208,13 +202,9 @@ class TestDescriptionPropagation:
             "Route description missing from Resource"
         )
 
-    async def test_resource_includes_response_description(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_resource_includes_response_description(self, simple_mcp_server: FastMCP):
         """Test that a Resource includes the response description."""
-        resources = list(
-            (await simple_mcp_server._resource_manager.get_resources()).values()
-        )
+        resources = list((await simple_mcp_server._resource_manager.get_resources()).values())
         list_resource = next((r for r in resources if r.name == "listItems"), None)
 
         assert list_resource is not None, "listItems resource wasn't created"
@@ -222,13 +212,9 @@ class TestDescriptionPropagation:
             "Response description missing from Resource"
         )
 
-    async def test_resource_includes_response_model_fields(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_resource_includes_response_model_fields(self, simple_mcp_server: FastMCP):
         """Test that a Resource description includes response model field descriptions."""
-        resources = list(
-            (await simple_mcp_server._resource_manager.get_resources()).values()
-        )
+        resources = list((await simple_mcp_server._resource_manager.get_resources()).values())
         list_resource = next((r for r in resources if r.name == "listItems"), None)
 
         assert list_resource is not None, "listItems resource wasn't created"
@@ -245,13 +231,9 @@ class TestDescriptionPropagation:
 
     # --- RESOURCE TEMPLATE TESTS ---
 
-    async def test_template_includes_route_description(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_template_includes_route_description(self, simple_mcp_server: FastMCP):
         """Test that a ResourceTemplate includes the route description."""
-        templates_dict = (
-            await simple_mcp_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await simple_mcp_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
         get_template = next((t for t in templates if t.name == "getItem"), None)
 
@@ -260,13 +242,9 @@ class TestDescriptionPropagation:
             "Route description missing from ResourceTemplate"
         )
 
-    async def test_template_includes_function_docstring(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_template_includes_function_docstring(self, simple_mcp_server: FastMCP):
         """Test that a ResourceTemplate includes the function docstring."""
-        templates_dict = (
-            await simple_mcp_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await simple_mcp_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
         get_template = next((t for t in templates if t.name == "getItem"), None)
 
@@ -275,13 +253,9 @@ class TestDescriptionPropagation:
             "Function docstring missing from ResourceTemplate"
         )
 
-    async def test_template_includes_path_parameter_description(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_template_includes_path_parameter_description(self, simple_mcp_server: FastMCP):
         """Test that a ResourceTemplate includes path parameter descriptions."""
-        templates_dict = (
-            await simple_mcp_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await simple_mcp_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
         get_template = next((t for t in templates if t.name == "getItem"), None)
 
@@ -290,13 +264,9 @@ class TestDescriptionPropagation:
             "Path parameter description missing from ResourceTemplate description"
         )
 
-    async def test_template_includes_query_parameter_description(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_template_includes_query_parameter_description(self, simple_mcp_server: FastMCP):
         """Test that a ResourceTemplate includes query parameter descriptions."""
-        templates_dict = (
-            await simple_mcp_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await simple_mcp_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
         get_template = next((t for t in templates if t.name == "getItem"), None)
 
@@ -305,13 +275,9 @@ class TestDescriptionPropagation:
             "Query parameter description missing from ResourceTemplate description"
         )
 
-    async def test_template_parameter_schema_includes_description(
-        self, simple_mcp_server: FastMCP
-    ):
+    async def test_template_parameter_schema_includes_description(self, simple_mcp_server: FastMCP):
         """Test that a ResourceTemplate's parameter schema includes parameter descriptions."""
-        templates_dict = (
-            await simple_mcp_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await simple_mcp_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
         get_template = next((t for t in templates if t.name == "getItem"), None)
 
@@ -351,9 +317,7 @@ class TestDescriptionPropagation:
 
         assert create_tool is not None, "createItem tool wasn't created"
         description = create_tool.description or ""
-        assert "FUNCTION_CREATE_DESCRIPTION" in description, (
-            "Function docstring missing from Tool"
-        )
+        assert "FUNCTION_CREATE_DESCRIPTION" in description, "Function docstring missing from Tool"
 
     async def test_tool_parameter_schema_includes_property_description(
         self, simple_mcp_server: FastMCP
@@ -364,19 +328,16 @@ class TestDescriptionPropagation:
         create_tool = next((t for t in tools if t.name == "createItem"), None)
 
         assert create_tool is not None, "createItem tool wasn't created"
-        assert "properties" in create_tool.parameters, (
-            "Schema properties missing from Tool"
-        )
+        assert "properties" in create_tool.parameters, "Schema properties missing from Tool"
         assert "name" in create_tool.parameters["properties"], (
             "name parameter missing from Tool schema"
         )
         assert "description" in create_tool.parameters["properties"]["name"], (
             "Description missing from name parameter schema"
         )
-        assert (
-            "PROP_DESCRIPTION"
-            in create_tool.parameters["properties"]["name"]["description"]
-        ), "Property description incorrect in schema"
+        assert "PROP_DESCRIPTION" in create_tool.parameters["properties"]["name"]["description"], (
+            "Property description incorrect in schema"
+        )
 
     # --- CLIENT API TESTS ---
 
@@ -386,9 +347,7 @@ class TestDescriptionPropagation:
             resources = await client.list_resources()
             list_resource = next((r for r in resources if r.name == "listItems"), None)
 
-            assert list_resource is not None, (
-                "listItems resource not accessible via client API"
-            )
+            assert list_resource is not None, "listItems resource not accessible via client API"
             resource_description = list_resource.description or ""
             assert "LIST_DESCRIPTION" in resource_description, (
                 "Route description missing in Resource from client API"
@@ -400,9 +359,7 @@ class TestDescriptionPropagation:
             templates = await client.list_resource_templates()
             get_template = next((t for t in templates if t.name == "getItem"), None)
 
-            assert get_template is not None, (
-                "getItem template not accessible via client API"
-            )
+            assert get_template is not None, "getItem template not accessible via client API"
             template_description = get_template.description or ""
             assert "GET_DESCRIPTION" in template_description, (
                 "Route description missing in ResourceTemplate from client API"
@@ -414,9 +371,7 @@ class TestDescriptionPropagation:
             tools = await client.list_tools()
             create_tool = next((t for t in tools if t.name == "createItem"), None)
 
-            assert create_tool is not None, (
-                "createItem tool not accessible via client API"
-            )
+            assert create_tool is not None, "createItem tool not accessible via client API"
             tool_description = create_tool.description or ""
             assert "FUNCTION_CREATE_DESCRIPTION" in tool_description, (
                 "Function docstring missing in Tool from client API"
@@ -428,9 +383,7 @@ class TestDescriptionPropagation:
             tools = await client.list_tools()
             create_tool = next((t for t in tools if t.name == "createItem"), None)
 
-            assert create_tool is not None, (
-                "createItem tool not accessible via client API"
-            )
+            assert create_tool is not None, "createItem tool not accessible via client API"
             assert "properties" in create_tool.inputSchema, (
                 "Schema properties missing from Tool inputSchema in client API"
             )
@@ -441,8 +394,7 @@ class TestDescriptionPropagation:
                 "Description missing from name parameter in client API"
             )
             assert (
-                "PROP_DESCRIPTION"
-                in create_tool.inputSchema["properties"]["name"]["description"]
+                "PROP_DESCRIPTION" in create_tool.inputSchema["properties"]["name"]["description"]
             ), "Property description incorrect in schema from client API"
 
 
@@ -485,9 +437,7 @@ class TestFastAPIDescriptionPropagation:
         @app.get("/items/{item_id}", tags=["items", "detail"])
         async def get_item(
             item_id: Annotated[str, Field(description="PATH_PARAM_DESCRIPTION")],
-            fields: Annotated[
-                str | None, Field(description="QUERY_PARAM_DESCRIPTION")
-            ] = None,
+            fields: Annotated[str | None, Field(description="QUERY_PARAM_DESCRIPTION")] = None,
         ) -> ItemResponse:
             """FUNCTION_GET_DESCRIPTION
 
@@ -497,9 +447,7 @@ class TestFastAPIDescriptionPropagation:
                 item_id: The ID of the item to retrieve
                 fields: Optional fields to include
             """
-            return ItemResponse(
-                id=item_id, name=f"Item {item_id}", price=float(item_id) * 10.0
-            )
+            return ItemResponse(id=item_id, name=f"Item {item_id}", price=float(item_id) * 10.0)
 
         @app.post("/items", tags=["items", "create"])
         async def create_item(item: Item) -> ItemResponse:
@@ -526,9 +474,7 @@ class TestFastAPIDescriptionPropagation:
             for method, details in methods.items():
                 if method != "parameters":  # Skip non-HTTP method keys
                     operation_id = details.get("operationId", "no_operation_id")
-                    print(
-                        f"  Path: {path}, Method: {method}, OperationId: {operation_id}"
-                    )
+                    print(f"  Path: {path}, Method: {method}, OperationId: {operation_id}")
 
         # Create custom route mappings
         route_maps = [
@@ -587,9 +533,7 @@ class TestFastAPIDescriptionPropagation:
             "Function docstring missing from Resource"
         )
 
-    async def test_resource_includes_response_model_fields(
-        self, fastapi_server: FastMCP
-    ):
+    async def test_resource_includes_response_model_fields(self, fastapi_server: FastMCP):
         """Test that a Resource description includes basic response information.
 
         Note: FastAPI doesn't reliably include Pydantic field descriptions in the OpenAPI schema,
@@ -622,9 +566,7 @@ class TestFastAPIDescriptionPropagation:
             "Function docstring missing from ResourceTemplate"
         )
 
-    async def test_template_includes_path_parameter_description(
-        self, fastapi_server: FastMCP
-    ):
+    async def test_template_includes_path_parameter_description(self, fastapi_server: FastMCP):
         """Test that a ResourceTemplate includes path parameter descriptions.
 
         Note: Currently, FastAPI parameter descriptions using Annotated[type, Field(description=...)]
@@ -645,9 +587,7 @@ class TestFastAPIDescriptionPropagation:
             "item_id parameter missing from ResourceTemplate description"
         )
 
-    async def test_template_includes_query_parameter_description(
-        self, fastapi_server: FastMCP
-    ):
+    async def test_template_includes_query_parameter_description(self, fastapi_server: FastMCP):
         """Test that a ResourceTemplate includes query parameter descriptions.
 
         Note: Currently, FastAPI parameter descriptions using Annotated[type, Field(description=...)]
@@ -664,13 +604,9 @@ class TestFastAPIDescriptionPropagation:
         assert "Query Parameters" in description, (
             "Query parameters section missing from ResourceTemplate description"
         )
-        assert "fields" in description, (
-            "fields parameter missing from ResourceTemplate description"
-        )
+        assert "fields" in description, "fields parameter missing from ResourceTemplate description"
 
-    async def test_template_parameter_schema_includes_description(
-        self, fastapi_server: FastMCP
-    ):
+    async def test_template_parameter_schema_includes_description(self, fastapi_server: FastMCP):
         """Test that a ResourceTemplate's parameter schema includes parameter descriptions."""
         templates_dict = await fastapi_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
@@ -695,15 +631,11 @@ class TestFastAPIDescriptionPropagation:
         """Test that a Tool includes the function docstring."""
         tools_dict = await fastapi_server._tool_manager.get_tools()
         tools = list(tools_dict.values())
-        create_tool = next(
-            (t for t in tools if "create_item_items_post" == t.name), None
-        )
+        create_tool = next((t for t in tools if t.name == "create_item_items_post"), None)
 
         assert create_tool is not None, "POST /items tool wasn't created"
         description = create_tool.description or ""
-        assert "FUNCTION_CREATE_DESCRIPTION" in description, (
-            "Function docstring missing from Tool"
-        )
+        assert "FUNCTION_CREATE_DESCRIPTION" in description, "Function docstring missing from Tool"
 
     async def test_tool_parameter_schema_includes_property_description(
         self, fastapi_server: FastMCP
@@ -716,14 +648,10 @@ class TestFastAPIDescriptionPropagation:
         """
         tools_dict = await fastapi_server._tool_manager.get_tools()
         tools = list(tools_dict.values())
-        create_tool = next(
-            (t for t in tools if "create_item_items_post" == t.name), None
-        )
+        create_tool = next((t for t in tools if t.name == "create_item_items_post"), None)
 
         assert create_tool is not None, "POST /items tool wasn't created"
-        assert "properties" in create_tool.parameters, (
-            "Schema properties missing from Tool"
-        )
+        assert "properties" in create_tool.parameters, "Schema properties missing from Tool"
         assert "name" in create_tool.parameters["properties"], (
             "name parameter missing from Tool schema"
         )
@@ -735,9 +663,7 @@ class TestFastAPIDescriptionPropagation:
             resources = await client.list_resources()
             list_resource = next((r for r in resources if "items_get" in r.name), None)
 
-            assert list_resource is not None, (
-                "GET /items resource not accessible via client API"
-            )
+            assert list_resource is not None, "GET /items resource not accessible via client API"
             resource_description = list_resource.description or ""
             assert "FUNCTION_LIST_DESCRIPTION" in resource_description, (
                 "Function docstring missing in Resource from client API"
@@ -747,9 +673,7 @@ class TestFastAPIDescriptionPropagation:
         """Test that ResourceTemplate descriptions are accessible via the client API."""
         async with Client(fastapi_server) as client:
             templates = await client.list_resource_templates()
-            get_template = next(
-                (t for t in templates if "get_item_items" in t.name), None
-            )
+            get_template = next((t for t in templates if "get_item_items" in t.name), None)
 
             assert get_template is not None, (
                 "GET /items/{item_id} template not accessible via client API"
@@ -763,13 +687,9 @@ class TestFastAPIDescriptionPropagation:
         """Test that Tool descriptions are accessible via the client API."""
         async with Client(fastapi_server) as client:
             tools = await client.list_tools()
-            create_tool = next(
-                (t for t in tools if "create_item_items_post" == t.name), None
-            )
+            create_tool = next((t for t in tools if t.name == "create_item_items_post"), None)
 
-            assert create_tool is not None, (
-                "POST /items tool not accessible via client API"
-            )
+            assert create_tool is not None, "POST /items tool not accessible via client API"
             tool_description = create_tool.description or ""
             assert "FUNCTION_CREATE_DESCRIPTION" in tool_description, (
                 "Function docstring missing in Tool from client API"
@@ -779,13 +699,9 @@ class TestFastAPIDescriptionPropagation:
         """Test that Tool parameter schemas are accessible via the client API."""
         async with Client(fastapi_server) as client:
             tools = await client.list_tools()
-            create_tool = next(
-                (t for t in tools if "create_item_items_post" == t.name), None
-            )
+            create_tool = next((t for t in tools if t.name == "create_item_items_post"), None)
 
-            assert create_tool is not None, (
-                "POST /items tool not accessible via client API"
-            )
+            assert create_tool is not None, "POST /items tool not accessible via client API"
             assert "properties" in create_tool.inputSchema, (
                 "Schema properties missing from Tool inputSchema in client API"
             )

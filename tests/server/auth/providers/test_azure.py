@@ -126,9 +126,7 @@ class TestAzureProvider:
             provider._upstream_token_endpoint
             == "https://login.microsoftonline.com/my-tenant-id/oauth2/v2.0/token"
         )
-        assert (
-            provider._upstream_revocation_endpoint is None
-        )  # Azure doesn't support revocation
+        assert provider._upstream_revocation_endpoint is None  # Azure doesn't support revocation
 
     def test_special_tenant_values(self):
         """Test that special tenant values are accepted."""

@@ -7,9 +7,7 @@ from pydantic import Field
 from fastmcp.utilities.types import FastMCPBaseModel
 
 # Type definitions
-HttpMethod = Literal[
-    "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD", "TRACE"
-]
+HttpMethod = Literal["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD", "TRACE"]
 ParameterLocation = Literal["path", "query", "header", "cookie"]
 JsonSchema = dict[str, Any]
 
@@ -30,9 +28,7 @@ class RequestBodyInfo(FastMCPBaseModel):
     """Represents the request body for an HTTP operation in our IR."""
 
     required: bool = False
-    content_schema: dict[str, JsonSchema] = Field(
-        default_factory=dict
-    )  # Key: media type
+    content_schema: dict[str, JsonSchema] = Field(default_factory=dict)  # Key: media type
     description: str | None = None
 
 
@@ -55,9 +51,7 @@ class HTTPRoute(FastMCPBaseModel):
     tags: list[str] = Field(default_factory=list)
     parameters: list[ParameterInfo] = Field(default_factory=list)
     request_body: RequestBodyInfo | None = None
-    responses: dict[str, ResponseInfo] = Field(
-        default_factory=dict
-    )  # Key: status code str
+    responses: dict[str, ResponseInfo] = Field(default_factory=dict)  # Key: status code str
     request_schemas: dict[str, JsonSchema] = Field(
         default_factory=dict
     )  # Store schemas needed for input (parameters/request body)
@@ -68,9 +62,7 @@ class HTTPRoute(FastMCPBaseModel):
     openapi_version: str | None = None
 
     # Pre-calculated fields for performance
-    flat_param_schema: JsonSchema = Field(
-        default_factory=dict
-    )  # Combined schema for MCP tools
+    flat_param_schema: JsonSchema = Field(default_factory=dict)  # Combined schema for MCP tools
     parameter_map: dict[str, dict[str, str]] = Field(
         default_factory=dict
     )  # Maps flat args to locations

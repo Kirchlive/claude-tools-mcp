@@ -29,9 +29,7 @@ class TestAuthProviderBase:
             base_url="https://my-server.com",
         )
 
-    async def test_www_authenticate_header_points_to_base_url(
-        self, basic_remote_provider
-    ):
+    async def test_www_authenticate_header_points_to_base_url(self, basic_remote_provider):
         """Test that WWW-Authenticate header always points to base URL's .well-known.
 
         This test verifies the fix for issue #1685 where the WWW-Authenticate header
@@ -58,10 +56,7 @@ class TestAuthProviderBase:
             metadata_url = match.group(1)
 
             # Should point to base URL, not include /api/v1/mcp
-            assert (
-                metadata_url
-                == "https://my-server.com/.well-known/oauth-protected-resource"
-            )
+            assert metadata_url == "https://my-server.com/.well-known/oauth-protected-resource"
 
     async def test_automatic_resource_url_capture(self, basic_remote_provider):
         """Test that resource URL is automatically captured from MCP path.

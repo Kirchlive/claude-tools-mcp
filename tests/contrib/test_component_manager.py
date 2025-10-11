@@ -147,9 +147,7 @@ class TestComponentManagementRoutes:
         resource.enabled = False
         response = client.post("/resources/data://test_resource/{id}/enable")
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "message": "Enabled resource: data://test_resource/{id}"
-        }
+        assert response.json() == {"message": "Enabled resource: data://test_resource/{id}"}
         assert resource.enabled is True
 
     async def test_disable_template_route(self, client, mcp):
@@ -159,9 +157,7 @@ class TestComponentManagementRoutes:
         resource.enabled = True
         response = client.post("/resources/data://test_resource/{id}/disable")
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "message": "Disabled resource: data://test_resource/{id}"
-        }
+        assert response.json() == {"message": "Disabled resource: data://test_resource/{id}"}
         assert resource.enabled is False
 
     async def test_enable_prompt_route(self, client, mcp):
@@ -222,34 +218,22 @@ class TestComponentManagementRoutes:
 
     async def test_enable_resource_route_on_mounted_server(self, client, mounted_mcp):
         """Test enabling a resource on a mounted server via the parent server's HTTP route."""
-        resource = await mounted_mcp._resource_manager.get_resource(
-            "data://mounted_resource"
-        )
+        resource = await mounted_mcp._resource_manager.get_resource("data://mounted_resource")
         resource.enabled = False
         response = client.post("/resources/data://sub/mounted_resource/enable")
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "message": "Enabled resource: data://sub/mounted_resource"
-        }
-        resource = await mounted_mcp._resource_manager.get_resource(
-            "data://mounted_resource"
-        )
+        assert response.json() == {"message": "Enabled resource: data://sub/mounted_resource"}
+        resource = await mounted_mcp._resource_manager.get_resource("data://mounted_resource")
         assert resource.enabled is True
 
     async def test_disable_resource_route_on_mounted_server(self, client, mounted_mcp):
         """Test disabling a resource on a mounted server via the parent server's HTTP route."""
-        resource = await mounted_mcp._resource_manager.get_resource(
-            "data://mounted_resource"
-        )
+        resource = await mounted_mcp._resource_manager.get_resource("data://mounted_resource")
         resource.enabled = True
         response = client.post("/resources/data://sub/mounted_resource/disable")
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "message": "Disabled resource: data://sub/mounted_resource"
-        }
-        resource = await mounted_mcp._resource_manager.get_resource(
-            "data://mounted_resource"
-        )
+        assert response.json() == {"message": "Disabled resource: data://sub/mounted_resource"}
+        resource = await mounted_mcp._resource_manager.get_resource("data://mounted_resource")
         assert resource.enabled is False
 
     async def test_enable_template_route_on_mounted_server(self, client, mounted_mcp):
@@ -259,9 +243,7 @@ class TestComponentManagementRoutes:
         resource.enabled = False
         response = client.post("/resources/data://sub/mounted_resource/{id}/enable")
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "message": "Enabled resource: data://sub/mounted_resource/{id}"
-        }
+        assert response.json() == {"message": "Enabled resource: data://sub/mounted_resource/{id}"}
         assert resource.enabled is True
 
     async def test_disable_template_route_on_mounted_server(self, client, mounted_mcp):
@@ -271,9 +253,7 @@ class TestComponentManagementRoutes:
         resource.enabled = True
         response = client.post("/resources/data://sub/mounted_resource/{id}/disable")
         assert response.status_code == status.HTTP_200_OK
-        assert response.json() == {
-            "message": "Disabled resource: data://sub/mounted_resource/{id}"
-        }
+        assert response.json() == {"message": "Disabled resource: data://sub/mounted_resource/{id}"}
         assert resource.enabled is False
 
     async def test_enable_prompt_route_on_mounted_server(self, client, mounted_mcp):
@@ -346,9 +326,7 @@ class TestAuthComponentManagementRoutes:
             audience="my-dev-server",
         )
         self.mcp = FastMCP("TestServerWithAuth", auth=self.auth)
-        set_up_component_manager(
-            server=self.mcp, required_scopes=["tool:write", "tool:read"]
-        )
+        set_up_component_manager(server=self.mcp, required_scopes=["tool:write", "tool:read"])
         self.token = key_pair.create_token(
             subject="dev-user",
             issuer="https://dev.example.com",
@@ -575,19 +553,13 @@ class TestComponentManagerWithPath:
         tool = await mcp_with_path._tool_manager.get_tool("test_tool")
         assert tool.enabled is True
 
-    async def test_disable_resource_route_with_path(
-        self, client_with_path, mcp_with_path
-    ):
-        resource = await mcp_with_path._resource_manager.get_resource(
-            "data://test_resource"
-        )
+    async def test_disable_resource_route_with_path(self, client_with_path, mcp_with_path):
+        resource = await mcp_with_path._resource_manager.get_resource("data://test_resource")
         resource.enabled = True
         response = client_with_path.post("/test/resources/data://test_resource/disable")
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == {"message": "Disabled resource: data://test_resource"}
-        resource = await mcp_with_path._resource_manager.get_resource(
-            "data://test_resource"
-        )
+        resource = await mcp_with_path._resource_manager.get_resource("data://test_resource")
         assert resource.enabled is False
 
     async def test_enable_prompt_route_with_path(self, client_with_path, mcp_with_path):

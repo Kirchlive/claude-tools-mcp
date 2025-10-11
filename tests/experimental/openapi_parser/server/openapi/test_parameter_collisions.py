@@ -171,9 +171,7 @@ class TestParameterCollisions:
                 tools = await mcp_client.list_tools()
 
                 # Find the search tool
-                search_tool = next(
-                    tool for tool in tools if tool.name == "search_with_collision"
-                )
+                search_tool = next(tool for tool in tools if tool.name == "search_with_collision")
                 assert search_tool is not None
 
                 # Check that both query and header 'query' parameters are handled

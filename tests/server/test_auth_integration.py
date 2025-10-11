@@ -60,9 +60,7 @@ class MockOAuthProvider(OAuthAuthorizationServerProvider):
         )
         self.auth_codes[code.code] = code
 
-        return construct_redirect_uri(
-            str(params.redirect_uri), code=code.code, state=params.state
-        )
+        return construct_redirect_uri(str(params.redirect_uri), code=code.code, state=params.state)
 
     async def load_authorization_code(
         self, client: OAuthClientInformationFull, authorization_code: str
@@ -352,17 +350,13 @@ class TestAuthEndpoints:
 
         metadata = response.json()
         assert metadata["issuer"] == "https://auth.example.com/"
-        assert (
-            metadata["authorization_endpoint"] == "https://auth.example.com/authorize"
-        )
+        assert metadata["authorization_endpoint"] == "https://auth.example.com/authorize"
         assert metadata["token_endpoint"] == "https://auth.example.com/token"
         assert metadata["registration_endpoint"] == "https://auth.example.com/register"
         assert metadata["revocation_endpoint"] == "https://auth.example.com/revoke"
         assert metadata["response_types_supported"] == ["code"]
         assert metadata["code_challenge_methods_supported"] == ["S256"]
-        assert metadata["token_endpoint_auth_methods_supported"] == [
-            "client_secret_post"
-        ]
+        assert metadata["token_endpoint_auth_methods_supported"] == ["client_secret_post"]
         assert metadata["grant_types_supported"] == [
             "authorization_code",
             "refresh_token",
@@ -381,13 +375,9 @@ class TestAuthEndpoints:
         )
         error_response = response.json()
         assert error_response["error"] == "invalid_request"
-        assert (
-            "error_description" in error_response
-        )  # Contains validation error messages
+        assert "error_description" in error_response  # Contains validation error messages
 
-    async def test_token_invalid_auth_code(
-        self, test_client, registered_client, pkce_challenge
-    ):
+    async def test_token_invalid_auth_code(self, test_client, registered_client, pkce_challenge):
         """Test token endpoint error - authorization code does not exist."""
         # Try to use a non-existent authorization code
         response = await test_client.post(
@@ -407,9 +397,7 @@ class TestAuthEndpoints:
         assert response.status_code == 400
         error_response = response.json()
         assert error_response["error"] == "invalid_grant"
-        assert (
-            "authorization code does not exist" in error_response["error_description"]
-        )
+        assert "authorization code does not exist" in error_response["error_description"]
 
     async def test_token_expired_auth_code(
         self,
@@ -451,9 +439,7 @@ class TestAuthEndpoints:
             assert response.status_code == 400
             error_response = response.json()
             assert error_response["error"] == "invalid_grant"
-            assert (
-                "authorization code has expired" in error_response["error_description"]
-            )
+            assert "authorization code has expired" in error_response["error_description"]
 
     @pytest.mark.parametrize(
         "registered_client",
@@ -489,9 +475,7 @@ class TestAuthEndpoints:
         assert error_response["error"] == "invalid_request"
         assert "redirect_uri did not match" in error_response["error_description"]
 
-    async def test_token_code_verifier_mismatch(
-        self, test_client, registered_client, auth_code
-    ):
+    async def test_token_code_verifier_mismatch(self, test_client, registered_client, auth_code):
         """Test token endpoint error - PKCE code verifier mismatch."""
         # Try to use the code with an incorrect code verifier
         response = await test_client.post(
@@ -662,9 +646,7 @@ class TestAuthEndpoints:
         assert error_data["error"] == "invalid_client_metadata"
         assert error_data["error_description"] == "redirect_uris: Field required"
 
-    async def test_client_registration_invalid_uri(
-        self, test_client: httpx.AsyncClient
-    ):
+    async def test_client_registration_invalid_uri(self, test_client: httpx.AsyncClient):
         """Test client registration with invalid URIs."""
         # Invalid redirect_uri format
         client_metadata = {
@@ -684,9 +666,7 @@ class TestAuthEndpoints:
             "redirect_uris.0: Input should be a valid URL, relative URL without a base"
         )
 
-    async def test_client_registration_empty_redirect_uris(
-        self, test_client: httpx.AsyncClient
-    ):
+    async def test_client_registration_empty_redirect_uris(self, test_client: httpx.AsyncClient):
         """Test client registration with empty redirect_uris array."""
         client_metadata = {
             "redirect_uris": [],  # Empty array
@@ -857,10 +837,7 @@ class TestAuthEndpoints:
 
         # Verify that the token was revoked
         assert (
-            await mock_oauth_provider.load_access_token(
-                new_token_response["access_token"]
-            )
-            is None
+            await mock_oauth_provider.load_access_token(new_token_response["access_token"]) is None
         )
 
     async def test_revoke_invalid_token(self, test_client, registered_client):
@@ -891,9 +868,7 @@ class TestAuthEndpoints:
         assert error_response["error"] == "invalid_request"
         assert "token_type_hint" in error_response["error_description"]
 
-    async def test_client_registration_disallowed_scopes(
-        self, test_client: httpx.AsyncClient
-    ):
+    async def test_client_registration_disallowed_scopes(self, test_client: httpx.AsyncClient):
         """Test client registration with scopes that are not allowed."""
         client_metadata = {
             "redirect_uris": ["https://client.example.com/callback"],
@@ -932,17 +907,13 @@ class TestAuthEndpoints:
         assert client_info["scope"] == "read write"
 
         # Retrieve the client from the store to verify default scopes
-        registered_client = await mock_oauth_provider.get_client(
-            client_info["client_id"]
-        )
+        registered_client = await mock_oauth_provider.get_client(client_info["client_id"])
         assert registered_client is not None
 
         # Check that default scopes were applied
         assert registered_client.scope == "read write"
 
-    async def test_client_registration_invalid_grant_type(
-        self, test_client: httpx.AsyncClient
-    ):
+    async def test_client_registration_invalid_grant_type(self, test_client: httpx.AsyncClient):
         client_metadata = {
             "redirect_uris": ["https://client.example.com/callback"],
             "client_name": "Test Client",

@@ -77,9 +77,7 @@ async def process_common_args(
     # Extract file and server_object from the source
     # The FileSystemSource handles parsing path:object syntax
     file = Path(config.source.path).resolve()
-    server_object = (
-        config.source.entrypoint if hasattr(config.source, "entrypoint") else None
-    )
+    server_object = config.source.entrypoint if hasattr(config.source, "entrypoint") else None
 
     logger.debug(
         "Installing server",
@@ -127,9 +125,7 @@ async def process_common_args(
         # Load from .env file if specified
         if env_file:
             try:
-                env_dict |= {
-                    k: v for k, v in dotenv_values(env_file).items() if v is not None
-                }
+                env_dict |= {k: v for k, v in dotenv_values(env_file).items() if v is not None}
             except Exception as e:
                 print(f"[red]Failed to load .env file: {e}[/red]")
                 sys.exit(1)

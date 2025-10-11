@@ -58,9 +58,7 @@ def fastmcp_server():
             return "No name provided."
 
     @mcp.tool
-    async def log(
-        message: str, level: LoggingLevel, logger: str, context: Context
-    ) -> None:
+    async def log(message: str, level: LoggingLevel, logger: str, context: Context) -> None:
         await context.log(message=message, level=level, logger_name=logger)
 
     @mcp.tool
@@ -148,9 +146,7 @@ class TestProxyClient:
             assert params.systemPrompt == "You love FastMCP"
             assert params.temperature == 0.5
             assert params.maxTokens == 100
-            assert params.modelPreferences == ModelPreferences(
-                hints=[ModelHint(name="gpt-4o")]
-            )
+            assert params.modelPreferences == ModelPreferences(hints=[ModelHint(name="gpt-4o")])
             return ""
 
         async with Client(proxy_server, sampling_handler=sampling_handler) as client:
@@ -162,9 +158,7 @@ class TestProxyClient:
         """
         Test that the proxy client correctly forwards the `sampling` response.
         """
-        async with Client(
-            proxy_server, sampling_handler=lambda *args: "I love FastMCP"
-        ) as client:
+        async with Client(proxy_server, sampling_handler=lambda *args: "I love FastMCP") as client:
             result = await client.call_tool("sampling", {})
             assert result.data == "I love FastMCP"
 
@@ -174,9 +168,7 @@ class TestProxyClient:
         """
         elicitation_handler_called = False
 
-        async def elicitation_handler(
-            message, response_type, params: ElicitRequestParams, ctx
-        ):
+        async def elicitation_handler(message, response_type, params: ElicitRequestParams, ctx):
             nonlocal elicitation_handler_called
             elicitation_handler_called = True
             assert message == "What is your name?"
@@ -189,9 +181,7 @@ class TestProxyClient:
             }
             return ElicitResult(action="accept", content=response_type(name="Alice"))
 
-        async with Client(
-            proxy_server, elicitation_handler=elicitation_handler
-        ) as client:
+        async with Client(proxy_server, elicitation_handler=elicitation_handler) as client:
             await client.call_tool("elicit", {})
 
         assert elicitation_handler_called
@@ -201,9 +191,7 @@ class TestProxyClient:
         Test that the proxy client correctly forwards the `elicit` accept response.
         """
 
-        async def elicitation_handler(
-            message, response_type, params: ElicitRequestParams, ctx
-        ):
+        async def elicitation_handler(message, response_type, params: ElicitRequestParams, ctx):
             return ElicitResult(action="accept", content=response_type(name="Alice"))
 
         async with Client(
@@ -218,14 +206,10 @@ class TestProxyClient:
         Test that the proxy client correctly forwards the `elicit` decline response.
         """
 
-        async def elicitation_handler(
-            message, response_type, params: ElicitRequestParams, ctx
-        ):
+        async def elicitation_handler(message, response_type, params: ElicitRequestParams, ctx):
             return ElicitResult(action="decline")
 
-        async with Client(
-            proxy_server, elicitation_handler=elicitation_handler
-        ) as client:
+        async with Client(proxy_server, elicitation_handler=elicitation_handler) as client:
             result = await client.call_tool("elicit", {})
             assert result.data == "No name provided."
 
@@ -264,9 +248,7 @@ class TestProxyClient:
         async def progress_handler(
             progress: float, total: float | None, message: str | None
         ) -> None:
-            PROGRESS_MESSAGES.append(
-                dict(progress=progress, total=total, message=message)
-            )
+            PROGRESS_MESSAGES.append(dict(progress=progress, total=total, message=message))
 
         async with Client(proxy_server, progress_handler=progress_handler) as client:
             await client.call_tool("report_progress", {})
@@ -358,9 +340,7 @@ class TestProxyClient:
                     default=False, description="Send immediately or save as draft"
                 )
 
-            result = await context.elicit(
-                "Please provide input:", response_type=TestModel
-            )
+            result = await context.elicit("Please provide input:", response_type=TestModel)
 
             if result.action == "accept":
                 return f"Content: {result.data.content}, Acknowledge: {result.data.acknowledge}"  # type: ignore[attr-defined]
@@ -383,9 +363,7 @@ class TestProxyClient:
 
             return {"content": "Test content", "acknowledge": True}
 
-        async with Client(
-            proxy_server, elicitation_handler=elicitation_handler
-        ) as client:
+        async with Client(proxy_server, elicitation_handler=elicitation_handler) as client:
             result = await client.call_tool("elicit_with_defaults", {})
             assert result.data == "Content: Test content, Acknowledge: True"
 

@@ -10,11 +10,11 @@ This implementation is based on:
 """
 
 from collections.abc import Sequence
+from typing import Self
 
 import httpx
 from key_value.aio.protocols import AsyncKeyValue
 from pydantic import AnyHttpUrl, BaseModel, model_validator
-from typing_extensions import Self
 
 from fastmcp.server.auth import TokenVerifier
 from fastmcp.server.auth.oauth_proxy import OAuthProxy
@@ -97,9 +97,7 @@ class OIDCConfiguration(BaseModel):
 
     introspection_endpoint: AnyHttpUrl | str | None = None
     introspection_endpoint_auth_methods_supported: Sequence[str] | None = None
-    introspection_endpoint_auth_signing_alg_values_supported: Sequence[str] | None = (
-        None
-    )
+    introspection_endpoint_auth_signing_alg_values_supported: Sequence[str] | None = None
 
     code_challenge_methods_supported: Sequence[str] | None = None
 
@@ -163,9 +161,7 @@ class OIDCConfiguration(BaseModel):
 
             return cls.model_validate(config_data)
         except Exception:
-            logger.exception(
-                f"Unable to get OIDC configuration for config url: {config_url}"
-            )
+            logger.exception(f"Unable to get OIDC configuration for config url: {config_url}")
             raise
 
 
@@ -256,13 +252,8 @@ class OIDCProxy(OAuthProxy):
         if isinstance(config_url, str):
             config_url = AnyHttpUrl(config_url)
 
-        self.oidc_config = self.get_oidc_configuration(
-            config_url, strict, timeout_seconds
-        )
-        if (
-            not self.oidc_config.authorization_endpoint
-            or not self.oidc_config.token_endpoint
-        ):
+        self.oidc_config = self.get_oidc_configuration(config_url, strict, timeout_seconds)
+        if not self.oidc_config.authorization_endpoint or not self.oidc_config.token_endpoint:
             logger.debug(f"Invalid OIDC Configuration: {self.oidc_config}")
             raise ValueError("Missing required OIDC endpoints")
 
@@ -280,9 +271,7 @@ class OIDCProxy(OAuthProxy):
         )
 
         init_kwargs = {
-            "upstream_authorization_endpoint": str(
-                self.oidc_config.authorization_endpoint
-            ),
+            "upstream_authorization_endpoint": str(self.oidc_config.authorization_endpoint),
             "upstream_token_endpoint": str(self.oidc_config.token_endpoint),
             "upstream_client_id": client_id,
             "upstream_client_secret": client_secret,

@@ -60,9 +60,7 @@ class TestVersionCommand:
 
     @patch("fastmcp.cli.cli.pyperclip.copy")
     @patch("fastmcp.cli.cli.console")
-    def test_version_command_copy_functionality(
-        self, mock_console, mock_pyperclip_copy
-    ):
+    def test_version_command_copy_functionality(self, mock_console, mock_pyperclip_copy):
         """Test that the version command copies to clipboard when --copy is used."""
         command, bound, _ = app.parse_args(["version", "--copy"])
         command(**bound.arguments)

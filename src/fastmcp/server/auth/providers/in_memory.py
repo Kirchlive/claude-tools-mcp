@@ -55,12 +55,8 @@ class InMemoryOAuthProvider(OAuthProvider):
         self.refresh_tokens: dict[str, RefreshToken] = {}
 
         # For revoking associated tokens
-        self._access_to_refresh_map: dict[
-            str, str
-        ] = {}  # access_token_str -> refresh_token_str
-        self._refresh_to_access_map: dict[
-            str, str
-        ] = {}  # refresh_token_str -> access_token_str
+        self._access_to_refresh_map: dict[str, str] = {}  # access_token_str -> refresh_token_str
+        self._refresh_to_access_map: dict[str, str] = {}  # refresh_token_str -> access_token_str
 
     async def get_client(self, client_id: str) -> OAuthClientInformationFull | None:
         return self.clients.get(client_id)
@@ -96,10 +92,10 @@ class InMemoryOAuthProvider(OAuthProvider):
                 # or if params.redirect_uri is None and client has a default.
                 # However, the AuthorizationHandler handles the primary validation.
                 pass  # Let's assume AuthorizationHandler did its job.
-        except Exception:  # Replace with specific validation error if client.validate_redirect_uri existed
-            raise AuthorizeError(
-                error="invalid_request", error_description="Invalid redirect_uri."
-            )
+        except (
+            Exception
+        ):  # Replace with specific validation error if client.validate_redirect_uri existed
+            raise AuthorizeError(error="invalid_request", error_description="Invalid redirect_uri.")
 
         auth_code_value = f"test_auth_code_{secrets.token_hex(16)}"
         expires_at = time.time() + DEFAULT_AUTH_CODE_EXPIRY_SECONDS
@@ -147,9 +143,7 @@ class InMemoryOAuthProvider(OAuthProvider):
         # We might want to re-verify or simply trust it's valid.
 
         if authorization_code.code not in self.auth_codes:
-            raise TokenError(
-                "invalid_grant", "Authorization code not found or already used."
-            )
+            raise TokenError("invalid_grant", "Authorization code not found or already used.")
 
         # Consume the auth code
         del self.auth_codes[authorization_code.code]
@@ -162,9 +156,7 @@ class InMemoryOAuthProvider(OAuthProvider):
         # Refresh token expiry
         refresh_token_expires_at = None
         if DEFAULT_REFRESH_TOKEN_EXPIRY_SECONDS is not None:
-            refresh_token_expires_at = int(
-                time.time() + DEFAULT_REFRESH_TOKEN_EXPIRY_SECONDS
-            )
+            refresh_token_expires_at = int(time.time() + DEFAULT_REFRESH_TOKEN_EXPIRY_SECONDS)
 
         self.access_tokens[access_token_value] = AccessToken(
             token=access_token_value,
@@ -198,9 +190,7 @@ class InMemoryOAuthProvider(OAuthProvider):
             if token_obj.client_id != client.client_id:
                 return None  # Belongs to different client
             if token_obj.expires_at is not None and token_obj.expires_at < time.time():
-                self._revoke_internal(
-                    refresh_token_str=token_obj.token
-                )  # Clean up expired
+                self._revoke_internal(refresh_token_str=token_obj.token)  # Clean up expired
                 return None
             return token_obj
         return None
@@ -232,9 +222,7 @@ class InMemoryOAuthProvider(OAuthProvider):
         # Refresh token expiry
         refresh_token_expires_at = None
         if DEFAULT_REFRESH_TOKEN_EXPIRY_SECONDS is not None:
-            refresh_token_expires_at = int(
-                time.time() + DEFAULT_REFRESH_TOKEN_EXPIRY_SECONDS
-            )
+            refresh_token_expires_at = int(time.time() + DEFAULT_REFRESH_TOKEN_EXPIRY_SECONDS)
 
         self.access_tokens[new_access_token_value] = AccessToken(
             token=new_access_token_value,
@@ -264,9 +252,7 @@ class InMemoryOAuthProvider(OAuthProvider):
         token_obj = self.access_tokens.get(token)
         if token_obj:
             if token_obj.expires_at is not None and token_obj.expires_at < time.time():
-                self._revoke_internal(
-                    access_token_str=token_obj.token
-                )  # Clean up expired
+                self._revoke_internal(access_token_str=token_obj.token)  # Clean up expired
                 return None
             return token_obj
         return None
@@ -322,10 +308,7 @@ class InMemoryOAuthProvider(OAuthProvider):
         # Clean up any dangling references if one part of the pair was already gone
         if removed_access_token and removed_access_token in self._access_to_refresh_map:
             del self._access_to_refresh_map[removed_access_token]
-        if (
-            removed_refresh_token
-            and removed_refresh_token in self._refresh_to_access_map
-        ):
+        if removed_refresh_token and removed_refresh_token in self._refresh_to_access_map:
             del self._refresh_to_access_map[removed_refresh_token]
 
     async def revoke_token(

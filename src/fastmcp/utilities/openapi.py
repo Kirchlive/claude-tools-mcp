@@ -31,9 +31,7 @@ logger = get_logger(__name__)
 # --- Intermediate Representation (IR) Definition ---
 # (IR models remain the same)
 
-HttpMethod = Literal[
-    "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD", "TRACE"
-]
+HttpMethod = Literal["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD", "TRACE"]
 ParameterLocation = Literal["path", "query", "header", "cookie"]
 JsonSchema = dict[str, Any]
 
@@ -88,9 +86,7 @@ def format_array_parameter(
             return str_value
 
 
-def format_deep_object_parameter(
-    param_value: dict, parameter_name: str
-) -> dict[str, str]:
+def format_deep_object_parameter(param_value: dict, parameter_name: str) -> dict[str, str]:
     """
     Format a dictionary parameter for deepObject style serialization.
 
@@ -137,9 +133,7 @@ class RequestBodyInfo(FastMCPBaseModel):
     """Represents the request body for an HTTP operation in our IR."""
 
     required: bool = False
-    content_schema: dict[str, JsonSchema] = Field(
-        default_factory=dict
-    )  # Key: media type
+    content_schema: dict[str, JsonSchema] = Field(default_factory=dict)  # Key: media type
     description: str | None = None
 
 
@@ -162,9 +156,7 @@ class HTTPRoute(FastMCPBaseModel):
     tags: list[str] = Field(default_factory=list)
     parameters: list[ParameterInfo] = Field(default_factory=list)
     request_body: RequestBodyInfo | None = None
-    responses: dict[str, ResponseInfo] = Field(
-        default_factory=dict
-    )  # Key: status code str
+    responses: dict[str, ResponseInfo] = Field(default_factory=dict)  # Key: status code str
     schema_definitions: dict[str, JsonSchema] = Field(
         default_factory=dict
     )  # Store component schemas
@@ -212,9 +204,7 @@ def parse_openapi_to_http_routes(openapi_dict: dict[str, Any]) -> list[HTTPRoute
         if openapi_version.startswith("3.0"):
             # Use OpenAPI 3.0 models
             openapi_30 = OpenAPI_30.model_validate(openapi_dict)
-            logger.debug(
-                f"Successfully parsed OpenAPI 3.0 schema version: {openapi_30.openapi}"
-            )
+            logger.debug(f"Successfully parsed OpenAPI 3.0 schema version: {openapi_30.openapi}")
             parser = OpenAPIParser(
                 openapi_30,
                 Reference_30,
@@ -230,9 +220,7 @@ def parse_openapi_to_http_routes(openapi_dict: dict[str, Any]) -> list[HTTPRoute
         else:
             # Default to OpenAPI 3.1 models
             openapi_31 = OpenAPI.model_validate(openapi_dict)
-            logger.debug(
-                f"Successfully parsed OpenAPI 3.1 schema version: {openapi_31.openapi}"
-            )
+            logger.debug(f"Successfully parsed OpenAPI 3.1 schema version: {openapi_31.openapi}")
             parser = OpenAPIParser(
                 openapi_31,
                 Reference,
@@ -302,9 +290,7 @@ class OpenAPIParser(
             ref_str = item.ref
             try:
                 if not ref_str.startswith("#/"):
-                    raise ValueError(
-                        f"External or non-local reference not supported: {ref_str}"
-                    )
+                    raise ValueError(f"External or non-local reference not supported: {ref_str}")
 
                 parts = ref_str.strip("#/").split("/")
                 target = self.openapi
@@ -321,7 +307,7 @@ class OpenAPIParser(
                         else:
                             # Special handling for components
                             if part == "components" and hasattr(target, "components"):
-                                target = getattr(target, "components")
+                                target = target.components
                             elif hasattr(target, part):  # Fallback check
                                 target = getattr(target, part, None)
                             else:
@@ -329,14 +315,10 @@ class OpenAPIParser(
                     elif isinstance(target, dict):
                         target = target.get(part)
                     else:
-                        raise ValueError(
-                            f"Cannot traverse part '{part}' in reference '{ref_str}'"
-                        )
+                        raise ValueError(f"Cannot traverse part '{part}' in reference '{ref_str}'")
 
                     if target is None:
-                        raise ValueError(
-                            f"Reference part '{part}' not found in path '{ref_str}'"
-                        )
+                        raise ValueError(f"Reference part '{part}' not found in path '{ref_str}'")
 
                 # Handle nested references
                 if isinstance(target, self.reference_cls):
@@ -355,9 +337,7 @@ class OpenAPIParser(
 
             if isinstance(resolved_schema, (self.schema_cls)):
                 # Convert schema to dictionary
-                result = resolved_schema.model_dump(
-                    mode="json", by_alias=True, exclude_none=True
-                )
+                result = resolved_schema.model_dump(mode="json", by_alias=True, exclude_none=True)
             elif isinstance(resolved_schema, dict):
                 result = resolved_schema
             else:
@@ -384,9 +364,7 @@ class OpenAPIParser(
     ) -> list[ParameterInfo]:
         """Extract and resolve parameters from operation and path item."""
         extracted_params: list[ParameterInfo] = []
-        seen_params: dict[
-            tuple[str, str], bool
-        ] = {}  # Use tuple of (name, location) as key
+        seen_params: dict[tuple[str, str], bool] = {}  # Use tuple of (name, location) as key
         all_params = (operation_params or []) + (path_item_params or [])
 
         for param_or_ref in all_params:
@@ -404,9 +382,7 @@ class OpenAPIParser(
                 # Handle enum or string parameter locations
                 from enum import Enum
 
-                param_in_str = (
-                    param_in.value if isinstance(param_in, Enum) else param_in
-                )
+                param_in_str = param_in.value if isinstance(param_in, Enum) else param_in
                 param_location = self._convert_to_parameter_location(param_in_str)
                 param_schema_obj = parameter.param_schema  # Both use param_schema
 
@@ -467,12 +443,8 @@ class OpenAPIParser(
                 )
                 extracted_params.append(param_info)
             except Exception as e:
-                param_name = getattr(
-                    param_or_ref, "name", getattr(param_or_ref, "ref", "unknown")
-                )
-                logger.error(
-                    f"Failed to extract parameter '{param_name}': {e}", exc_info=False
-                )
+                param_name = getattr(param_or_ref, "name", getattr(param_or_ref, "ref", "unknown"))
+                logger.error(f"Failed to extract parameter '{param_name}': {e}", exc_info=False)
 
         return extracted_params
 
@@ -508,14 +480,10 @@ class OpenAPIParser(
                             schema_dict = self._extract_schema_as_dict(
                                 media_type_obj.media_type_schema
                             )
-                            request_body_info.content_schema[media_type_str] = (
-                                schema_dict
-                            )
+                            request_body_info.content_schema[media_type_str] = schema_dict
                         except ValueError as e:
                             # Re-raise ValueError for external reference errors
-                            if "External or non-local reference not supported" in str(
-                                e
-                            ):
+                            if "External or non-local reference not supported" in str(e):
                                 raise
                             logger.error(
                                 f"Failed to extract schema for media type '{media_type_str}': {e}"
@@ -531,15 +499,11 @@ class OpenAPIParser(
             if "External or non-local reference not supported" in str(e):
                 raise
             ref_name = getattr(request_body_or_ref, "ref", "unknown")
-            logger.error(
-                f"Failed to extract request body '{ref_name}': {e}", exc_info=False
-            )
+            logger.error(f"Failed to extract request body '{ref_name}': {e}", exc_info=False)
             return None
         except Exception as e:
             ref_name = getattr(request_body_or_ref, "ref", "unknown")
-            logger.error(
-                f"Failed to extract request body '{ref_name}': {e}", exc_info=False
-            )
+            logger.error(f"Failed to extract request body '{ref_name}': {e}", exc_info=False)
             return None
 
     def _extract_responses(
@@ -580,10 +544,7 @@ class OpenAPIParser(
                                 resp_info.content_schema[media_type_str] = schema_dict
                             except ValueError as e:
                                 # Re-raise ValueError for external reference errors
-                                if (
-                                    "External or non-local reference not supported"
-                                    in str(e)
-                                ):
+                                if "External or non-local reference not supported" in str(e):
                                     raise
                                 logger.error(
                                     f"Failed to extract schema for media type '{media_type_str}' "
@@ -633,17 +594,11 @@ class OpenAPIParser(
                     try:
                         if isinstance(schema, self.reference_cls):
                             resolved_schema = self._resolve_ref(schema)
-                            schema_definitions[name] = self._extract_schema_as_dict(
-                                resolved_schema
-                            )
+                            schema_definitions[name] = self._extract_schema_as_dict(resolved_schema)
                         else:
-                            schema_definitions[name] = self._extract_schema_as_dict(
-                                schema
-                            )
+                            schema_definitions[name] = self._extract_schema_as_dict(schema)
                     except Exception as e:
-                        logger.warning(
-                            f"Failed to extract schema definition '{name}': {e}"
-                        )
+                        logger.warning(f"Failed to extract schema definition '{name}': {e}")
 
         # Process paths and operations
         for path_str, path_item_obj in self.openapi.paths.items():
@@ -654,9 +609,7 @@ class OpenAPIParser(
                 continue
 
             path_level_params = (
-                path_item_obj.parameters
-                if hasattr(path_item_obj, "parameters")
-                else None
+                path_item_obj.parameters if hasattr(path_item_obj, "parameters") else None
             )
 
             # Get HTTP methods from the path item class fields
@@ -686,16 +639,12 @@ class OpenAPIParser(
                             getattr(operation, "requestBody", None)
                         )
 
-                        responses = self._extract_responses(
-                            getattr(operation, "responses", None)
-                        )
+                        responses = self._extract_responses(getattr(operation, "responses", None))
 
                         extensions = {}
                         if hasattr(operation, "model_extra") and operation.model_extra:
                             extensions = {
-                                k: v
-                                for k, v in operation.model_extra.items()
-                                if k.startswith("x-")
+                                k: v for k, v in operation.model_extra.items() if k.startswith("x-")
                             }
 
                         route = HTTPRoute(
@@ -713,14 +662,10 @@ class OpenAPIParser(
                             openapi_version=self.openapi_version,
                         )
                         routes.append(route)
-                        logger.debug(
-                            f"Successfully extracted route: {method_upper} {path_str}"
-                        )
+                        logger.debug(f"Successfully extracted route: {method_upper} {path_str}")
                     except ValueError as op_error:
                         # Re-raise ValueError for external reference errors
-                        if "External or non-local reference not supported" in str(
-                            op_error
-                        ):
+                        if "External or non-local reference not supported" in str(op_error):
                             raise
                         op_id = getattr(operation, "operationId", "unknown")
                         logger.error(
@@ -813,11 +758,7 @@ def generate_example_from_schema(schema: JsonSchema | None) -> Any:
     if "enum" in schema and isinstance(schema["enum"], list) and schema["enum"]:
         return schema["enum"][0]
     # Use first example if provided
-    if (
-        "examples" in schema
-        and isinstance(schema["examples"], list)
-        and schema["examples"]
-    ):
+    if "examples" in schema and isinstance(schema["examples"], list) and schema["examples"]:
         return schema["examples"][0]
     if "example" in schema:
         return schema["example"]
@@ -830,20 +771,14 @@ def generate_example_from_schema(schema: JsonSchema | None) -> Any:
         if isinstance(properties, dict):
             # Generate example for first few properties or required ones? Limit complexity.
             required_props = set(schema.get("required", []))
-            props_to_include = list(properties.keys())[
-                :3
-            ]  # Limit to first 3 for brevity
+            props_to_include = list(properties.keys())[:3]  # Limit to first 3 for brevity
             for prop_name in props_to_include:
                 if prop_name in properties:
-                    result[prop_name] = generate_example_from_schema(
-                        properties[prop_name]
-                    )
+                    result[prop_name] = generate_example_from_schema(properties[prop_name])
             # Ensure required props are present if possible
             for req_prop in required_props:
                 if req_prop not in result and req_prop in properties:
-                    result[req_prop] = generate_example_from_schema(
-                        properties[req_prop]
-                    )
+                    result[req_prop] = generate_example_from_schema(properties[req_prop])
         return result if result else {"key": "value"}  # Basic object if no props
 
     elif schema_type == "array":
@@ -892,9 +827,7 @@ def format_json_for_description(data: Any, indent: int = 2) -> str:
 
 def format_description_with_responses(
     base_description: str,
-    responses: dict[
-        str, Any
-    ],  # Changed from specific ResponseInfo type to avoid circular imports
+    responses: dict[str, Any],  # Changed from specific ResponseInfo type to avoid circular imports
     parameters: list[ParameterInfo] | None = None,  # Add parameters parameter
     request_body: RequestBodyInfo | None = None,  # Add request_body parameter
 ) -> str:
@@ -957,10 +890,7 @@ def format_description_with_responses(
                 if isinstance(schema, dict) and "properties" in schema:
                     desc_parts.append("\n\n**Request Properties:**")
                     for prop_name, prop_schema in schema["properties"].items():
-                        if (
-                            isinstance(prop_schema, dict)
-                            and "description" in prop_schema
-                        ):
+                        if isinstance(prop_schema, dict) and "description" in prop_schema:
                             required = prop_name in schema.get("required", [])
                             req_mark = " (Required)" if required else ""
                             desc_parts.append(
@@ -1007,14 +937,9 @@ def format_description_with_responses(
                         # Handle array responses
                         if schema.get("type") == "array" and "items" in schema:
                             items_schema = schema["items"]
-                            if (
-                                isinstance(items_schema, dict)
-                                and "properties" in items_schema
-                            ):
+                            if isinstance(items_schema, dict) and "properties" in items_schema:
                                 desc_parts.append("\n  - **Response Item Properties:**")
-                                for prop_name, prop_schema in items_schema[
-                                    "properties"
-                                ].items():
+                                for prop_name, prop_schema in items_schema["properties"].items():
                                     if (
                                         isinstance(prop_schema, dict)
                                         and "description" in prop_schema
@@ -1026,10 +951,7 @@ def format_description_with_responses(
                         elif "properties" in schema:
                             desc_parts.append("\n  - **Response Properties:**")
                             for prop_name, prop_schema in schema["properties"].items():
-                                if (
-                                    isinstance(prop_schema, dict)
-                                    and "description" in prop_schema
-                                ):
+                                if isinstance(prop_schema, dict) and "description" in prop_schema:
                                     desc_parts.append(
                                         f"\n    - **{prop_name}**: {prop_schema['description']}"
                                     )
@@ -1039,16 +961,12 @@ def format_description_with_responses(
                         example = generate_example_from_schema(schema)
                         if example != "unknown_type" and example is not None:
                             desc_parts.append("\n  - **Example:**")
-                            desc_parts.append(
-                                format_json_for_description(example, indent=2)
-                            )
+                            desc_parts.append(format_json_for_description(example, indent=2))
 
     return "\n".join(desc_parts)
 
 
-def _replace_ref_with_defs(
-    info: dict[str, Any], description: str | None = None
-) -> dict[str, Any]:
+def _replace_ref_with_defs(info: dict[str, Any], description: str | None = None) -> dict[str, Any]:
     """
     Replace openapi $ref with jsonschema $defs
 
@@ -1203,12 +1121,7 @@ def _handle_nullable_fields(schema: dict[str, Any] | Any) -> dict[str, Any] | An
     has_root_nullable_true = (
         has_root_nullable_field
         and schema["nullable"]
-        and (
-            "type" in schema
-            or "oneOf" in schema
-            or "anyOf" in schema
-            or "allOf" in schema
-        )
+        and ("type" in schema or "oneOf" in schema or "anyOf" in schema or "allOf" in schema)
     )
 
     has_property_nullable_field = False
@@ -1298,9 +1211,7 @@ def _combine_schemas(route: HTTPRoute) -> dict[str, Any]:
                 required.append(suffixed_name)
 
             # Add location info to description
-            param_schema = _replace_ref_with_defs(
-                param.schema_.copy(), param.description
-            )
+            param_schema = _replace_ref_with_defs(param.schema_.copy(), param.description)
             original_desc = param_schema.get("description", "")
             location_desc = f"({param.location.capitalize()} parameter)"
             if original_desc:
@@ -1316,9 +1227,7 @@ def _combine_schemas(route: HTTPRoute) -> dict[str, Any]:
             # No collision, use original name
             if param.required:
                 required.append(param.name)
-            param_schema = _replace_ref_with_defs(
-                param.schema_.copy(), param.description
-            )
+            param_schema = _replace_ref_with_defs(param.schema_.copy(), param.description)
 
             # Don't make optional parameters nullable - they can simply be omitted
             # The OpenAPI specification doesn't require optional parameters to accept null values
@@ -1478,9 +1387,7 @@ def extract_output_schema_from_responses(
     if schema is None and response_info.content_schema:
         first_content_type = next(iter(response_info.content_schema))
         schema = response_info.content_schema[first_content_type]
-        logger.debug(
-            f"Using non-JSON content type for output schema: {first_content_type}"
-        )
+        logger.debug(f"Using non-JSON content type for output schema: {first_content_type}")
 
     if not schema or not isinstance(schema, dict):
         return None

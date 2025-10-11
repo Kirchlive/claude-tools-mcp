@@ -124,9 +124,7 @@ class RouteMap:
     )
     mcp_tags: set[str] = field(
         default_factory=set,
-        metadata={
-            "description": "A set of tags to apply to the generated FastMCP component."
-        },
+        metadata={"description": "A set of tags to apply to the generated FastMCP component."},
     )
 
     def __post_init__(self):
@@ -257,7 +255,9 @@ class OpenAPITool(Tool):
 
     def __repr__(self) -> str:
         """Custom representation to prevent recursion errors when printing."""
-        return f"OpenAPITool(name={self.name!r}, method={self._route.method}, path={self._route.path})"
+        return (
+            f"OpenAPITool(name={self.name!r}, method={self._route.method}, path={self._route.path})"
+        )
 
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
         """Execute the HTTP request based on the route configuration."""
@@ -294,19 +294,14 @@ class OpenAPITool(Tool):
             if p.location == "path":
                 # Try suffixed name first, then original name
                 suffixed_name = f"{p.name}__{p.location}"
-                if (
-                    suffixed_name in arguments
-                    and arguments.get(suffixed_name) is not None
-                ):
+                if suffixed_name in arguments and arguments.get(suffixed_name) is not None:
                     path_params[p.name] = arguments[suffixed_name]
                 elif p.name in arguments and arguments.get(p.name) is not None:
                     path_params[p.name] = arguments[p.name]
 
         # Ensure all path parameters are provided
         required_path_params = {
-            p.name
-            for p in self._route.parameters
-            if p.location == "path" and p.required
+            p.name for p in self._route.parameters if p.location == "path" and p.required
         }
         missing_params = required_path_params - path_params.keys()
         if missing_params:
@@ -315,9 +310,7 @@ class OpenAPITool(Tool):
         for param_name, param_value in path_params.items():
             # Handle array path parameters with style 'simple' (comma-separated)
             # In OpenAPI, 'simple' is the default style for path parameters
-            param_info = next(
-                (p for p in self._route.parameters if p.name == param_name), None
-            )
+            param_info = next((p for p in self._route.parameters if p.name == param_name), None)
 
             if param_info and isinstance(param_value, list):
                 # Check if schema indicates an array type
@@ -349,10 +342,7 @@ class OpenAPITool(Tool):
                     suffixed_name in arguments
                     and suffixed_value is not None
                     and suffixed_value != ""
-                    and not (
-                        isinstance(suffixed_value, list | dict)
-                        and len(suffixed_value) == 0
-                    )
+                    and not (isinstance(suffixed_value, list | dict) and len(suffixed_value) == 0)
                 ):
                     param_value = arguments[suffixed_name]
                 else:
@@ -361,17 +351,13 @@ class OpenAPITool(Tool):
                         p.name in arguments
                         and name_value is not None
                         and name_value != ""
-                        and not (
-                            isinstance(name_value, list | dict) and len(name_value) == 0
-                        )
+                        and not (isinstance(name_value, list | dict) and len(name_value) == 0)
                     ):
                         param_value = arguments[p.name]
 
                 if param_value is not None:
                     # Handle different parameter styles and types
-                    param_style = (
-                        p.style or "form"
-                    )  # Default style for query parameters is "form"
+                    param_style = p.style or "form"  # Default style for query parameters is "form"
                     param_explode = (
                         p.explode if p.explode is not None else True
                     )  # Default explode for query is True
@@ -385,9 +371,7 @@ class OpenAPITool(Tool):
                         if param_explode:
                             # deepObject with explode=true: object properties become separate parameters
                             # e.g., target[id]=123&target[type]=user
-                            deep_obj_params = format_deep_object_parameter(
-                                param_value, p.name
-                            )
+                            deep_obj_params = format_deep_object_parameter(param_value, p.name)
                             query_params.update(deep_obj_params)
                         else:
                             # deepObject with explode=false is not commonly used, fallback to JSON
@@ -427,10 +411,7 @@ class OpenAPITool(Tool):
                 suffixed_name = f"{p.name}__{p.location}"
                 param_value = None
 
-                if (
-                    suffixed_name in arguments
-                    and arguments.get(suffixed_name) is not None
-                ):
+                if suffixed_name in arguments and arguments.get(suffixed_name) is not None:
                     param_value = arguments[suffixed_name]
                 elif p.name in arguments and arguments.get(p.name) is not None:
                     param_value = arguments[p.name]
@@ -451,16 +432,12 @@ class OpenAPITool(Tool):
             params_to_exclude = set()
 
             for p in self._route.parameters:
-                if (
-                    p.name in body_props
-                ):  # This parameter had a collision, so it was suffixed
+                if p.name in body_props:  # This parameter had a collision, so it was suffixed
                     params_to_exclude.add(f"{p.name}__{p.location}")
                 else:  # No collision, parameter keeps original name but should still be excluded from body
                     params_to_exclude.add(p.name)
 
-            body_params = {
-                k: v for k, v in arguments.items() if k not in params_to_exclude
-            }
+            body_params = {k: v for k, v in arguments.items() if k not in params_to_exclude}
 
             if body_params:
                 json_data = body_params
@@ -503,9 +480,7 @@ class OpenAPITool(Tool):
 
         except httpx.HTTPStatusError as e:
             # Handle HTTP errors (4xx, 5xx)
-            error_message = (
-                f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
-            )
+            error_message = f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
             try:
                 error_data = e.response.json()
                 error_message += f" - {error_data}"
@@ -622,9 +597,7 @@ class OpenAPIResource(Resource):
 
         except httpx.HTTPStatusError as e:
             # Handle HTTP errors (4xx, 5xx)
-            error_message = (
-                f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
-            )
+            error_message = f"HTTP error {e.response.status_code}: {e.response.reason_phrase}"
             try:
                 error_data = e.response.json()
                 error_message += f" - {error_data}"
@@ -826,9 +799,7 @@ class FastMCPOpenAPI(FastMCP):
                 logger.info(f"Excluding route: {route.method} {route.path}")
                 num_excluded += 1
 
-        logger.info(
-            f"Created FastMCP OpenAPI server with {len(http_routes) - num_excluded} routes"
-        )
+        logger.info(f"Created FastMCP OpenAPI server with {len(http_routes) - num_excluded} routes")
 
     def _generate_default_name(
         self, route: openapi.HTTPRoute, mcp_names_map: dict[str, str] | None = None
@@ -903,9 +874,7 @@ class FastMCPOpenAPI(FastMCP):
         tool_name = self._get_unique_name(name, "tool")
 
         base_description = (
-            route.description
-            or route.summary
-            or f"Executes {route.method} {route.path}"
+            route.description or route.summary or f"Executes {route.method} {route.path}"
         )
 
         # Format enhanced description with parameters and request body
@@ -934,8 +903,7 @@ class FastMCPOpenAPI(FastMCP):
                 logger.debug(f"Tool {tool_name} customized by component_fn")
             except Exception as e:
                 logger.warning(
-                    f"Error in component_fn for tool {tool_name}: {e}. "
-                    f"Using component as-is."
+                    f"Error in component_fn for tool {tool_name}: {e}. Using component as-is."
                 )
 
         # Use the potentially modified tool name as the registration key
@@ -958,9 +926,7 @@ class FastMCPOpenAPI(FastMCP):
         resource_name = self._get_unique_name(name, "resource")
 
         resource_uri = f"resource://{resource_name}"
-        base_description = (
-            route.description or route.summary or f"Represents {route.path}"
-        )
+        base_description = route.description or route.summary or f"Represents {route.path}"
 
         # Format enhanced description with parameters and request body
         enhanced_description = format_description_with_responses(
@@ -1017,9 +983,7 @@ class FastMCPOpenAPI(FastMCP):
         if path_params:
             uri_template_str += "/" + "/".join(f"{{{p}}}" for p in path_params)
 
-        base_description = (
-            route.description or route.summary or f"Template for {route.path}"
-        )
+        base_description = route.description or route.summary or f"Template for {route.path}"
 
         # Format enhanced description with parameters and request body
         enhanced_description = format_description_with_responses(
@@ -1037,18 +1001,14 @@ class FastMCPOpenAPI(FastMCP):
                     **(
                         {"description": p.description}
                         if p.description
-                        and not (
-                            isinstance(p.schema_, dict) and "description" in p.schema_
-                        )
+                        and not (isinstance(p.schema_, dict) and "description" in p.schema_)
                         else {}
                     ),
                 }
                 for p in route.parameters
                 if p.location == "path"
             },
-            "required": [
-                p.name for p in route.parameters if p.location == "path" and p.required
-            ],
+            "required": [p.name for p in route.parameters if p.location == "path" and p.required],
         }
 
         template = OpenAPIResourceTemplate(

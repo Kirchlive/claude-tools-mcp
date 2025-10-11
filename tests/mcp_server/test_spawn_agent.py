@@ -6,7 +6,7 @@ import pytest
 import yaml
 
 from fastmcp import Client, FastMCP
-from mcp_server.tools.spawn_agent import _create_agent_file, _validate_agent_name
+from mcp_server.tools.agent_utils import AgentUtilities
 
 
 class TestValidateAgentName:
@@ -23,12 +23,12 @@ class TestValidateAgentName:
         ]
 
         for name in valid_names:
-            _validate_agent_name(name)  # Should not raise
+            AgentUtilities.validate_agent_name(name)  # Should not raise
 
     def test_empty_name(self):
         """Test that empty names are rejected."""
         with pytest.raises(ValueError, match="Agent name cannot be empty"):
-            _validate_agent_name("")
+            AgentUtilities.validate_agent_name("")
 
     def test_invalid_characters(self):
         """Test that names with invalid characters are rejected."""
@@ -46,19 +46,19 @@ class TestValidateAgentName:
                 ValueError,
                 match="must contain only alphanumeric characters, hyphens, and underscores",
             ):
-                _validate_agent_name(name)
+                AgentUtilities.validate_agent_name(name)
 
     def test_name_too_long(self):
         """Test that names over 64 characters are rejected."""
         long_name = "a" * 65
 
         with pytest.raises(ValueError, match="must be 64 characters or less"):
-            _validate_agent_name(long_name)
+            AgentUtilities.validate_agent_name(long_name)
 
     def test_max_length_name(self):
         """Test that exactly 64 character names are accepted."""
         max_length_name = "a" * 64
-        _validate_agent_name(max_length_name)  # Should not raise
+        AgentUtilities.validate_agent_name(max_length_name)  # Should not raise
 
 
 class TestCreateAgentFile:
@@ -73,7 +73,7 @@ class TestCreateAgentFile:
         agents_dir = tmp_path / ".claude" / "agents"
         agents_dir.mkdir(parents=True)
 
-        agent_path = _create_agent_file(
+        agent_path = AgentUtilities.create_agent_file(
             name="test-agent",
             description="Test agent description",
             system_prompt="Test system prompt",
@@ -111,7 +111,7 @@ class TestCreateAgentFile:
         agents_dir = tmp_path / ".claude" / "agents"
         assert not agents_dir.exists()
 
-        _create_agent_file(
+        AgentUtilities.create_agent_file(
             name="test-agent",
             description="Test",
             system_prompt="Test",
@@ -130,7 +130,7 @@ class TestCreateAgentFile:
         agents_dir.mkdir(parents=True)
 
         # Create first agent
-        _create_agent_file(
+        AgentUtilities.create_agent_file(
             name="duplicate",
             description="First",
             system_prompt="First",
@@ -140,7 +140,7 @@ class TestCreateAgentFile:
 
         # Try to create duplicate
         with pytest.raises(FileExistsError, match="Agent 'duplicate' already exists"):
-            _create_agent_file(
+            AgentUtilities.create_agent_file(
                 name="duplicate",
                 description="Second",
                 system_prompt="Second",
@@ -156,7 +156,7 @@ class TestCreateAgentFile:
         agents_dir = tmp_path / ".claude" / "agents"
         agents_dir.mkdir(parents=True)
 
-        agent_path = _create_agent_file(
+        agent_path = AgentUtilities.create_agent_file(
             name="test-agent",
             description="Test",
             system_prompt="Test",

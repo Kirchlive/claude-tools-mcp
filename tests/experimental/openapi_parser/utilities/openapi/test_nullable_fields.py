@@ -179,9 +179,7 @@ class TestHandleNullableFields:
             "oneOf": [{"type": "string"}, {"type": "integer"}],
             "nullable": True,
         }
-        expected = {
-            "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]
-        }
+        expected = {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}
         result = convert_openapi_schema_to_json_schema(input_schema, "3.0.0")
         assert result == expected
 
@@ -191,9 +189,7 @@ class TestHandleNullableFields:
             "anyOf": [{"type": "string"}, {"type": "integer"}],
             "nullable": True,
         }
-        expected = {
-            "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]
-        }
+        expected = {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}
         result = convert_openapi_schema_to_json_schema(input_schema, "3.0.0")
         assert result == expected
 
@@ -236,9 +232,7 @@ class TestHandleNullableFields:
         expected = {
             "type": "object",
             "properties": {
-                "value": {
-                    "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]
-                }
+                "value": {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}
             },
         }
         result = convert_openapi_schema_to_json_schema(input_schema, "3.0.0")

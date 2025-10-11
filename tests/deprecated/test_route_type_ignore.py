@@ -26,9 +26,7 @@ def test_route_type_ignore_deprecation_warning():
         warnings.simplefilter("always")
 
         # Create a RouteMap with RouteType.IGNORE
-        route_map = RouteMap(
-            methods=["GET"], pattern=r"^/analytics$", route_type=RouteType.IGNORE
-        )
+        route_map = RouteMap(methods=["GET"], pattern=r"^/analytics$", route_type=RouteType.IGNORE)
 
     # Check for the expected warnings in the recorded warnings
     route_type_warning = False
@@ -101,9 +99,7 @@ class TestRouteTypeIgnoreDeprecation:
                         route_type=RouteType.IGNORE,
                     ),
                     # Make everything else a resource
-                    RouteMap(
-                        methods=["GET"], pattern=r".*", route_type=RouteType.RESOURCE
-                    ),
+                    RouteMap(methods=["GET"], pattern=r".*", route_type=RouteType.RESOURCE),
                 ],
             )
 

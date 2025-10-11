@@ -36,9 +36,7 @@ EXPECTED_PROGRESS_MESSAGES = [
 ]
 
 
-async def progress_handler(
-    progress: float, total: float | None, message: str | None
-) -> None:
+async def progress_handler(progress: float, total: float | None, message: str | None) -> None:
     PROGRESS_MESSAGES.append(dict(progress=progress, total=total, message=message))
 
 

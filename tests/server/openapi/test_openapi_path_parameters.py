@@ -294,9 +294,7 @@ async def test_array_query_param_with_fastapi():
         # Get the actual tool name first
         tools = await client.list_tools()
         tool_names = [tool.name for tool in tools]
-        assert len(tool_names) == 1, (
-            f"Expected one tool, got {len(tool_names)}: {tool_names}"
-        )
+        assert len(tool_names) == 1, f"Expected one tool, got {len(tool_names)}: {tool_names}"
         tool_name = tool_names[0]
 
         # Single day

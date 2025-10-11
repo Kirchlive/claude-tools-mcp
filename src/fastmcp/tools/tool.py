@@ -78,9 +78,7 @@ class ToolResult:
 
         if structured_content is not None:
             try:
-                structured_content = pydantic_core.to_jsonable_python(
-                    value=structured_content
-                )
+                structured_content = pydantic_core.to_jsonable_python(value=structured_content)
             except pydantic_core.PydanticSerializationError as e:
                 logger.error(
                     f"Could not serialize structured content. If this is unexpected, set your tool's output_schema to None to disable automatic serialization: {e}"
@@ -105,9 +103,7 @@ class ToolResult:
 class Tool(FastMCPComponent):
     """Internal tool registration info."""
 
-    parameters: Annotated[
-        dict[str, Any], Field(description="JSON schema for tool parameters")
-    ]
+    parameters: Annotated[dict[str, Any], Field(description="JSON schema for tool parameters")]
     output_schema: Annotated[
         dict[str, Any] | None, Field(description="JSON schema for tool output")
     ] = None
@@ -157,9 +153,7 @@ class Tool(FastMCPComponent):
             inputSchema=overrides.get("inputSchema", self.parameters),
             outputSchema=overrides.get("outputSchema", self.output_schema),
             annotations=overrides.get("annotations", self.annotations),
-            _meta=overrides.get(
-                "_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)
-            ),
+            _meta=overrides.get("_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)),
         )
 
     @staticmethod
@@ -376,9 +370,7 @@ class ParsedFunction:
                 if param.kind == inspect.Parameter.VAR_POSITIONAL:
                     raise ValueError("Functions with *args are not supported as tools")
                 if param.kind == inspect.Parameter.VAR_KEYWORD:
-                    raise ValueError(
-                        "Functions with **kwargs are not supported as tools"
-                    )
+                    raise ValueError("Functions with **kwargs are not supported as tools")
 
             # Reject exclude_args that don't exist in the function or don't have a default value
             if exclude_args:
@@ -413,9 +405,7 @@ class ParsedFunction:
 
         input_type_adapter = get_cached_typeadapter(fn)
         input_schema = input_type_adapter.json_schema()
-        input_schema = compress_schema(
-            input_schema, prune_params=prune_params, prune_titles=True
-        )
+        input_schema = compress_schema(input_schema, prune_params=prune_params, prune_titles=True)
 
         output_schema = None
         # Get the return annotation from the signature
@@ -441,9 +431,8 @@ class ParsedFunction:
             # we ensure that no output schema is automatically generated.
             clean_output_type = replace_type(
                 output_type,
-                {
-                    t: _UnserializableType
-                    for t in (
+                dict.fromkeys(
+                    (
                         Image,
                         Audio,
                         File,
@@ -453,8 +442,9 @@ class ParsedFunction:
                         mcp.types.AudioContent,
                         mcp.types.ResourceLink,
                         mcp.types.EmbeddedResource,
-                    )
-                },
+                    ),
+                    _UnserializableType,
+                ),
             )
 
             try:
@@ -463,10 +453,7 @@ class ParsedFunction:
 
                 # Generate schema for wrapped type if it's non-object
                 # because MCP requires that output schemas are objects
-                if (
-                    wrap_non_object_output_schema
-                    and base_schema.get("type") != "object"
-                ):
+                if wrap_non_object_output_schema and base_schema.get("type") != "object":
                     # Use the wrapped result schema directly
                     wrapped_type = _WrappedResult[clean_output_type]
                     wrapped_adapter = get_cached_typeadapter(wrapped_type)

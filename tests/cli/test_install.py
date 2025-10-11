@@ -145,9 +145,7 @@ class TestCursorInstall:
 
     def test_cursor_basic(self):
         """Test basic cursor install command parsing."""
-        command, bound, _ = install_app.parse_args(
-            ["cursor", "server.py", "--name", "test-server"]
-        )
+        command, bound, _ = install_app.parse_args(["cursor", "server.py", "--name", "test-server"])
 
         assert command is not None
         assert bound.arguments["server_spec"] == "server.py"
@@ -155,9 +153,7 @@ class TestCursorInstall:
 
     def test_cursor_with_options(self):
         """Test cursor install with options."""
-        command, bound, _ = install_app.parse_args(
-            ["cursor", "server.py", "--name", "test-server"]
-        )
+        command, bound, _ = install_app.parse_args(["cursor", "server.py", "--name", "test-server"])
 
         assert bound.arguments["server_spec"] == "server.py"
         assert bound.arguments["server_name"] == "test-server"

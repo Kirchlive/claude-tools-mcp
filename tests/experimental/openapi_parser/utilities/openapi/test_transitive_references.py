@@ -23,9 +23,7 @@ class TestTransitiveAndNestedReferences:
             method="POST",
             operation_id="create_user",
             parameters=[
-                ParameterInfo(
-                    name="id", location="path", required=True, schema={"type": "string"}
-                )
+                ParameterInfo(name="id", location="path", required=True, schema={"type": "string"})
             ],
             request_body=RequestBodyInfo(
                 required=True,
@@ -63,9 +61,7 @@ class TestTransitiveAndNestedReferences:
         responses = {
             "201": ResponseInfo(
                 description="User created",
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/User"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/User"}},
             )
         }
 
@@ -163,9 +159,7 @@ class TestTransitiveAndNestedReferences:
         assert result is not None
         assert "$defs" in result
         assert "Xref" in result["$defs"], "Xref should be preserved"
-        assert "Function" in result["$defs"], (
-            "Function must be preserved (reported bug)"
-        )
+        assert "Function" in result["$defs"], "Function must be preserved (reported bug)"
 
         # Refs in anyOf should be converted
         xref_def = result["$defs"]["Xref"]
@@ -180,9 +174,7 @@ class TestTransitiveAndNestedReferences:
             operation_id="create_profile",
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/Profile"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/Profile"}},
             ),
             request_schemas={
                 "Profile": {
@@ -211,12 +203,8 @@ class TestTransitiveAndNestedReferences:
 
         # All referenced schemas must be included in $defs
         assert "Profile" in combined_schema["$defs"], "Profile should be preserved"
-        assert "countryCode" in combined_schema["$defs"], (
-            "countryCode must be preserved"
-        )
-        assert "AccountInfo" in combined_schema["$defs"], (
-            "AccountInfo must be preserved"
-        )
+        assert "countryCode" in combined_schema["$defs"], "countryCode must be preserved"
+        assert "AccountInfo" in combined_schema["$defs"], "AccountInfo must be preserved"
 
         # All refs should be converted
         profile_def = combined_schema["$defs"]["Profile"]
@@ -231,9 +219,7 @@ class TestTransitiveAndNestedReferences:
             operation_id="create_user",
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/User"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/User"}},
             ),
             request_schemas={
                 "User": {
@@ -400,9 +386,7 @@ class TestTransitiveAndNestedReferences:
             operation_id="create_deep",
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/Level1"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/Level1"}},
             ),
             request_schemas={
                 "Level1": {
@@ -443,20 +427,16 @@ class TestTransitiveAndNestedReferences:
 
         # All refs should be converted
         assert (
-            combined_schema["$defs"]["Level1"]["properties"]["level2"]["$ref"]
-            == "#/$defs/Level2"
+            combined_schema["$defs"]["Level1"]["properties"]["level2"]["$ref"] == "#/$defs/Level2"
         )
         assert (
-            combined_schema["$defs"]["Level2"]["properties"]["level3"]["$ref"]
-            == "#/$defs/Level3"
+            combined_schema["$defs"]["Level2"]["properties"]["level3"]["$ref"] == "#/$defs/Level3"
         )
         assert (
-            combined_schema["$defs"]["Level3"]["properties"]["level4"]["$ref"]
-            == "#/$defs/Level4"
+            combined_schema["$defs"]["Level3"]["properties"]["level4"]["$ref"] == "#/$defs/Level4"
         )
         assert (
-            combined_schema["$defs"]["Level4"]["properties"]["level5"]["$ref"]
-            == "#/$defs/Level5"
+            combined_schema["$defs"]["Level4"]["properties"]["level5"]["$ref"] == "#/$defs/Level5"
         )
 
     def test_circular_references_handled(self):
@@ -467,9 +447,7 @@ class TestTransitiveAndNestedReferences:
             operation_id="circular_test",
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/Node"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/Node"}},
             ),
             request_schemas={
                 "Node": {
@@ -538,14 +516,8 @@ class TestTransitiveAndNestedReferences:
         # All refs should be converted
         assert combined_schema["properties"]["left"]["$ref"] == "#/$defs/Left"
         assert combined_schema["properties"]["right"]["$ref"] == "#/$defs/Right"
-        assert (
-            combined_schema["$defs"]["Left"]["properties"]["shared"]["$ref"]
-            == "#/$defs/Shared"
-        )
-        assert (
-            combined_schema["$defs"]["Right"]["properties"]["shared"]["$ref"]
-            == "#/$defs/Shared"
-        )
+        assert combined_schema["$defs"]["Left"]["properties"]["shared"]["$ref"] == "#/$defs/Shared"
+        assert combined_schema["$defs"]["Right"]["properties"]["shared"]["$ref"] == "#/$defs/Shared"
 
     def test_refs_in_nested_content_schemas(self):
         """$refs in nested content schemas (the original bug location) must be converted."""
@@ -555,9 +527,7 @@ class TestTransitiveAndNestedReferences:
             operation_id="content_test",
             request_body=RequestBodyInfo(
                 required=True,
-                content_schema={
-                    "application/json": {"$ref": "#/components/schemas/Content"}
-                },
+                content_schema={"application/json": {"$ref": "#/components/schemas/Content"}},
             ),
             request_schemas={
                 "Content": {
@@ -566,9 +536,7 @@ class TestTransitiveAndNestedReferences:
                         "media": {
                             "type": "object",
                             "properties": {
-                                "application/json": {
-                                    "$ref": "#/components/schemas/JsonContent"
-                                }
+                                "application/json": {"$ref": "#/components/schemas/JsonContent"}
                             },
                         }
                     },
@@ -588,9 +556,7 @@ class TestTransitiveAndNestedReferences:
 
         # Nested ref should be converted
         content_def = combined_schema["$defs"]["Content"]
-        nested_ref = content_def["properties"]["media"]["properties"][
-            "application/json"
-        ]
+        nested_ref = content_def["properties"]["media"]["properties"]["application/json"]
         assert nested_ref["$ref"] == "#/$defs/JsonContent"
 
     def test_unnecessary_defs_preserved_when_referenced(self):
@@ -691,9 +657,7 @@ class TestTransitiveAndNestedReferences:
                         "requestBody": {
                             "content": {
                                 "application/json": {
-                                    "schema": {
-                                        "$ref": "#/components/schemas/InputContainer"
-                                    }
+                                    "schema": {"$ref": "#/components/schemas/InputContainer"}
                                 }
                             }
                         },
@@ -702,9 +666,7 @@ class TestTransitiveAndNestedReferences:
                                 "description": "Success",
                                 "content": {
                                     "application/json": {
-                                        "schema": {
-                                            "$ref": "#/components/schemas/OutputContainer"
-                                        }
+                                        "schema": {"$ref": "#/components/schemas/OutputContainer"}
                                     }
                                 },
                             }
@@ -716,9 +678,7 @@ class TestTransitiveAndNestedReferences:
                 "schemas": {
                     "InputContainer": {
                         "type": "object",
-                        "properties": {
-                            "data": {"$ref": "#/components/schemas/InputData"}
-                        },
+                        "properties": {"data": {"$ref": "#/components/schemas/InputData"}},
                     },
                     "InputData": {
                         "type": "object",
@@ -726,9 +686,7 @@ class TestTransitiveAndNestedReferences:
                     },
                     "OutputContainer": {
                         "type": "object",
-                        "properties": {
-                            "result": {"$ref": "#/components/schemas/OutputData"}
-                        },
+                        "properties": {"result": {"$ref": "#/components/schemas/OutputData"}},
                     },
                     "OutputData": {
                         "type": "object",
@@ -758,9 +716,7 @@ class TestTransitiveAndNestedReferences:
         assert "OutputContainer" not in input_schema_names, (
             "OutputContainer should not be in request schemas"
         )
-        assert "OutputData" not in input_schema_names, (
-            "OutputData should not be in request schemas"
-        )
+        assert "OutputData" not in input_schema_names, "OutputData should not be in request schemas"
 
         # Output should contain transitive dependencies from OutputContainer
         assert "OutputData" in output_schema_names, (
@@ -769,9 +725,7 @@ class TestTransitiveAndNestedReferences:
         assert "InputContainer" not in output_schema_names, (
             "InputContainer should not be in response schemas"
         )
-        assert "InputData" not in output_schema_names, (
-            "InputData should not be in response schemas"
-        )
+        assert "InputData" not in output_schema_names, "InputData should not be in response schemas"
 
         # Neither should contain unused schema
         assert "UnusedSchema" not in input_schema_names, (
@@ -783,6 +737,4 @@ class TestTransitiveAndNestedReferences:
 
         # Verify no overlap
         overlap = input_schema_names & output_schema_names
-        assert len(overlap) == 0, (
-            f"Found overlapping schemas between input and output: {overlap}"
-        )
+        assert len(overlap) == 0, f"Found overlapping schemas between input and output: {overlap}"

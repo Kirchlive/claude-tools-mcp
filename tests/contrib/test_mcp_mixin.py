@@ -53,9 +53,7 @@ class TestMCPMixin:
         ],
         ids=["No prefix", "Default separator", "Custom separator"],
     )
-    async def test_tool_registration(
-        self, prefix, separator, expected_key, unexpected_key
-    ):
+    async def test_tool_registration(self, prefix, separator, expected_key, unexpected_key):
         """Test tool registration with prefix and separator variations."""
         mcp = FastMCP()
 
@@ -141,9 +139,7 @@ class TestMCPMixin:
         ],
         ids=["No prefix", "Default separator", "Custom separator"],
     )
-    async def test_prompt_registration(
-        self, prefix, separator, expected_name, unexpected_name
-    ):
+    async def test_prompt_registration(self, prefix, separator, expected_name, unexpected_name):
         """Test prompt registration with prefix and separator variations."""
         mcp = FastMCP()
 

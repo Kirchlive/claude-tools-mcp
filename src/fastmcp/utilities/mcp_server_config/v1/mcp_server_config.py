@@ -250,8 +250,7 @@ class MCPServerConfig(BaseModel):
         host: str | None = None,
         port: int | None = None,
         path: str | None = None,
-        log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
-        | None = None,
+        log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] | None = None,
         python: str | None = None,
         dependencies: list[str] | None = None,
         requirements: str | None = None,

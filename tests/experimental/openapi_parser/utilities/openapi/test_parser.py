@@ -217,15 +217,11 @@ class TestOpenAPIParser:
                 "schemas": {
                     "SchemaA": {
                         "type": "object",
-                        "properties": {
-                            "refToB": {"$ref": "#/components/schemas/SchemaB"}
-                        },
+                        "properties": {"refToB": {"$ref": "#/components/schemas/SchemaB"}},
                     },
                     "SchemaB": {
                         "type": "object",
-                        "properties": {
-                            "refToC": {"$ref": "#/components/schemas/SchemaC"}
-                        },
+                        "properties": {"refToC": {"$ref": "#/components/schemas/SchemaC"}},
                     },
                     "SchemaC": {
                         "type": "string",
@@ -419,9 +415,7 @@ class TestErrorHandling:
                     "get": {
                         "operationId": "test_op",
                         "parameters": [
-                            {
-                                "$ref": "external-file.yaml#/components/parameters/ExternalParam"
-                            }
+                            {"$ref": "external-file.yaml#/components/parameters/ExternalParam"}
                         ],
                         "responses": {"200": {"description": "OK"}},
                     }
@@ -432,9 +426,7 @@ class TestErrorHandling:
         # Should not crash but skip the invalid parameter
         routes = parse_openapi_to_http_routes(spec_with_external_ref)
         assert len(routes) == 1
-        assert (
-            len(routes[0].parameters) == 0
-        )  # External ref parameter should be skipped
+        assert len(routes[0].parameters) == 0  # External ref parameter should be skipped
 
     def test_broken_ref_error(self):
         """Test that broken internal references are handled gracefully."""
@@ -445,9 +437,7 @@ class TestErrorHandling:
                 "/test": {
                     "get": {
                         "operationId": "test_op",
-                        "parameters": [
-                            {"$ref": "#/components/parameters/NonExistentParam"}
-                        ],
+                        "parameters": [{"$ref": "#/components/parameters/NonExistentParam"}],
                         "responses": {"200": {"description": "OK"}},
                     }
                 }

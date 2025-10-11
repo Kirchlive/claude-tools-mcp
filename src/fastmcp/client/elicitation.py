@@ -47,9 +47,7 @@ def create_elicitation_callback(
             else:
                 response_type = json_schema_to_type(params.requestedSchema)
 
-            result = await elicitation_handler(
-                params.message, response_type, params, context
-            )
+            result = await elicitation_handler(params.message, response_type, params, context)
             # if the user returns data, we assume they've accepted the elicitation
             if not isinstance(result, ElicitResult):
                 result = ElicitResult(action="accept", content=result)

@@ -62,9 +62,7 @@ class TestTokenBucketRateLimiter:
 
     async def test_refill(self):
         """Test token refill over time."""
-        limiter = TokenBucketRateLimiter(
-            capacity=10, refill_rate=10.0
-        )  # 10 tokens per second
+        limiter = TokenBucketRateLimiter(capacity=10, refill_rate=10.0)  # 10 tokens per second
 
         # Consume all tokens
         assert await limiter.consume(10) is True
@@ -174,9 +172,7 @@ class TestRateLimitingMiddleware:
 
     async def test_on_request_rate_limited(self, mock_context, mock_call_next):
         """Test request rejection due to rate limiting."""
-        middleware = RateLimitingMiddleware(
-            max_requests_per_second=1.0, burst_capacity=1
-        )
+        middleware = RateLimitingMiddleware(max_requests_per_second=1.0, burst_capacity=1)
 
         # First request should succeed
         await middleware.on_request(mock_context, mock_call_next)
@@ -299,9 +295,7 @@ class TestRateLimitingMiddlewareIntegration:
         async with Client(rate_limit_server) as client:
             # Normal usage should be fine
             for i in range(5):
-                result = await client.call_tool(
-                    "quick_action", {"message": f"task_{i}"}
-                )
+                result = await client.call_tool("quick_action", {"message": f"task_{i}"})
                 assert f"Processed: task_{i}" in str(result)
 
     async def test_rate_limiting_blocks_rapid_requests(self, rate_limit_server):
@@ -407,9 +401,7 @@ class TestRateLimitingMiddlewareIntegration:
             await client.call_tool("quick_action", {"message": "first"})
 
             # Second should be rate limited for this specific client
-            with pytest.raises(
-                ToolError, match="Rate limit exceeded for client: test_client_123"
-            ):
+            with pytest.raises(ToolError, match="Rate limit exceeded for client: test_client_123"):
                 await client.call_tool("quick_action", {"message": "second"})
 
     async def test_global_rate_limiting(self, rate_limit_server):

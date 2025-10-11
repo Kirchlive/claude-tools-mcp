@@ -94,9 +94,7 @@ class TestFastMCPOpenAPIBasicFunctionality:
         """Test server initialization with OpenAPI spec."""
         client = httpx.AsyncClient(base_url="https://api.example.com")
 
-        server = FastMCPOpenAPI(
-            openapi_spec=simple_openapi_spec, client=client, name="Test Server"
-        )
+        server = FastMCPOpenAPI(openapi_spec=simple_openapi_spec, client=client, name="Test Server")
 
         assert server.name == "Test Server"
         # Should have initialized RequestDirector successfully
@@ -160,9 +158,7 @@ class TestFastMCPOpenAPIBasicFunctionality:
         client = httpx.AsyncClient(base_url="https://api.example.com")
 
         # This should not raise an exception
-        server = FastMCPOpenAPI(
-            openapi_spec=simple_openapi_spec, client=client, name="Test Server"
-        )
+        server = FastMCPOpenAPI(openapi_spec=simple_openapi_spec, client=client, name="Test Server")
 
         # Server should be created successfully
         assert server is not None
@@ -194,9 +190,7 @@ class TestFastMCPOpenAPIBasicFunctionality:
 
         client = httpx.AsyncClient(base_url="https://api.example.com")
 
-        server = FastMCPOpenAPI(
-            openapi_spec=minimal_spec, client=client, name="Empty Server"
-        )
+        server = FastMCPOpenAPI(openapi_spec=minimal_spec, client=client, name="Empty Server")
 
         assert server.name == "Empty Server"
         # Should handle empty paths gracefully
@@ -271,9 +265,7 @@ class TestFastMCPOpenAPIBasicFunctionality:
                     "HTTPValidationError": {
                         "properties": {
                             "detail": {
-                                "items": {
-                                    "$ref": "#/components/schemas/ValidationError"
-                                },
+                                "items": {"$ref": "#/components/schemas/ValidationError"},
                                 "title": "Detail",
                                 "type": "array",
                             }
@@ -284,9 +276,7 @@ class TestFastMCPOpenAPIBasicFunctionality:
                     "ValidationError": {
                         "properties": {
                             "loc": {
-                                "items": {
-                                    "anyOf": [{"type": "string"}, {"type": "integer"}]
-                                },
+                                "items": {"anyOf": [{"type": "string"}, {"type": "integer"}]},
                                 "title": "Location",
                                 "type": "array",
                             },

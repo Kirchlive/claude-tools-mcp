@@ -17,8 +17,7 @@ from fastmcp import FastMCP
 from fastmcp.server.auth.providers.scalekit import ScalekitProvider
 
 auth = ScalekitProvider(
-    environment_url=os.getenv("SCALEKIT_ENVIRONMENT_URL")
-    or "https://your-env.scalekit.com",
+    environment_url=os.getenv("SCALEKIT_ENVIRONMENT_URL") or "https://your-env.scalekit.com",
     client_id=os.getenv("SCALEKIT_CLIENT_ID") or "",
     resource_id=os.getenv("SCALEKIT_RESOURCE_ID") or "",
     mcp_url=os.getenv("MCP_URL", "http://localhost:8000/mcp"),

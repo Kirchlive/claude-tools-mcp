@@ -200,9 +200,7 @@ class ArgTransform:
             )
 
         if self.required is False:
-            raise ValueError(
-                "Cannot specify 'required=False'. Set a default value instead."
-            )
+            raise ValueError("Cannot specify 'required=False'. Set a default value instead.")
 
 
 class ArgTransformConfig(FastMCPBaseModel):
@@ -215,9 +213,7 @@ class ArgTransformConfig(FastMCPBaseModel):
     default: str | int | float | bool | None = Field(
         default=None, description="The new default value for the argument."
     )
-    hide: bool = Field(
-        default=False, description="Whether to hide the argument from the tool."
-    )
+    hide: bool = Field(default=False, description="Whether to hide the argument from the tool.")
     required: Literal[True] | None = Field(
         default=None, description="Whether the argument is required."
     )
@@ -284,14 +280,9 @@ class TransformedTool(Tool):
                     # Find the original parameter name that maps to this param_name
                     for orig_name, transform in self.transform_args.items():
                         transform_name = (
-                            transform.name
-                            if transform.name is not NotSet
-                            else orig_name
+                            transform.name if transform.name is not NotSet else orig_name
                         )
-                        if (
-                            transform_name == param_name
-                            and transform.default_factory is not NotSet
-                        ):
+                        if transform_name == param_name and transform.default_factory is not NotSet:
                             # Type check to ensure default_factory is callable
                             if callable(transform.default_factory):
                                 arguments[param_name] = transform.default_factory()
@@ -318,9 +309,9 @@ class TransformedTool(Tool):
                         # Forwarded call with no explicit schema - preserve parent's structured content
                         # The parent tool may have generated structured content via its own fallback logic
                         return result
-                elif self.output_schema.get(
-                    "type"
-                ) != "object" and not self.output_schema.get("x-fastmcp-wrap-result"):
+                elif self.output_schema.get("type") != "object" and not self.output_schema.get(
+                    "x-fastmcp-wrap-result"
+                ):
                     # Non-object explicit schemas disable structured content
                     return ToolResult(
                         content=result.content,
@@ -331,9 +322,7 @@ class TransformedTool(Tool):
 
             # Otherwise convert to content and create ToolResult with proper structured content
 
-            unstructured_result = _convert_to_content(
-                result, serializer=self.serializer
-            )
+            unstructured_result = _convert_to_content(result, serializer=self.serializer)
 
             structured_output = None
             # First handle structured content based on output schema, if any
@@ -477,9 +466,7 @@ class TransformedTool(Tool):
                 final_output_schema = cast(ParsedFunction, parsed_fn).output_schema
                 if final_output_schema is None:
                     # Check if function returns ToolResult - if so, don't fall back to parent
-                    return_annotation = inspect.signature(
-                        transform_fn
-                    ).return_annotation
+                    return_annotation = inspect.signature(transform_fn).return_annotation
                     if return_annotation is ToolResult:
                         final_output_schema = None
                     else:
@@ -527,18 +514,14 @@ class TransformedTool(Tool):
 
                 # ArgTransform takes precedence over function signature
                 # Start with function schema as base, then override with transformed schema
-                final_schema = cls._merge_schema_with_precedence(
-                    parsed_fn.input_schema, schema
-                )
+                final_schema = cls._merge_schema_with_precedence(parsed_fn.input_schema, schema)
             else:
                 # With **kwargs, function can access all transformed params
                 # ArgTransform takes precedence over function signature
                 # No validation needed - kwargs makes everything accessible
 
                 # Start with function schema as base, then override with transformed schema
-                final_schema = cls._merge_schema_with_precedence(
-                    parsed_fn.input_schema, schema
-                )
+                final_schema = cls._merge_schema_with_precedence(parsed_fn.input_schema, schema)
 
         # Additional validation: check for naming conflicts after transformation
         if transform_args:
@@ -555,9 +538,7 @@ class TransformedTool(Tool):
             for arg_name in new_names:
                 name_counts[arg_name] = name_counts.get(arg_name, 0) + 1
 
-            duplicates = [
-                arg_name for arg_name, count in name_counts.items() if count > 1
-            ]
+            duplicates = [arg_name for arg_name, count in name_counts.items() if count > 1]
             if duplicates:
                 raise ValueError(
                     f"Multiple arguments would be mapped to the same names: "
@@ -573,9 +554,7 @@ class TransformedTool(Tool):
         final_annotations = (
             annotations if not isinstance(annotations, NotSetT) else tool.annotations
         )
-        final_serializer = (
-            serializer if not isinstance(serializer, NotSetT) else tool.serializer
-        )
+        final_serializer = serializer if not isinstance(serializer, NotSetT) else tool.serializer
         final_enabled = enabled if enabled is not None else tool.enabled
 
         transformed_tool = cls(
@@ -641,8 +620,7 @@ class TransformedTool(Tool):
             if transform.hide:
                 # Validate that hidden parameters without user defaults have parent defaults
                 has_user_default = (
-                    transform.default is not NotSet
-                    or transform.default_factory is not NotSet
+                    transform.default is not NotSet or transform.default_factory is not NotSet
                 )
                 if not has_user_default and old_name in parent_required:
                     raise ValueError(
@@ -695,9 +673,7 @@ class TransformedTool(Tool):
             # Check required arguments
             missing_args = new_required - provided_args
             if missing_args:
-                raise TypeError(
-                    f"Missing required argument(s): {', '.join(sorted(missing_args))}"
-                )
+                raise TypeError(f"Missing required argument(s): {', '.join(sorted(missing_args))}")
 
             # Map arguments to parent names
             parent_args = {}
@@ -826,10 +802,7 @@ class TransformedTool(Tool):
             if param_name not in override_props:
                 # Parameter not mentioned in override, keep base requirement status
                 final_required.add(param_name)
-            elif (
-                param_name in override_props
-                and "default" not in merged_props[param_name]
-            ):
+            elif param_name in override_props and "default" not in merged_props[param_name]:
                 # Parameter in override but no default, keep required if it was required in base
                 if param_name not in override_required:
                     # Override doesn't specify it as required, and it has no default,
@@ -879,9 +852,7 @@ class TransformedTool(Tool):
             True if the function has a **kwargs parameter, False otherwise.
         """
         sig = inspect.signature(fn)
-        return any(
-            p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
-        )
+        return any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
 
 
 class ToolTransformConfig(FastMCPBaseModel):
@@ -919,9 +890,7 @@ class ToolTransformConfig(FastMCPBaseModel):
     def apply(self, tool: Tool) -> TransformedTool:
         """Create a TransformedTool from a provided tool and this transformation configuration."""
 
-        tool_changes: dict[str, Any] = self.model_dump(
-            exclude_unset=True, exclude={"arguments"}
-        )
+        tool_changes: dict[str, Any] = self.model_dump(exclude_unset=True, exclude={"arguments"})
 
         return TransformedTool.from_tool(
             tool=tool,
@@ -942,9 +911,7 @@ def apply_transformations_to_tools(
 
     for tool_name, tool in tools.items():
         if transformation := transformations.get(tool_name):
-            transformed_tools[transformation.name or tool_name] = transformation.apply(
-                tool
-            )
+            transformed_tools[transformation.name or tool_name] = transformation.apply(tool)
             continue
 
         transformed_tools[tool_name] = tool

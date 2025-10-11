@@ -97,12 +97,8 @@ class ResourceTemplate(FastMCPComponent):
     uri_template: str = Field(
         description="URI template with parameters (e.g. weather://{city}/current)"
     )
-    mime_type: str = Field(
-        default="text/plain", description="MIME type of the resource content"
-    )
-    parameters: dict[str, Any] = Field(
-        description="JSON schema for function parameters"
-    )
+    mime_type: str = Field(default="text/plain", description="MIME type of the resource content")
+    parameters: dict[str, Any] = Field(description="JSON schema for function parameters")
     annotations: Annotations | None = Field(
         default=None, description="Optional annotations about the resource's behavior"
     )
@@ -166,9 +162,7 @@ class ResourceTemplate(FastMCPComponent):
 
     async def read(self, arguments: dict[str, Any]) -> str | bytes:
         """Read the resource content."""
-        raise NotImplementedError(
-            "Subclasses must implement read() or override create_resource()"
-        )
+        raise NotImplementedError("Subclasses must implement read() or override create_resource()")
 
     async def create_resource(self, uri: str, params: dict[str, Any]) -> Resource:
         """Create a resource from the template with the given parameters."""
@@ -203,9 +197,7 @@ class ResourceTemplate(FastMCPComponent):
             mimeType=overrides.get("mimeType", self.mime_type),
             title=overrides.get("title", self.title),
             annotations=overrides.get("annotations", self.annotations),
-            _meta=overrides.get(
-                "_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)
-            ),
+            _meta=overrides.get("_meta", self.get_meta(include_fastmcp_meta=include_fastmcp_meta)),
         )
 
     @classmethod
@@ -303,9 +295,7 @@ class FunctionResourceTemplate(ResourceTemplate):
         sig = inspect.signature(fn)
         for param in sig.parameters.values():
             if param.kind == inspect.Parameter.VAR_POSITIONAL:
-                raise ValueError(
-                    "Functions with *args are not supported as resource templates"
-                )
+                raise ValueError("Functions with *args are not supported as resource templates")
 
         # Auto-detect context parameter if not provided
 
@@ -356,8 +346,7 @@ class FunctionResourceTemplate(ResourceTemplate):
 
         # Check if all URI parameters are valid function parameters (skip if **kwargs present)
         if not any(
-            param.kind == inspect.Parameter.VAR_KEYWORD
-            for param in sig.parameters.values()
+            param.kind == inspect.Parameter.VAR_KEYWORD for param in sig.parameters.values()
         ):
             if not all_uri_params.issubset(func_params):
                 raise ValueError(

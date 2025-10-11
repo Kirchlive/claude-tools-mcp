@@ -172,9 +172,7 @@ class TestImage:
 
     def test_both_data_and_path_raises_error(self):
         """Test that error is raised when both path and data are provided."""
-        with pytest.raises(
-            ValueError, match="Only one of path or data can be provided"
-        ):
+        with pytest.raises(ValueError, match="Only one of path or data can be provided"):
             Image(path="test.png", data=b"test")
 
     def test_get_mime_type_from_path(self, tmp_path):
@@ -273,9 +271,7 @@ class TestAudio:
 
     def test_both_data_and_path_raises_error(self):
         """Test that error is raised when both path and data are provided."""
-        with pytest.raises(
-            ValueError, match="Only one of path or data can be provided"
-        ):
+        with pytest.raises(ValueError, match="Only one of path or data can be provided"):
             Audio(path="test.wav", data=b"test")
 
     def test_get_mime_type_from_path(self, tmp_path):
@@ -395,17 +391,13 @@ class TestFile:
 
     def test_both_data_and_path_raises_error(self):
         """Test that error is raised when both path and data are provided."""
-        with pytest.raises(
-            ValueError, match="Only one of path or data can be provided"
-        ):
+        with pytest.raises(ValueError, match="Only one of path or data can be provided"):
             File(path="test.txt", data=b"test")
 
     def test_get_mime_type_from_path(self, tmp_path):
         """Test MIME type detection from file extension."""
         file_path = tmp_path / "test.txt"
-        file_path.write_text(
-            "test content"
-        )  # Need to write content for MIME type detection
+        file_path.write_text("test content")  # Need to write content for MIME type detection
         file = File(path=file_path)
         # The MIME type should be detected from the .txt extension
         assert file._mime_type == "text/plain"

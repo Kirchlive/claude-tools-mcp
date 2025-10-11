@@ -47,25 +47,19 @@ def get_notifications() -> NotificationsResult:
 # Tools - actions that modify state
 @atproto_mcp.tool
 def post(
-    text: Annotated[
-        str, Field(max_length=300, description="The text content of the post")
-    ],
+    text: Annotated[str, Field(max_length=300, description="The text content of the post")],
     images: Annotated[
         list[str] | None,
         Field(max_length=4, description="URLs of images to attach (max 4)"),
     ] = None,
-    image_alts: Annotated[
-        list[str] | None, Field(description="Alt text for each image")
-    ] = None,
+    image_alts: Annotated[list[str] | None, Field(description="Alt text for each image")] = None,
     links: Annotated[
         list[RichTextLink] | None, Field(description="Links to embed in the text")
     ] = None,
     mentions: Annotated[
         list[RichTextMention] | None, Field(description="User mentions to embed")
     ] = None,
-    reply_to: Annotated[
-        str | None, Field(description="AT URI of post to reply to")
-    ] = None,
+    reply_to: Annotated[str | None, Field(description="AT URI of post to reply to")] = None,
     reply_root: Annotated[
         str | None, Field(description="AT URI of thread root (defaults to reply_to)")
     ] = None,
@@ -89,9 +83,7 @@ def post(
 def follow(
     handle: Annotated[
         str,
-        Field(
-            description="The handle of the user to follow (e.g., 'user.bsky.social')"
-        ),
+        Field(description="The handle of the user to follow (e.g., 'user.bsky.social')"),
     ],
 ) -> FollowResult:
     """Follow a user by their handle."""

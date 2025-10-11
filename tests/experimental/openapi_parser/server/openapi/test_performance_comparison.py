@@ -286,6 +286,4 @@ class TestPerformanceComparison:
         current_refs = len(gc.get_objects())
         # Allow reasonable memory growth but not exponential
         growth_ratio = current_refs / max(baseline_refs, 1)
-        assert growth_ratio < 3.0, (
-            f"Memory usage grew by {growth_ratio}x, which seems excessive"
-        )
+        assert growth_ratio < 3.0, f"Memory usage grew by {growth_ratio}x, which seems excessive"

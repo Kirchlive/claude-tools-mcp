@@ -46,9 +46,7 @@ class TestCreateServer:
         mcp = FastMCP()
 
         @mcp.tool(
-            description=(
-                "🌟 This tool uses emojis and UTF-8 characters: á é í ó ú ñ 漢字 🎉"
-            )
+            description=("🌟 This tool uses emojis and UTF-8 characters: á é í ó ú ñ 漢字 🎉")
         )
         def hello_world(name: str = "世界") -> str:
             return f"¡Hola, {name}! 👋"
@@ -422,9 +420,7 @@ class TestToolDecorator:
     async def test_tool_decorator_with_output_schema(self):
         mcp = FastMCP()
 
-        with pytest.raises(
-            ValueError, match='Output schemas must have "type" set to "object"'
-        ):
+        with pytest.raises(ValueError, match='Output schemas must have "type" set to "object"'):
 
             @mcp.tool(output_schema={"type": "integer"})
             def my_function(x: int) -> str:
@@ -469,9 +465,7 @@ class TestResourceDecorator:
     async def test_resource_decorator_incorrect_usage(self):
         mcp = FastMCP()
 
-        with pytest.raises(
-            TypeError, match="The @resource decorator was used incorrectly"
-        ):
+        with pytest.raises(TypeError, match="The @resource decorator was used incorrectly"):
 
             @mcp.resource  # Missing parentheses #type: ignore
             def get_data() -> str:
@@ -531,9 +525,7 @@ class TestResourceDecorator:
         obj = MyClass("My prefix:")
 
         mcp.add_resource(
-            Resource.from_function(
-                obj.get_data, uri="resource://data", name="instance-resource"
-            )
+            Resource.from_function(obj.get_data, uri="resource://data", name="instance-resource")
         )
 
         async with Client(mcp) as client:
@@ -551,9 +543,7 @@ class TestResourceDecorator:
                 return f"{cls.prefix} Hello, world!"
 
         mcp.add_resource(
-            Resource.from_function(
-                MyClass.get_data, uri="resource://data", name="class-resource"
-            )
+            Resource.from_function(MyClass.get_data, uri="resource://data", name="class-resource")
         )
 
         async with Client(mcp) as client:
@@ -646,9 +636,7 @@ class TestTemplateDecorator:
     async def test_template_decorator_incorrect_usage(self):
         mcp = FastMCP()
 
-        with pytest.raises(
-            TypeError, match="The @resource decorator was used incorrectly"
-        ):
+        with pytest.raises(TypeError, match="The @resource decorator was used incorrectly"):
 
             @mcp.resource  # Missing parentheses #type: ignore
             def get_data(name: str) -> str:
@@ -874,9 +862,7 @@ class TestPromptDecorator:
             message = result.messages[0]
             assert message.content.text == "Hello, World!"  # type: ignore[attr-defined]
 
-            result = await client.get_prompt(
-                "test_prompt", {"name": "World", "greeting": "Hi"}
-            )
+            result = await client.get_prompt("test_prompt", {"name": "World", "greeting": "Hi"})
             assert len(result.messages) == 1
             message = result.messages[0]
             assert message.content.text == "Hi, World!"  # type: ignore[attr-defined]
@@ -1247,9 +1233,7 @@ class TestResourcePrefixMounting:
             assert result[0].text == "Absolute resource content"  # type: ignore[attr-defined]
 
             # Template resource
-            result = await client.read_resource(
-                "resource://prefix/param-value/template"
-            )
+            result = await client.read_resource("resource://prefix/param-value/template")
             assert result[0].text == "Template resource with param-value"  # type: ignore[attr-defined]
 
     @pytest.mark.parametrize(
@@ -1290,16 +1274,10 @@ class TestResourcePrefixMounting:
         server = FastMCP()
 
         # Test matching
-        assert (
-            has_resource_prefix(uri, prefix, server.resource_prefix_format)
-            == expected_match
-        )
+        assert has_resource_prefix(uri, prefix, server.resource_prefix_format) == expected_match
 
         # Test stripping
-        assert (
-            remove_resource_prefix(uri, prefix, server.resource_prefix_format)
-            == expected_strip
-        )
+        assert remove_resource_prefix(uri, prefix, server.resource_prefix_format) == expected_strip
 
     async def test_import_server_with_new_prefix_format(self):
         """Test that import_server correctly uses the new prefix format."""
@@ -1338,9 +1316,7 @@ class TestResourcePrefixMounting:
             result = await client.read_resource("resource://imported//absolute/path")
             assert result[0].text == "Absolute resource content"  # type: ignore[attr-defined]
 
-            result = await client.read_resource(
-                "resource://imported/param-value/template"
-            )
+            result = await client.read_resource("resource://imported/param-value/template")
             assert result[0].text == "Template resource with param-value"  # type: ignore[attr-defined]
 
 
@@ -1354,9 +1330,7 @@ class TestShouldIncludeComponent:
 
     def test_exclude_string_tag_present_returns_false(self):
         """Test that when an exclude string tag is present in tags, returns False."""
-        tool = Tool(
-            name="test_tool", tags={"tag1", "tag2", "exclude_me"}, parameters={}
-        )
+        tool = Tool(name="test_tool", tags={"tag1", "tag2", "exclude_me"}, parameters={})
         mcp = FastMCP(tools=[tool], exclude_tags={"exclude_me"})
         result = mcp._should_enable_component(tool)
         assert result is False
@@ -1371,17 +1345,13 @@ class TestShouldIncludeComponent:
     def test_multiple_exclude_tags_any_match_returns_false(self):
         """Test that when any exclude tag matches, returns False."""
         tool = Tool(name="test_tool", tags={"tag1", "tag2", "tag3"}, parameters={})
-        mcp = FastMCP(
-            tools=[tool], exclude_tags={"not_present", "tag2", "also_not_present"}
-        )
+        mcp = FastMCP(tools=[tool], exclude_tags={"not_present", "tag2", "also_not_present"})
         result = mcp._should_enable_component(tool)
         assert result is False
 
     def test_include_string_tag_present_returns_true(self):
         """Test that when an include string tag is present in tags, returns True."""
-        tool = Tool(
-            name="test_tool", tags={"tag1", "include_me", "tag2"}, parameters={}
-        )
+        tool = Tool(name="test_tool", tags={"tag1", "include_me", "tag2"}, parameters={})
         mcp = FastMCP(tools=[tool], include_tags={"include_me"})
         result = mcp._should_enable_component(tool)
         assert result is True
@@ -1396,9 +1366,7 @@ class TestShouldIncludeComponent:
     def test_multiple_include_tags_any_match_returns_true(self):
         """Test that when any include tag matches, returns True."""
         tool = Tool(name="test_tool", tags={"tag1", "tag2", "tag3"}, parameters={})
-        mcp = FastMCP(
-            tools=[tool], include_tags={"not_present", "tag2", "also_not_present"}
-        )
+        mcp = FastMCP(tools=[tool], include_tags={"not_present", "tag2", "also_not_present"})
         result = mcp._should_enable_component(tool)
         assert result is True
 
@@ -1411,9 +1379,7 @@ class TestShouldIncludeComponent:
 
     def test_exclude_takes_precedence_over_include(self):
         """Test that exclude tags take precedence over include tags."""
-        tool = Tool(
-            name="test_tool", tags={"tag1", "tag2", "exclude_me"}, parameters={}
-        )
+        tool = Tool(name="test_tool", tags={"tag1", "tag2", "exclude_me"}, parameters={})
         mcp = FastMCP(tools=[tool], include_tags={"tag1"}, exclude_tags={"exclude_me"})
         result = mcp._should_enable_component(tool)
         assert result is False
@@ -1482,24 +1448,19 @@ class TestOpenAPIExperimentalFeatureFlag:
         # Capture all logs at INFO level and above using FastMCP's logger
         with caplog_for_fastmcp(caplog), caplog.at_level(logging.INFO):
             # Create server using from_openapi (should use legacy by default)
-            server = FastMCP.from_openapi(
-                openapi_spec=simple_openapi_spec, client=mock_client
-            )
+            server = FastMCP.from_openapi(openapi_spec=simple_openapi_spec, client=mock_client)
 
         # Should be the legacy implementation
         assert isinstance(server, LegacyFastMCPOpenAPI)
 
         # Should have logged the message about using legacy parser
         legacy_log_messages = [
-            record
-            for record in caplog.records
-            if "Using legacy OpenAPI parser" in record.message
+            record for record in caplog.records if "Using legacy OpenAPI parser" in record.message
         ]
         assert len(legacy_log_messages) == 1
         assert legacy_log_messages[0].levelno == logging.INFO
         assert (
-            "FASTMCP_EXPERIMENTAL_ENABLE_NEW_OPENAPI_PARSER=true"
-            in legacy_log_messages[0].message
+            "FASTMCP_EXPERIMENTAL_ENABLE_NEW_OPENAPI_PARSER=true" in legacy_log_messages[0].message
         )
 
     def test_from_openapi_uses_experimental_with_flag_and_no_log(
@@ -1513,24 +1474,18 @@ class TestOpenAPIExperimentalFeatureFlag:
         with caplog.at_level(logging.INFO):
             # Create server with experimental flag enabled
             with temporary_settings(experimental__enable_new_openapi_parser=True):
-                server = FastMCP.from_openapi(
-                    openapi_spec=simple_openapi_spec, client=mock_client
-                )
+                server = FastMCP.from_openapi(openapi_spec=simple_openapi_spec, client=mock_client)
 
         # Should be the experimental implementation
         assert isinstance(server, ExperimentalFastMCPOpenAPI)
 
         # Should not have logged the legacy parser message
         legacy_log_messages = [
-            record
-            for record in caplog.records
-            if "Using legacy OpenAPI parser" in record.message
+            record for record in caplog.records if "Using legacy OpenAPI parser" in record.message
         ]
         assert len(legacy_log_messages) == 0
 
-    def test_from_fastapi_uses_legacy_by_default_and_logs_message(
-        self, caplog: LogCaptureFixture
-    ):
+    def test_from_fastapi_uses_legacy_by_default_and_logs_message(self, caplog: LogCaptureFixture):
         """Test that from_fastapi uses legacy parser by default and emits log message."""
         # Capture all logs at INFO level and above using FastMCP's logger
         with caplog_for_fastmcp(caplog), caplog.at_level(logging.INFO):
@@ -1549,20 +1504,15 @@ class TestOpenAPIExperimentalFeatureFlag:
 
         # Should have logged the message about using legacy parser
         legacy_log_messages = [
-            record
-            for record in caplog.records
-            if "Using legacy OpenAPI parser" in record.message
+            record for record in caplog.records if "Using legacy OpenAPI parser" in record.message
         ]
         assert len(legacy_log_messages) == 1
         assert legacy_log_messages[0].levelno == logging.INFO
         assert (
-            "FASTMCP_EXPERIMENTAL_ENABLE_NEW_OPENAPI_PARSER=true"
-            in legacy_log_messages[0].message
+            "FASTMCP_EXPERIMENTAL_ENABLE_NEW_OPENAPI_PARSER=true" in legacy_log_messages[0].message
         )
 
-    def test_from_fastapi_uses_experimental_with_flag_and_no_log(
-        self, caplog: LogCaptureFixture
-    ):
+    def test_from_fastapi_uses_experimental_with_flag_and_no_log(self, caplog: LogCaptureFixture):
         """Test that from_fastapi uses experimental parser with flag and emits no log."""
         # Capture all logs at INFO level and above
         with caplog.at_level(logging.INFO):
@@ -1582,9 +1532,7 @@ class TestOpenAPIExperimentalFeatureFlag:
 
         # Should not have logged the legacy parser message
         legacy_log_messages = [
-            record
-            for record in caplog.records
-            if "Using legacy OpenAPI parser" in record.message
+            record for record in caplog.records if "Using legacy OpenAPI parser" in record.message
         ]
         assert len(legacy_log_messages) == 0
 
@@ -1619,18 +1567,14 @@ class TestSettingsFromEnvironment:
             server_file = Path(temp_dir) / "server.py"
             server_file.write_text(script)
 
-            transport: PythonStdioTransport = PythonStdioTransport(
-                script_path=server_file
-            )
+            transport: PythonStdioTransport = PythonStdioTransport(script_path=server_file)
 
             async with Client[PythonStdioTransport](transport=transport) as client:
                 tools = await client.list_tools()
 
                 assert tools == []
 
-        settings = Settings(
-            server_auth="fastmcp.server.auth.providers.azure.AzureProvider"
-        )
+        settings = Settings(server_auth="fastmcp.server.auth.providers.azure.AzureProvider")
 
         auth_class = settings.server_auth_class
 

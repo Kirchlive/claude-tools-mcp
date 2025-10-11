@@ -87,25 +87,15 @@ class ErrorHandlingMiddleware(Middleware):
         error_type = type(error)
 
         if error_type in (ValueError, TypeError):
-            return McpError(
-                ErrorData(code=-32602, message=f"Invalid params: {str(error)}")
-            )
+            return McpError(ErrorData(code=-32602, message=f"Invalid params: {str(error)}"))
         elif error_type in (FileNotFoundError, KeyError):
-            return McpError(
-                ErrorData(code=-32001, message=f"Resource not found: {str(error)}")
-            )
+            return McpError(ErrorData(code=-32001, message=f"Resource not found: {str(error)}"))
         elif error_type is PermissionError:
-            return McpError(
-                ErrorData(code=-32000, message=f"Permission denied: {str(error)}")
-            )
+            return McpError(ErrorData(code=-32000, message=f"Permission denied: {str(error)}"))
         elif error_type in (TimeoutError, asyncio.TimeoutError):
-            return McpError(
-                ErrorData(code=-32000, message=f"Request timeout: {str(error)}")
-            )
+            return McpError(ErrorData(code=-32000, message=f"Request timeout: {str(error)}"))
         else:
-            return McpError(
-                ErrorData(code=-32603, message=f"Internal error: {str(error)}")
-            )
+            return McpError(ErrorData(code=-32603, message=f"Internal error: {str(error)}"))
 
     async def on_message(self, context: MiddlewareContext, call_next: CallNext) -> Any:
         """Handle errors for all messages."""

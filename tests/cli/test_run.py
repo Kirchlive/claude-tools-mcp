@@ -117,9 +117,7 @@ class TestMCPConfig:
         mcp_config_path = tmp_path / "mcp_config.json"
 
         mcp_config = MCPConfig(
-            mcpServers={
-                "test_server": StdioMCPServer(command="python", args=[str(script_path)])
-            }
+            mcpServers={"test_server": StdioMCPServer(command="python", args=[str(script_path)])}
         )
         mcp_config.write_to_file(mcp_config_path)
 
@@ -297,9 +295,7 @@ mcp = fastmcp.FastMCP("TestServer")
 
         # Mock the prepare method and server run
         with (
-            patch.object(
-                FileSystemSource, "prepare", new_callable=AsyncMock
-            ) as prepare_mock,
+            patch.object(FileSystemSource, "prepare", new_callable=AsyncMock) as prepare_mock,
             patch("fastmcp.server.server.FastMCP.run_async", new_callable=AsyncMock),
         ):
             # Run the command
@@ -328,9 +324,7 @@ mcp = fastmcp.FastMCP("TestServer")
 
         # Mock the prepare method and server run
         with (
-            patch.object(
-                FileSystemSource, "prepare", new_callable=AsyncMock
-            ) as prepare_mock,
+            patch.object(FileSystemSource, "prepare", new_callable=AsyncMock) as prepare_mock,
             patch("fastmcp.server.server.FastMCP.run_async", new_callable=AsyncMock),
         ):
             # Run the command with skip_source=True
@@ -357,9 +351,7 @@ mcp = fastmcp.FastMCP("TestServer")
 
         # Mock the prepare method and server run
         with (
-            patch.object(
-                FileSystemSource, "prepare", new_callable=AsyncMock
-            ) as prepare_mock,
+            patch.object(FileSystemSource, "prepare", new_callable=AsyncMock) as prepare_mock,
             patch("fastmcp.server.server.FastMCP.run_async", new_callable=AsyncMock),
         ):
             # Run with direct file specification
@@ -386,9 +378,7 @@ mcp = fastmcp.FastMCP("TestServer")
 
         # Mock the prepare method and server run
         with (
-            patch.object(
-                FileSystemSource, "prepare", new_callable=AsyncMock
-            ) as prepare_mock,
+            patch.object(FileSystemSource, "prepare", new_callable=AsyncMock) as prepare_mock,
             patch("fastmcp.server.server.FastMCP.run_async", new_callable=AsyncMock),
         ):
             # Run with direct file specification and skip_source=True

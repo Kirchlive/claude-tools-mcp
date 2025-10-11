@@ -108,10 +108,7 @@ class TestSupabaseProvider:
         )
 
         assert len(provider.authorization_servers) == 1
-        assert (
-            str(provider.authorization_servers[0])
-            == "https://abc123.supabase.co/auth/v1"
-        )
+        assert str(provider.authorization_servers[0]) == "https://abc123.supabase.co/auth/v1"
 
 
 def run_mcp_server(host: str, port: int) -> None:

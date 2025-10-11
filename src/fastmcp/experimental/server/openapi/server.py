@@ -274,9 +274,7 @@ class FastMCPOpenAPI(FastMCP):
         tool_name = self._get_unique_name(name, "tool")
 
         base_description = (
-            route.description
-            or route.summary
-            or f"Executes {route.method} {route.path}"
+            route.description or route.summary or f"Executes {route.method} {route.path}"
         )
 
         # Use simplified description formatter for tools
@@ -305,8 +303,7 @@ class FastMCPOpenAPI(FastMCP):
                 logger.debug(f"Tool {tool_name} customized by component_fn")
             except Exception as e:
                 logger.warning(
-                    f"Error in component_fn for tool {tool_name}: {e}. "
-                    f"Using component as-is."
+                    f"Error in component_fn for tool {tool_name}: {e}. Using component as-is."
                 )
 
         # Use the potentially modified tool name as the registration key
@@ -326,9 +323,7 @@ class FastMCPOpenAPI(FastMCP):
         resource_name = self._get_unique_name(name, "resource")
 
         resource_uri = f"resource://{resource_name}"
-        base_description = (
-            route.description or route.summary or f"Represents {route.path}"
-        )
+        base_description = route.description or route.summary or f"Represents {route.path}"
 
         # Use simplified description for resources
         enhanced_description = format_simple_description(
@@ -382,9 +377,7 @@ class FastMCPOpenAPI(FastMCP):
         if path_params:
             uri_template_str += "/" + "/".join(f"{{{p}}}" for p in path_params)
 
-        base_description = (
-            route.description or route.summary or f"Template for {route.path}"
-        )
+        base_description = route.description or route.summary or f"Template for {route.path}"
 
         # Use simplified description for resource templates
         enhanced_description = format_simple_description(
@@ -401,18 +394,14 @@ class FastMCPOpenAPI(FastMCP):
                     **(
                         {"description": p.description}
                         if p.description
-                        and not (
-                            isinstance(p.schema_, dict) and "description" in p.schema_
-                        )
+                        and not (isinstance(p.schema_, dict) and "description" in p.schema_)
                         else {}
                     ),
                 }
                 for p in route.parameters
                 if p.location == "path"
             },
-            "required": [
-                p.name for p in route.parameters if p.location == "path" and p.required
-            ],
+            "required": [p.name for p in route.parameters if p.location == "path" and p.required],
         }
 
         template = OpenAPIResourceTemplate(

@@ -71,9 +71,7 @@ async def test_uvicorn_logging_with_custom_log_config(
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {
-            "test_formatter": {
-                "()": "tests.server.test_logging.CustomLogFormatterForTest"
-            }
+            "test_formatter": {"()": "tests.server.test_logging.CustomLogFormatterForTest"}
         },
         "handlers": {
             "test_handler": {
@@ -92,9 +90,7 @@ async def test_uvicorn_logging_with_custom_log_config(
     }
 
     server_task = asyncio.create_task(
-        mcp_server.run_http_async(
-            uvicorn_config={"log_config": sample_log_config}, port=8004
-        )
+        mcp_server.run_http_async(uvicorn_config={"log_config": sample_log_config}, port=8004)
     )
     await asyncio.sleep(0.01)
 
@@ -131,9 +127,7 @@ async def test_uvicorn_logging_custom_log_config_overrides_log_level_param(
         "version": 1,
         "disable_existing_loggers": False,
         "formatters": {
-            "test_formatter": {
-                "()": "tests.server.test_logging.CustomLogFormatterForTest"
-            }
+            "test_formatter": {"()": "tests.server.test_logging.CustomLogFormatterForTest"}
         },
         "handlers": {
             "test_handler": {

@@ -60,8 +60,7 @@ class TestAWSCognitoProviderSettings:
             assert settings.aws_region == "us-east-1"
             assert settings.client_id == "env_client_id"
             assert (
-                settings.client_secret
-                and settings.client_secret.get_secret_value() == "env_secret"
+                settings.client_secret and settings.client_secret.get_secret_value() == "env_secret"
             )
             assert settings.base_url == "https://example.com"
             assert settings.redirect_path == "/custom/callback"
@@ -149,9 +148,7 @@ class TestAWSCognitoProvider:
                 provider = AWSCognitoProvider()
 
                 assert provider._upstream_client_id == "env_client_id"
-                assert (
-                    provider._upstream_client_secret.get_secret_value() == "env_secret"
-                )
+                assert provider._upstream_client_secret.get_secret_value() == "env_secret"
                 assert str(provider.base_url) == "https://env-example.com/"
                 assert provider._token_validator.required_scopes == ["openid", "email"]
 
@@ -174,10 +171,7 @@ class TestAWSCognitoProvider:
                 )
 
                 assert provider._upstream_client_id == "explicit_client"
-                assert (
-                    provider._upstream_client_secret.get_secret_value()
-                    == "explicit_secret"
-                )
+                assert provider._upstream_client_secret.get_secret_value() == "explicit_secret"
                 # OIDC discovery should have configured the endpoints automatically
                 assert provider._upstream_authorization_endpoint is not None
 

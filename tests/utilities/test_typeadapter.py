@@ -41,9 +41,7 @@ class ClassWithMethods:
     def do_something(self, x: int) -> int:
         return x
 
-    def do_something_annotated(
-        self, x: Annotated[int, Field(description="A description")]
-    ) -> int:
+    def do_something_annotated(self, x: Annotated[int, Field(description="A description")]) -> int:
         return x
 
     def do_something_return_none(self) -> None:
@@ -58,9 +56,7 @@ def complex_arguments_fn(
     # list[str] | str is an interesting case because if it comes in as JSON like
     # "[\"a\", \"b\"]" then it will be naively parsed as a string.
     list_str_or_str: list[str] | str,
-    an_int_annotated_with_field: Annotated[
-        int, Field(description="An int with a field")
-    ],
+    an_int_annotated_with_field: Annotated[int, Field(description="An int with a field")],
     an_int_annotated_with_field_and_others: Annotated[
         int,
         str,  # Should be ignored, really
@@ -72,9 +68,7 @@ def complex_arguments_fn(
         "123",
         456,
     ],
-    field_with_default_via_field_annotation_before_nondefault_arg: Annotated[
-        int, Field(default=1)
-    ],
+    field_with_default_via_field_annotation_before_nondefault_arg: Annotated[int, Field(default=1)],
     unannotated,
     my_model_a: SomeInputModelA,
     my_model_a_forward_ref: "SomeInputModelA",
@@ -131,9 +125,7 @@ async def test_complex_function_runtime_arg_validation_non_json():
     # Test with minimum required arguments
     args = {"x": 1}
     result = type_adapter.validate_python(args)
-    assert (
-        result == "1-default"
-    )  # Don't call result() as TypeAdapter returns the value directly
+    assert result == "1-default"  # Don't call result() as TypeAdapter returns the value directly
 
     # Test with all arguments
     args = {"x": 1, "y": "hello"}
@@ -180,9 +172,7 @@ def test_convert_str_to_complex_type():
 def test_skip_names():
     """Test that skipped parameters are not included in the schema"""
 
-    def func_with_many_params(
-        keep_this: int, skip_this: str, also_keep: float, also_skip: bool
-    ):
+    def func_with_many_params(keep_this: int, skip_this: str, also_keep: float, also_skip: bool):
         return keep_this, skip_this, also_keep, also_skip
 
     # Get schema and prune parameters

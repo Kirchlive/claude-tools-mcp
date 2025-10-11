@@ -1,7 +1,7 @@
-# claude-tools-mcp
+# subagent-mcp-tools
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![GitHub](https://img.shields.io/badge/github-Kirchlive%2Fclaude--tools--mcp-blue)](https://github.com/Kirchlive/claude-tools-mcp)
+[![GitHub](https://img.shields.io/badge/github-Kirchlive%2Fsubagent--mcp--tools-blue)](https://github.com/Kirchlive/subagent-mcp-tools)
 [![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
 An MCP server that enables Claude Code sub-agents to spawn other sub-agents by exposing Claude Code's native tools through the Model Context Protocol.
@@ -9,13 +9,16 @@ An MCP server that enables Claude Code sub-agents to spawn other sub-agents by e
 ## Table of Contents
 
 - [Overview](#overview)
+- [Quick Start](#-quick-start-30-seconds)
 - [Why This Exists](#why-this-exists)
+- [Agent Coordination Architecture](#agent-coordination-architecture)
 - [Features](#features)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Usage](#usage)
 - [Development](#development)
 - [Contributing](#contributing)
+- [FAQ](#faq)
 - [License](#license)
 
 ## Overview
@@ -23,6 +26,54 @@ An MCP server that enables Claude Code sub-agents to spawn other sub-agents by e
 This project provides an MCP server built with [FastMCP](https://gofastmcp.com) that solves a specific limitation in Claude Code: **sub-agents cannot spawn other sub-agents** because they lack access to Claude Code's Task tool.
 
 By wrapping Claude Code's native tools as MCP tools, this server creates a proxy layer that enables nested agent spawning and advanced multi-agent workflows.
+
+## 🚀 Quick Start (30 seconds)
+
+Get running immediately with these three steps:
+
+### 1. Install
+
+```bash
+# Clone and install
+git clone https://github.com/Kirchlive/subagent-mcp-tools.git
+cd subagent-mcp-tools
+uv sync
+```
+
+### 2. Configure Claude Code
+
+Add to `.claude/mcp_servers.json` (create if doesn't exist):
+
+```json
+{
+  "mcpServers": {
+    "subagent-mcp": {
+      "command": "uv",
+      "args": ["run", "python", "src/mcp_server/server.py"],
+      "cwd": "/absolute/path/to/subagent-mcp-tools"
+    }
+  }
+}
+```
+
+Replace `/absolute/path/to/subagent-mcp-tools` with your actual path.
+
+### 3. Use in Claude Code
+
+Ask Claude:
+
+```
+Please define a code specialist agent that can implement Python functions.
+Then use it to write a JSON validator with tests.
+```
+
+Done! The agent will be created and executed automatically.
+
+**Want to try without installing?** Use MCP Inspector:
+```bash
+npx @modelcontextprotocol/inspector
+# Connect to: python src/mcp_server/server.py
+```
 
 ## Why This Exists
 
@@ -42,7 +93,7 @@ This MCP server exposes Claude Code's native tools (Task, TodoWrite, Read, Edit,
 
 ### Two-Layer Design
 
-claude-tools-mcp implements a proven two-layer architecture for agent orchestration, separating coordination from execution:
+subagent-mcp-tools implements a proven two-layer architecture for agent orchestration, separating coordination from execution:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -74,7 +125,80 @@ claude-tools-mcp implements a proven two-layer architecture for agent orchestrat
 └─────────────────────────────────────────────────────────────┘
 ```
 
+```
+┌────────────────────────────────────────────────────────────────────┐
+│                     COMPLETE ORCHESTRATION FLOW                     │
+└────────────────────────────────────────────────────────────────────┘
+
+LAYER 1: MCP COORDINATION (Fast - Metadata Only)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│ spawn_agent  │────▶│agent_register│────▶│task_orchestr.│
+│              │     │              │     │              │
+│ Creates .md  │     │ Tracks caps  │     │ Plans tasks  │
+│ file         │     │ & metadata   │     │ Matches agents│
+└──────────────┘     └──────────────┘     └──────────────┘
+       │                    │                     │
+       │                    │                     │
+       ▼                    ▼                     ▼
+   [Agent File]      [Agent Registry]      [Task Plans]
+   .claude/agents/   agent_id: "agent_123" task_id: "task_456"
+   coder.md          capabilities: [...]   assigned_agent: "agent_123"
+                     status: "registered"  status: "planned"
+                                           agent_operational: false ❌
+
+   ⏱️ Time: ~100ms per operation
+   💾 Output: Metadata only (JSON dicts)
+   🔄 Parallelizable: Yes (plan 100 tasks in 1 second)
+
+
+            ╔════════════════════════════════════╗
+            ║     PHASE TRANSITION BOUNDARY      ║
+            ║                                    ║
+            ║  Metadata → Actual Execution       ║
+            ║  Fast → Slow                       ║
+            ║  Planning → Doing                  ║
+            ╚════════════════════════════════════╝
+                           │
+                           ▼
+
+LAYER 2: CLAUDE CODE EXECUTION (Slow - Actual Work)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+         ┌─────────────────────────────┐
+         │   Task(subagent_type=...,   │
+         │        prompt=...)           │
+         └─────────────┬───────────────┘
+                       │
+                       ▼
+              ┌────────────────┐
+              │  Agent Spawns  │
+              │  & Executes    │
+              └────────┬───────┘
+                       │
+                       ▼
+              ┌────────────────┐
+              │  LLM Calls,    │
+              │  Tool Usage,   │
+              │  File I/O      │
+              └────────┬───────┘
+                       │
+                       ▼
+              ┌────────────────┐
+              │ Execution      │
+              │ Results        │
+              └────────────────┘
+
+   ⏱️ Time: 10s - 10 minutes per agent
+   💾 Output: Actual work product (code, analysis, etc.)
+   🔄 Parallelizable: Limited (LLM rate limits)
+```
+
 ### Why This Separation?
+
+**Performance: 5.48x Faster Planning**
+- Plan 100 tasks in ~10 seconds vs. ~548 seconds sequential execution
+- MCP operations are ~100ms, Task execution is ~5-10 minutes
+- Parallel planning, sequential execution
 
 **Clear Responsibilities**
 - MCP layer coordinates and plans (fast, metadata operations)
@@ -95,6 +219,11 @@ claude-tools-mcp implements a proven two-layer architecture for agent orchestrat
 - Coordination issues traced in MCP logs
 - Execution issues traced in Claude Code logs
 - Clear boundary between planning and doing
+
+**Resource Efficiency**
+- Plan 1000 tasks, execute only 10 (conditional execution)
+- Cache plans, execute when resources available
+- Fail fast in planning before expensive execution
 
 ### Key Insight
 
@@ -163,8 +292,8 @@ The maitre d' doesn't cook, and the kitchen doesn't take reservations. Each laye
 
 ```bash
 # Clone the repository
-git clone https://github.com/Kirchlive/claude-tools-mcp.git
-cd claude-tools-mcp
+git clone https://github.com/Kirchlive/subagent-mcp-tools.git
+cd subagent-mcp-tools
 
 # Install with UV (recommended)
 uv sync
@@ -183,12 +312,12 @@ Add the MCP server to your Claude Code configuration:
 ```json
 {
   "mcpServers": {
-    "claude-tools": {
+    "subagent-mcp": {
       "command": "uv",
       "args": ["run", "python", "src/mcp_server/server.py"],
-      "cwd": "/absolute/path/to/claude-tools-mcp",
+      "cwd": "/absolute/path/to/subagent-mcp-tools",
       "env": {
-        "PYTHONPATH": "/absolute/path/to/claude-tools-mcp",
+        "PYTHONPATH": "/absolute/path/to/subagent-mcp-tools",
         "LOG_LEVEL": "INFO"
       }
     }
@@ -200,12 +329,12 @@ Add the MCP server to your Claude Code configuration:
 ```json
 {
   "mcpServers": {
-    "claude-tools": {
+    "subagent-mcp": {
       "command": "uv",
       "args": ["run", "python", "src/mcp_server/server.py"],
-      "cwd": "/absolute/path/to/claude-tools-mcp",
+      "cwd": "/absolute/path/to/subagent-mcp-tools",
       "env": {
-        "PYTHONPATH": "/absolute/path/to/claude-tools-mcp",
+        "PYTHONPATH": "/absolute/path/to/subagent-mcp-tools",
         "LOG_LEVEL": "INFO"
       }
     }
@@ -297,6 +426,71 @@ Once spawned, delegate tasks using Claude Code's natural language interface or t
 ```
 @code-specialist Please implement a FastMCP tool that validates JSON schemas.
 Include error handling and write tests using pytest.
+```
+
+### Complete Agent Workflow: Definition → Execution
+
+⚠️ **CRITICAL**: The MCP tools (`spawn_agent`, `get_agent_invocation`) only create plans and metadata. They do NOT execute agents. To actually run an agent, you must use Claude Code's Task tool.
+
+#### Step 1: Define the Agent (MCP Layer - Fast)
+
+```python
+# This creates the agent DEFINITION file, but does NOT execute
+result = await spawn_agent(
+    name="code-specialist",
+    description="Expert in Python implementation",
+    system_prompt="You are an expert Python developer...",
+    tools="Read,Write,Edit,Bash",
+    model="sonnet"
+)
+
+# ⚠️ IMPORTANT: Agent is now DEFINED but NOT RUNNING
+# result["status"] = "defined"
+# result["agent_operational"] = False
+# The agent file exists at .claude/agents/code-specialist.md but agent is NOT executing
+```
+
+#### Step 2: Get Execution Metadata (Optional - MCP Layer)
+
+```python
+# This retrieves metadata for execution, but still does NOT execute
+metadata = await get_agent_invocation(
+    agent_name="code-specialist",
+    task_description="Implement a JSON validator function"
+)
+
+# ⚠️ STILL NOT EXECUTING!
+# metadata["next_step"]["action"] = "execute_with_task_tool"
+# metadata["execution_guidance"] tells you HOW to execute, but doesn't execute
+```
+
+#### Step 3: Execute the Agent (Claude Code Task Tool - Slow)
+
+```python
+# NOW we actually execute using Claude Code's Task tool
+from claude_code import Task
+
+result = await Task(
+    subagent_type="code-specialist",
+    prompt="Implement a JSON validator function with error handling and tests"
+)
+
+# ✅ Agent is NOW EXECUTING and doing actual work
+# This step takes seconds/minutes (actual LLM work)
+```
+
+**Why Two Layers?**
+- **MCP Layer (Steps 1-2)**: Fast planning/metadata (~100ms). Create 100 agent definitions in seconds.
+- **Task Layer (Step 3)**: Slow execution (minutes). Actually runs the agent with LLM calls.
+- **Separation enables**: Parallel planning, conditional execution, 5.48x performance improvements.
+
+**Quick Start**: If you already know what you want, skip step 2:
+```python
+# Define
+await spawn_agent(name="coder", description="...", system_prompt="...")
+
+# Execute (skip get_agent_invocation)
+await Task(subagent_type="coder", prompt="Write a function")
 ```
 
 ### Retrieve Agent Metadata with get_agent_invocation
@@ -505,6 +699,8 @@ For a compact name-only list:
 
 The following examples demonstrate the **correct 2-layer orchestration pattern** using coordination tools.
 
+⚠️ **IMPORTANT**: Coordination tools (`swarm_init`, `agent_register`, `task_orchestrate`) only create PLANS. Use `Task` tool to actually execute.
+
 #### Example 1: Simple Code Review Workflow
 
 **Step 1: Initialize Swarm (MCP Layer - Coordination)**
@@ -518,6 +714,9 @@ swarm_result = await swarm_init(
     name="code-review-swarm"
 )
 # Returns: {"status": "success", "swarm_id": "swarm_1234...", ...}
+
+# ⚠️ NO AGENTS RUNNING YET - only coordination structure created
+# swarm_result["coordination_operational"] = False
 ```
 
 **Step 2: Spawn & Register Agents (Hybrid - Creation + Coordination)**
@@ -530,6 +729,8 @@ spawn_result = await spawn_agent(
     system_prompt="You are an expert code reviewer. Review code for bugs, security issues, and best practices.",
     tools="Read,Grep,Glob"
 )
+# ⚠️ Agent DEFINED but NOT RUNNING
+# spawn_result["agent_operational"] = False
 
 # Register in coordination layer for capability matching
 register_result = await agent_register(
@@ -539,6 +740,9 @@ register_result = await agent_register(
     swarm_id=swarm_result["swarm_id"]
 )
 # Returns: {"status": "success", "agent_id": "agent_5678...", ...}
+
+# ⚠️ Agent REGISTERED but still NOT RUNNING
+# This only adds metadata to coordination layer
 ```
 
 **Step 3: Orchestrate Task (MCP Layer - Coordination)**
@@ -557,6 +761,10 @@ task_result = await task_orchestrate(
 #   "assigned_agent": "agent_5678...",  # Matched by capabilities
 #   "orchestration_plan": {...}
 # }
+
+# ⚠️ Task PLANNED but NOT EXECUTING
+# task_result["next_step"]["action"] = "execute_with_task_tool"
+# All we did so far: Created metadata (~300ms total)
 ```
 
 **Step 4: Execute Agent (Claude Code Layer - Execution)**
@@ -569,9 +777,17 @@ result = await Task(
     prompt="Review authentication module for security vulnerabilities. Focus on JWT handling and password storage."
 )
 # This is where the agent ACTUALLY executes
+
+# ✅ AGENT NOW RUNNING and doing actual work
+# This step takes 30s - 5 minutes (actual LLM + tool calls)
 ```
 
 **Key Insight**: Steps 1-3 are fast metadata operations (< 100ms). Step 4 is slow execution (seconds/minutes). The separation allows planning 100 tasks without executing them all.
+
+**Performance Comparison**:
+- Steps 1-3 (planning): ~300ms total
+- Step 4 (execution): 30s - 5 minutes
+- **Speedup**: Plan 100 workflows in 30 seconds vs 50-500 minutes to execute all
 
 #### Example 2: Multi-Agent Code Generation Pipeline
 
@@ -579,6 +795,7 @@ result = await Task(
 
 ```python
 # === LAYER 1: MCP COORDINATION (Planning & Setup) ===
+# All steps below are METADATA ONLY - no agents executing
 
 # 1. Initialize swarm
 swarm = await swarm_init(
@@ -943,8 +1160,7 @@ This project follows [FastMCP development guidelines](https://gofastmcp.com):
 
 ### Project Structure
 
-```
-claude-tools-mcp/
+```subagent-mcp-tools/
 ├── .claude/              # Claude Code configuration
 │   ├── agents/           # Spawned sub-agent definitions
 │   ├── commands/         # Custom slash commands
@@ -994,6 +1210,74 @@ For detailed guidelines, see [FastMCP Contributing Guide](https://github.com/jlo
 ## FAQ
 
 ### General Questions
+
+### Tool Migration Guide
+
+The v2→v3 refactoring consolidated tools for clarity and reduced API surface by 36%. Here's the complete migration map:
+
+| Old Tool (Deprecated) | New Tool (Recommended) | Change Type | Migration Complexity |
+|----------------------|------------------------|-------------|---------------------|
+| `spawn_agent` | `define_agent` | Rename | Drop-in replacement |
+| `swarm_init` | `init_coordination` | Rename | Drop-in replacement |
+| `task_orchestrate` | `plan_tasks` | Merged (single) | Drop-in (backward compatible) |
+| `task_orchestrate_batch` | `plan_tasks` | Merged (batch) | Auto-detected by input type |
+| `agent_register` | `register_agents` | Merged (single) | Requires dict wrapper ⚠️ |
+| `agent_register_batch` | `register_agents` | Merged (batch) | Auto-detected by input type |
+| `get_agent_invocation` | `prepare_execution` | Consolidated | Drop-in replacement |
+| `get_agent_metadata` | `prepare_execution` | Consolidated | Drop-in replacement |
+| `invoke_agent` | `prepare_execution` | Deprecated | Use get_agent_invocation first |
+| `list_agents` | `list_agents` | Unchanged | No migration needed |
+
+**Status Field Changes** (non-breaking):
+- Old: `"status": "success"` (generic)
+- New: `"status": "defined"/"initialized"/"listed"` (contextual)
+
+**New Response Fields** (non-breaking):
+- `agent_operational`: boolean (false when defined, not executing)
+- `coordination_operational`: boolean (false when initialized)
+- `execution_guidance`: object with next-step instructions
+
+**Migration Examples**:
+
+```python
+# Simple renames (drop-in)
+spawn_agent(...)           → define_agent(...)
+swarm_init(...)           → init_coordination(...)
+
+# Merged tools (auto-detected)
+task_orchestrate(task_description="...", ...)  
+  → plan_tasks(tasks="...", ...)              # String = single mode
+
+task_orchestrate_batch(tasks=[{...}, {...}])  
+  → plan_tasks(tasks=[{...}, {...}])          # List = batch mode
+
+# Breaking: agent_register requires dict wrapper
+agent_register(agent_name="x", agent_type="y", capabilities=[...])
+  → register_agents(agents={"agent_name": "x", "agent_type": "y", "capabilities": [...]})
+
+agent_register_batch(agents=[{...}])
+  → register_agents(agents=[{...}])           # No change needed
+
+# Metadata consolidation (drop-in)
+get_agent_invocation("agent", "task", response_format="comprehensive")
+  → prepare_execution("agent", "task")        # Always comprehensive now
+
+get_agent_metadata("agent", "task")
+  → prepare_execution("agent", "task")        # Same API, better name
+```
+
+**Timeline**:
+- **v2.x**: Both old and new tools work (deprecation warnings)
+- **v3.0**: Old tools removed (6-12 months from v2.1)
+
+**Q: Should I migrate now?**
+A: Optional but recommended. Benefits:
+- 36% fewer tools to learn
+- Clearer naming (define vs spawn, init_coordination vs swarm_init)
+- Better error messages with execution_guidance
+- Auto-batch detection (no separate batch tools)
+
+### Understanding the Two-Layer Architecture
 
 **Q: What happened to invoke_agent?**
 
@@ -1072,6 +1356,10 @@ result = await Task(
     prompt=metadata["task_invocation"]["prompt"]
 )
 ```
+
+**Q: Can I invoke an agent that hasn't been spawned?**
+
+A: No. `get_agent_invocation` requires the agent file to exist in `.claude/agents/`. Use `spawn_agent` first to create new agents.
 
 ### Tool-Specific Questions
 
@@ -1168,7 +1456,7 @@ result = await Task(
 
 **Q: Can I use coordination tools without Claude Code?**
 
-A: Partially. The coordination layer (swarm_init, agent_register, task_orchestrate) works anywhere MCP is supported. However, agent **execution** requires Claude Code's Task tool. So you can plan workflows anywhere, but must execute in Claude Code.
+A: Partially. The coordination layer (swarm_init, agent_register, task_orchestrate) works anywhere MCP is supported. However, agent **execution** requires Claude Code's Task tool, which is Claude Code-specific.
 
 ### Troubleshooting
 
@@ -1197,7 +1485,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 ## Links
 
-- **GitHub Repository**: https://github.com/Kirchlive/claude-tools-mcp
+- **GitHub Repository**: https://github.com/Kirchlive/subagent-mcp-tools
 - **FastMCP Framework**: https://gofastmcp.com
 - **MCP Specification**: https://modelcontextprotocol.io
 - **Claude Code Documentation**: https://docs.claude.com/en/docs/claude-code

@@ -52,9 +52,7 @@ class TestDeepObjectStyle:
                         "responses": {
                             "200": {
                                 "description": "Success",
-                                "content": {
-                                    "application/json": {"schema": {"type": "integer"}}
-                                },
+                                "content": {"application/json": {"schema": {"type": "integer"}}},
                             }
                         },
                     }
@@ -73,9 +71,7 @@ class TestDeepObjectStyle:
         assert parameter.style == "deepObject", (
             f"Expected style='deepObject', got {parameter.style}"
         )
-        assert parameter.explode is True, (
-            f"Expected explode=True, got {parameter.explode}"
-        )
+        assert parameter.explode is True, f"Expected explode=True, got {parameter.explode}"
 
     async def test_deepobject_style_request_serialization(self):
         """Test that deepObject style results in bracketed query parameters in HTTP requests.
@@ -135,9 +131,7 @@ class TestDeepObjectStyle:
         )
 
         # Execute tool with object parameter (as it would come from user input)
-        await tool.run(
-            {"target": {"id": "57dc372a81b610496e8b465e", "type": "organisation"}}
-        )
+        await tool.run({"target": {"id": "57dc372a81b610496e8b465e", "type": "organisation"}})
 
         # Verify the HTTP request was made with deepObject-style parameters
         mock_client.request.assert_called_once()
@@ -276,6 +270,4 @@ class TestDeepObjectStyle:
 
         # Should use the parameter as-is since it's not an object
         assert "param" in params, "param parameter should be present"
-        assert params["param"] == "test_value", (
-            f"Expected 'test_value', got {params.get('param')}"
-        )
+        assert params["param"] == "test_value", f"Expected 'test_value', got {params.get('param')}"

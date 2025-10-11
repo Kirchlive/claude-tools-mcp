@@ -31,8 +31,7 @@ class TestGitHubProviderSettings:
 
             assert settings.client_id == "env_client_id"
             assert (
-                settings.client_secret
-                and settings.client_secret.get_secret_value() == "env_secret"
+                settings.client_secret and settings.client_secret.get_secret_value() == "env_secret"
             )
             assert settings.base_url == "https://example.com"
             assert settings.redirect_path == "/custom/callback"
@@ -123,9 +122,7 @@ class TestGitHubProvider:
             )
 
             assert provider._upstream_client_id == "explicit_client"
-            assert (
-                provider._upstream_client_secret.get_secret_value() == "explicit_secret"
-            )
+            assert provider._upstream_client_secret.get_secret_value() == "explicit_secret"
 
     def test_init_missing_client_id_raises_error(self):
         """Test that missing client_id raises ValueError."""
@@ -172,9 +169,7 @@ class TestGitHubTokenVerifier:
         """Test initialization with defaults."""
         verifier = GitHubTokenVerifier()
 
-        assert (
-            verifier.required_scopes == []
-        )  # Parent TokenVerifier sets empty list as default
+        assert verifier.required_scopes == []  # Parent TokenVerifier sets empty list as default
         assert verifier.timeout_seconds == 10
 
     @pytest.mark.asyncio
@@ -225,9 +220,7 @@ class TestGitHubTokenVerifier:
         mock_client.get.side_effect = [user_response, scopes_response]
 
         # Patch the AsyncClient context manager
-        with patch(
-            "fastmcp.server.auth.providers.github.httpx.AsyncClient"
-        ) as mock_client_class:
+        with patch("fastmcp.server.auth.providers.github.httpx.AsyncClient") as mock_client_class:
             mock_client_class.return_value.__aenter__.return_value = mock_client
 
             result = await verifier.verify_token("valid_token")

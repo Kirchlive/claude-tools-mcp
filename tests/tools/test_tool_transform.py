@@ -27,9 +27,7 @@ def get_property(tool: Tool, name: str) -> dict[str, Any]:
 
 @pytest.fixture
 def add_tool() -> FunctionTool:
-    def add(
-        old_x: Annotated[int, Field(description="old_x description")], old_y: int = 10
-    ) -> int:
+    def add(old_x: Annotated[int, Field(description="old_x description")], old_y: int = 10) -> int:
         print("running!")
         return old_x + old_y
 
@@ -45,36 +43,26 @@ def test_tool_from_tool_no_change(add_tool):
 
 
 async def test_renamed_arg_description_is_maintained(add_tool):
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_x": ArgTransform(name="new_x")}
-    )
-    assert (
-        new_tool.parameters["properties"]["new_x"]["description"] == "old_x description"
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_x": ArgTransform(name="new_x")})
+    assert new_tool.parameters["properties"]["new_x"]["description"] == "old_x description"
 
 
 async def test_tool_defaults_are_maintained_on_unmapped_args(add_tool):
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_x": ArgTransform(name="new_x")}
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_x": ArgTransform(name="new_x")})
     result = await new_tool.run(arguments={"new_x": 1})
     # The parent tool returns int which gets wrapped as structured output
     assert result.structured_content == {"result": 11}
 
 
 async def test_tool_defaults_are_maintained_on_mapped_args(add_tool):
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_y": ArgTransform(name="new_y")}
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_y": ArgTransform(name="new_y")})
     result = await new_tool.run(arguments={"old_x": 1})
     # The parent tool returns int which gets wrapped as structured output
     assert result.structured_content == {"result": 11}
 
 
 def test_tool_change_arg_name(add_tool):
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_x": ArgTransform(name="new_x")}
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_x": ArgTransform(name="new_x")})
 
     assert sorted(new_tool.parameters["properties"]) == ["new_x", "old_y"]
     assert get_property(new_tool, "new_x") == get_property(add_tool, "old_x")
@@ -90,21 +78,15 @@ def test_tool_change_arg_description(add_tool):
 
 
 async def test_tool_drop_arg(add_tool):
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_y": ArgTransform(hide=True)}
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_y": ArgTransform(hide=True)})
     assert sorted(new_tool.parameters["properties"]) == ["old_x"]
     result = await new_tool.run(arguments={"old_x": 1})
     assert result.structured_content == {"result": 11}
 
 
 async def test_dropped_args_error_if_provided(add_tool):
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_y": ArgTransform(hide=True)}
-    )
-    with pytest.raises(
-        TypeError, match="Got unexpected keyword argument\\(s\\): old_y"
-    ):
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_y": ArgTransform(hide=True)})
+    with pytest.raises(TypeError, match="Got unexpected keyword argument\\(s\\): old_y"):
         await new_tool.run(arguments={"old_x": 1, "old_y": 2})
 
 
@@ -122,9 +104,7 @@ async def test_hidden_arg_with_constant_default(add_tool):
 
 async def test_hidden_arg_without_default_uses_parent_default(add_tool):
     """Test that hidden argument without default uses parent's default."""
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_y": ArgTransform(hide=True)}
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_y": ArgTransform(hide=True)})
     # Only old_x should be exposed
     assert sorted(new_tool.parameters["properties"]) == ["old_x"]
     # Should pass old_x=3 and let parent use its default old_y=10
@@ -209,9 +189,7 @@ async def test_hidden_param_prunes_defs():
         return a.x + (b.y if b else 0)
 
     # Hide parameter 'b'
-    new_tool = Tool.from_tool(
-        tool_with_refs, transform_args={"b": ArgTransform(hide=True)}
-    )
+    new_tool = Tool.from_tool(tool_with_refs, transform_args={"b": ArgTransform(hide=True)})
 
     schema = new_tool.parameters
     # Only 'a' should be visible
@@ -292,9 +270,7 @@ async def test_custom_fn_with_kwargs_and_no_transform_args(add_tool):
     result = await new_tool.run(arguments={"extra": 1, "old_x": 2, "old_y": 3})
     assert result.content[0].text == "6"  # type: ignore[attr-defined]
     assert result.structured_content == {"result": 6}
-    assert new_tool.parameters["required"] == IsList(
-        "extra", "old_x", check_order=False
-    )
+    assert new_tool.parameters["required"] == IsList("extra", "old_x", check_order=False)
     assert list(new_tool.parameters["properties"]) == IsList(
         "extra", "old_x", "old_y", check_order=False
     )
@@ -334,9 +310,7 @@ async def test_fn_with_kwargs_receives_transformed_arg_names(add_tool):
 async def test_fn_with_kwargs_handles_partial_explicit_args(add_tool):
     """Test that function can explicitly handle some transformed args while others pass through kwargs."""
 
-    async def custom_fn(
-        new_x: int, some_other_param: str = "default", **kwargs
-    ) -> ToolResult:
+    async def custom_fn(new_x: int, some_other_param: str = "default", **kwargs) -> ToolResult:
         # x is explicitly handled, y should come through kwargs with transformed name
         assert kwargs == {"old_y": 7}
         result = await forward(new_x=new_x, **kwargs)
@@ -347,9 +321,7 @@ async def test_fn_with_kwargs_handles_partial_explicit_args(add_tool):
         transform_fn=custom_fn,
         transform_args={"old_x": ArgTransform(name="new_x")},
     )
-    result = await new_tool.run(
-        arguments={"new_x": 3, "old_y": 7, "some_other_param": "test"}
-    )
+    result = await new_tool.run(arguments={"new_x": 3, "old_y": 7, "some_other_param": "test"})
     assert result.content[0].text == "10"  # type: ignore[attr-defined]
     assert result.structured_content == {"result": 10}
 
@@ -435,9 +407,7 @@ def test_transform_args_validation_unknown_arg(add_tool):
     with pytest.raises(
         ValueError, match="Unknown arguments in transform_args: unknown_param"
     ) as exc_info:
-        Tool.from_tool(
-            add_tool, transform_args={"unknown_param": ArgTransform(name="new_name")}
-        )
+        Tool.from_tool(add_tool, transform_args={"unknown_param": ArgTransform(name="new_name")})
 
     assert "`add`" in str(exc_info.value)
 
@@ -579,9 +549,7 @@ class MyTypedDict(TypedDict):
 )
 def test_arg_transform_type_handling(add_tool, py_type, json_type):
     """Test that ArgTransform type attribute gets applied to schema."""
-    new_tool = Tool.from_tool(
-        add_tool, transform_args={"old_x": ArgTransform(type=py_type)}
-    )
+    new_tool = Tool.from_tool(add_tool, transform_args={"old_x": ArgTransform(type=py_type)})
 
     # Check that the type was changed in the schema
     x_prop = get_property(new_tool, "old_x")
@@ -598,9 +566,7 @@ def test_arg_transform_annotated_types(add_tool):
     tool = Tool.from_tool(
         add_tool,
         transform_args={
-            "old_x": ArgTransform(
-                type=Annotated[int, Field(description="An annotated integer")]
-            )
+            "old_x": ArgTransform(type=Annotated[int, Field(description="An annotated integer")])
         },
     )
 
@@ -613,9 +579,7 @@ def test_arg_transform_annotated_types(add_tool):
     tool2 = Tool.from_tool(
         add_tool,
         transform_args={
-            "old_x": ArgTransform(
-                type=Annotated[str, Field(min_length=1, max_length=10)]
-            )
+            "old_x": ArgTransform(type=Annotated[str, Field(min_length=1, max_length=10)])
         },
     )
 
@@ -687,9 +651,7 @@ async def test_arg_transform_precedence_over_function_with_kwargs():
 
     assert x_prop["type"] == "integer"  # ArgTransform type wins over function's str
     assert x_prop["default"] == 42  # ArgTransform default wins over function's default
-    assert (
-        y_prop["description"] == "ArgTransform description"
-    )  # ArgTransform description
+    assert y_prop["description"] == "ArgTransform description"  # ArgTransform description
 
     # x should not be required due to ArgTransform default
     assert "x" not in tool.parameters["required"]
@@ -803,9 +765,7 @@ async def test_arg_transform_default_factory():
     # Create a tool with default_factory for hidden timestamp
     new_tool = Tool.from_tool(
         base_tool,
-        transform_args={
-            "timestamp": ArgTransform(hide=True, default_factory=lambda: 12345.0)
-        },
+        transform_args={"timestamp": ArgTransform(hide=True, default_factory=lambda: 12345.0)},
     )
 
     # Only x should be visible since timestamp is hidden
@@ -831,9 +791,7 @@ async def test_arg_transform_default_factory_called_each_time():
 
     new_tool = Tool.from_tool(
         base_tool,
-        transform_args={
-            "counter": ArgTransform(hide=True, default_factory=counter_factory)
-        },
+        transform_args={"counter": ArgTransform(hide=True, default_factory=counter_factory)},
     )
 
     # Only x should be visible since counter is hidden
@@ -860,9 +818,7 @@ async def test_arg_transform_hidden_with_default_factory():
 
     new_tool = Tool.from_tool(
         base_tool,
-        transform_args={
-            "request_id": ArgTransform(hide=True, default_factory=make_request_id)
-        },
+        transform_args={"request_id": ArgTransform(hide=True, default_factory=make_request_id)},
     )
 
     # Only x should be visible
@@ -875,17 +831,13 @@ async def test_arg_transform_hidden_with_default_factory():
 
 async def test_arg_transform_default_and_factory_raises_error():
     """Test that providing both default and default_factory raises an error."""
-    with pytest.raises(
-        ValueError, match="Cannot specify both 'default' and 'default_factory'"
-    ):
+    with pytest.raises(ValueError, match="Cannot specify both 'default' and 'default_factory'"):
         ArgTransform(default=42, default_factory=lambda: 24)
 
 
 async def test_arg_transform_default_factory_requires_hide():
     """Test that default_factory requires hide=True."""
-    with pytest.raises(
-        ValueError, match="default_factory can only be used with hide=True"
-    ):
+    with pytest.raises(ValueError, match="default_factory can only be used with hide=True"):
         ArgTransform(default_factory=lambda: 42)  # hide=False by default
 
 
@@ -941,9 +893,7 @@ async def test_arg_transform_required_with_rename():
     # Rename and make required
     new_tool = Tool.from_tool(
         base_tool,
-        transform_args={
-            "optional_param": ArgTransform(name="new_param", required=True)
-        },
+        transform_args={"optional_param": ArgTransform(name="new_param", required=True)},
     )
 
     # New parameter name should be required
@@ -959,17 +909,13 @@ async def test_arg_transform_required_with_rename():
 
 async def test_arg_transform_required_true_with_default_raises_error():
     """Test that required=True with default raises an error."""
-    with pytest.raises(
-        ValueError, match="Cannot specify 'required=True' with 'default'"
-    ):
+    with pytest.raises(ValueError, match="Cannot specify 'required=True' with 'default'"):
         ArgTransform(required=True, default=42)
 
 
 async def test_arg_transform_required_true_with_factory_raises_error():
     """Test that required=True with default_factory raises an error."""
-    with pytest.raises(
-        ValueError, match="default_factory can only be used with hide=True"
-    ):
+    with pytest.raises(ValueError, match="default_factory can only be used with hide=True"):
         ArgTransform(required=True, default_factory=lambda: 42)
 
 
@@ -1001,9 +947,7 @@ async def test_arg_transform_required_no_change():
 
 async def test_arg_transform_hide_and_required_raises_error():
     """Test that hide=True and required=True together raises an error."""
-    with pytest.raises(
-        ValueError, match="Cannot specify both 'hide=True' and 'required=True'"
-    ):
+    with pytest.raises(ValueError, match="Cannot specify both 'hide=True' and 'required=True'"):
         ArgTransform(hide=True, required=True)
 
 
@@ -1102,9 +1046,7 @@ class TestTransformToolOutputSchema:
         new_tool = Tool.from_tool(base_string_tool, output_schema=None)
 
         # Debug: check that output_schema is actually None
-        assert new_tool.output_schema is None, (
-            f"Expected None, got {new_tool.output_schema}"
-        )
+        assert new_tool.output_schema is None, f"Expected None, got {new_tool.output_schema}"
 
         result = await new_tool.run({"x": 5})
         # Even with output_schema=None, structured content should be generated via fallback logic
@@ -1225,9 +1167,7 @@ class TestTransformToolOutputSchema:
 
         # Second transformation also inherits
         tool2 = Tool.from_tool(tool1)
-        assert (
-            tool2.output_schema == tool1.output_schema == base_string_tool.output_schema
-        )
+        assert tool2.output_schema == tool1.output_schema == base_string_tool.output_schema
 
         # Third transformation with explicit override
         custom_schema = {"type": "number"}
@@ -1235,9 +1175,7 @@ class TestTransformToolOutputSchema:
         assert tool3.output_schema == custom_schema
         assert tool3.output_schema != tool2.output_schema
 
-    async def test_transform_mixed_structured_unstructured_content(
-        self, base_string_tool
-    ):
+    async def test_transform_mixed_structured_unstructured_content(self, base_string_tool):
         """Test transformation handling of mixed content types."""
 
         async def custom_fn(x: int):
@@ -1293,17 +1231,13 @@ class TestTransformToolOutputSchema:
         result_default = await tool_default.run({"x": 5})
         result_explicit_none = await tool_explicit_none.run({"x": 5})
 
-        assert result_default.structured_content == {
-            "result": "Result: 5"
-        }  # Inherits wrapping
+        assert result_default.structured_content == {"result": "Result: 5"}  # Inherits wrapping
         assert result_explicit_none.structured_content == {
             "result": "Result: 5"
         }  # Generated via fallback logic
         assert result_default.content[0].text == result_explicit_none.content[0].text  # type: ignore[attr-defined]
 
-    async def test_transform_output_schema_with_tool_result_return(
-        self, base_string_tool
-    ):
+    async def test_transform_output_schema_with_tool_result_return(self, base_string_tool):
         """Test transform when custom function returns ToolResult directly."""
 
         async def custom_fn(x: int) -> ToolResult:
@@ -1456,9 +1390,7 @@ def test_tool_transform_config_inherits_meta(sample_tool):
 def test_tool_transform_config_overrides_meta(sample_tool):
     """Test that ToolTransformConfig can override meta."""
     sample_tool.meta = {"original": True, "version": "1.0"}
-    config = ToolTransformConfig(
-        name="config_tool", meta={"config": True, "priority": "high"}
-    )
+    config = ToolTransformConfig(name="config_tool", meta={"config": True, "priority": "high"})
     transformed = config.apply(sample_tool)
     assert transformed.meta == {"config": True, "priority": "high"}
 
@@ -1557,9 +1489,7 @@ class TestInputSchema:
             other: int
 
         @Tool.from_function
-        def complex_tool(
-            used_param: UsedType, unused_param: UnusedType | None = None
-        ) -> str:
+        def complex_tool(used_param: UsedType, unused_param: UnusedType | None = None) -> str:
             return used_param.value
 
         # Transform to hide unused_param

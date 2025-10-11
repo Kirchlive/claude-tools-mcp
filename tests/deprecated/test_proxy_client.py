@@ -64,9 +64,7 @@ class TestDeprecatedClientParameter:
         def factory():
             return Client(simple_server)
 
-        with pytest.raises(
-            ValueError, match="Cannot specify both 'client' and 'client_factory'"
-        ):
+        with pytest.raises(ValueError, match="Cannot specify both 'client' and 'client_factory'"):
             FastMCPProxy(client=client, client_factory=factory)
 
     def test_must_specify_client_factory_when_no_client(self):

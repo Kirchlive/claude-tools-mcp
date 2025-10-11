@@ -1,8 +1,7 @@
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from phue2.exceptions import PhueException
 from pydantic import Field
-from typing_extensions import NotRequired
 
 from fastmcp import FastMCP
 from smart_home.lights.hue_utils import _get_bridge, handle_phue_error

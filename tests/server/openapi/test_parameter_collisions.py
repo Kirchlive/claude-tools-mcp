@@ -80,9 +80,7 @@ class TestParameterCollisions:
 
         # This assertion will FAIL with current implementation because 'id' is excluded from body
         expected_body = {"id": 123, "name": "John Doe", "email": "john@example.com"}
-        assert call_args[1]["json"] == expected_body, (
-            "Body should include 'id' parameter"
-        )
+        assert call_args[1]["json"] == expected_body, "Body should include 'id' parameter"
 
     async def test_path_body_collision_with_suffixing(self, mock_client):
         """

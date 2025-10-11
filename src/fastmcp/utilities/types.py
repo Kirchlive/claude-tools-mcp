@@ -71,9 +71,7 @@ def get_cached_typeadapter(cls: T) -> TypeAdapter[T]:
                     and isinstance(get_args(annotation)[1], str)
                 ):
                     base_type, description = get_args(annotation)
-                    processed_hints[name] = Annotated[
-                        base_type, Field(description=description)
-                    ]
+                    processed_hints[name] = Annotated[base_type, Field(description=description)]
                 else:
                     processed_hints[name] = annotation
 

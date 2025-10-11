@@ -11,9 +11,7 @@ from fastmcp.exceptions import ToolError
 from fastmcp.server.openapi import FastMCPOpenAPI, MCPType, RouteMap
 
 
-async def test_empty_query_parameters_not_sent(
-    fastapi_app: FastAPI, api_client: httpx.AsyncClient
-):
+async def test_empty_query_parameters_not_sent(fastapi_app: FastAPI, api_client: httpx.AsyncClient):
     """Test that empty and None query parameters are not sent in the request."""
 
     # Create a TransportAdapter to track requests
@@ -68,9 +66,7 @@ async def test_empty_query_parameters_not_sent(
     assert "active" not in query_params
 
 
-async def test_none_path_parameters_rejected(
-    fastapi_app: FastAPI, api_client: httpx.AsyncClient
-):
+async def test_none_path_parameters_rejected(fastapi_app: FastAPI, api_client: httpx.AsyncClient):
     """Test that None values for path parameters are properly rejected."""
     # Create the OpenAPI server
     openapi_spec = fastapi_app.openapi()
@@ -97,17 +93,13 @@ async def test_none_path_parameters_rejected(
 class TestTagTransfer:
     """Tests for transferring tags from OpenAPI routes to MCP objects."""
 
-    async def test_tags_transferred_to_tools(
-        self, fastmcp_openapi_server: FastMCPOpenAPI
-    ):
+    async def test_tags_transferred_to_tools(self, fastmcp_openapi_server: FastMCPOpenAPI):
         """Test that tags from OpenAPI routes are correctly transferred to Tools."""
         # Get internal tools directly (not the public API which returns MCP.Content)
         tools = await fastmcp_openapi_server._tool_manager.list_tools()
 
         # Find the create_user and update_user_name tools
-        create_user_tool = next(
-            (t for t in tools if t.name == "create_user_users_post"), None
-        )
+        create_user_tool = next((t for t in tools if t.name == "create_user_users_post"), None)
         update_user_tool = next(
             (t for t in tools if t.name == "update_user_name_users"),
             None,
@@ -125,18 +117,14 @@ class TestTagTransfer:
         assert "update" in update_user_tool.tags
         assert len(update_user_tool.tags) == 2
 
-    async def test_tags_transferred_to_resources(
-        self, fastmcp_openapi_server: FastMCPOpenAPI
-    ):
+    async def test_tags_transferred_to_resources(self, fastmcp_openapi_server: FastMCPOpenAPI):
         """Test that tags from OpenAPI routes are correctly transferred to Resources."""
         # Get internal resources directly
         resources_dict = await fastmcp_openapi_server._resource_manager.get_resources()
         resources = list(resources_dict.values())
 
         # Find the get_users resource
-        get_users_resource = next(
-            (r for r in resources if r.name == "get_users_users_get"), None
-        )
+        get_users_resource = next((r for r in resources if r.name == "get_users_users_get"), None)
 
         assert get_users_resource is not None
 
@@ -150,15 +138,11 @@ class TestTagTransfer:
     ):
         """Test that tags from OpenAPI routes are correctly transferred to ResourceTemplates."""
         # Get internal resource templates directly
-        templates_dict = (
-            await fastmcp_openapi_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await fastmcp_openapi_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
 
         # Find the get_user template
-        get_user_template = next(
-            (t for t in templates if t.name == "get_user_users"), None
-        )
+        get_user_template = next((t for t in templates if t.name == "get_user_users"), None)
 
         assert get_user_template is not None
 
@@ -172,23 +156,17 @@ class TestTagTransfer:
     ):
         """Test that tags are preserved when creating resources from templates."""
         # Get internal resource templates directly
-        templates_dict = (
-            await fastmcp_openapi_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await fastmcp_openapi_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
 
         # Find the get_user template
-        get_user_template = next(
-            (t for t in templates if t.name == "get_user_users"), None
-        )
+        get_user_template = next((t for t in templates if t.name == "get_user_users"), None)
 
         assert get_user_template is not None
 
         # Manually create a resource from template
         params = {"user_id": 1}
-        resource = await get_user_template.create_resource(
-            "resource://get_user_users/1", params
-        )
+        resource = await get_user_template.create_resource("resource://get_user_users/1", params)
 
         # Verify tags are preserved from template to resource
         assert "users" in resource.tags
@@ -224,13 +202,9 @@ class TestReprMethods:
         assert "uri=" in resource_repr
         assert "path=" in resource_repr
 
-    async def test_openapi_resource_template_repr(
-        self, fastmcp_openapi_server: FastMCPOpenAPI
-    ):
+    async def test_openapi_resource_template_repr(self, fastmcp_openapi_server: FastMCPOpenAPI):
         """Test that OpenAPIResourceTemplate's __repr__ method works without recursion errors."""
-        templates_dict = (
-            await fastmcp_openapi_server._resource_manager.get_resource_templates()
-        )
+        templates_dict = await fastmcp_openapi_server._resource_manager.get_resource_templates()
         templates = list(templates_dict.values())
         template = next(iter(templates))
 

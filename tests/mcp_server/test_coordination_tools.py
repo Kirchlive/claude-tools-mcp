@@ -221,6 +221,166 @@ class TestSwarmInit:
                 assert result.data["status"] == "success"
                 assert result.data["strategy"] == strategy
 
+    async def test_swarm_init_with_pre_registration(self, test_mcp):
+        """Test swarm initialization with agent pre-registration."""
+        tracker = get_tracker()
+
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "topology": "mesh",
+                    "max_agents": 10,
+                    "agent_templates": [
+                        {
+                            "agent_name": "code-gen-1",
+                            "agent_type": "coder",
+                            "capabilities": ["python", "algorithms"],
+                        },
+                        {
+                            "agent_name": "code-gen-2",
+                            "agent_type": "coder",
+                            "capabilities": ["typescript", "react"],
+                        },
+                    ],
+                },
+            )
+
+            assert result.data["status"] == "success"
+            assert "pre_registered_agents" in result.data
+            assert "pre_registered_count" in result.data
+            assert result.data["pre_registered_count"] == 2
+            assert len(result.data["pre_registered_agents"]) == 2
+
+            # Verify agent details
+            agents = result.data["pre_registered_agents"]
+            assert agents[0]["agent_name"] == "code-gen-1"
+            assert agents[1]["agent_name"] == "code-gen-2"
+            assert "agent_id" in agents[0]
+            assert "agent_id" in agents[1]
+
+            # Verify swarm counts updated
+            swarm_id = result.data["swarm_id"]
+            swarm = tracker.get_swarm(swarm_id)
+            assert swarm["agent_count"] == 2  # type: ignore[index]
+            assert swarm["active_agents"] == 2  # type: ignore[index]
+
+            # Verify agents are tracked
+            agent1 = tracker.get_agent(agents[0]["agent_id"])
+            assert agent1 is not None
+            assert agent1["name"] == "code-gen-1"
+            assert agent1["type"] == "coder"
+            assert agent1["capabilities"] == ["python", "algorithms"]
+            assert agent1["swarm_id"] == swarm_id
+
+    async def test_swarm_init_pre_registration_exceeds_max(self, test_mcp):
+        """Test that pre-registration respects max_agents limit."""
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "max_agents": 2,
+                    "agent_templates": [
+                        {"agent_name": "agent1", "agent_type": "coder"},
+                        {"agent_name": "agent2", "agent_type": "coder"},
+                        {"agent_name": "agent3", "agent_type": "coder"},
+                    ],
+                },
+            )
+
+            assert result.data["status"] == "error"
+            assert "Cannot pre-register 3 agents" in result.data["message"]
+            assert "max_agents is 2" in result.data["message"]
+
+    async def test_swarm_init_pre_registration_missing_agent_name(self, test_mcp):
+        """Test that missing agent_name in template is rejected."""
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "agent_templates": [
+                        {"agent_type": "coder"},
+                    ],
+                },
+            )
+
+            assert result.data["status"] == "error"
+            assert "missing required field 'agent_name'" in result.data["message"]
+
+    async def test_swarm_init_pre_registration_missing_agent_type(self, test_mcp):
+        """Test that missing agent_type in template is rejected."""
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "agent_templates": [
+                        {"agent_name": "test-agent"},
+                    ],
+                },
+            )
+
+            assert result.data["status"] == "error"
+            assert "missing required field 'agent_type'" in result.data["message"]
+
+    async def test_swarm_init_pre_registration_invalid_template_type(self, test_mcp):
+        """Test that non-dict template is rejected."""
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "agent_templates": [
+                        "invalid-template",
+                    ],
+                },
+            )
+
+            assert result.data["status"] == "error"
+            assert "must be a dictionary" in result.data["message"]
+
+    async def test_swarm_init_pre_registration_with_metadata(self, test_mcp):
+        """Test pre-registration with agent metadata."""
+        tracker = get_tracker()
+
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "agent_templates": [
+                        {
+                            "agent_name": "metadata-agent",
+                            "agent_type": "coder",
+                            "capabilities": ["python"],
+                            "metadata": {
+                                "version": "1.0",
+                                "priority": "high",
+                            },
+                        },
+                    ],
+                },
+            )
+
+            assert result.data["status"] == "success"
+            agent_id = result.data["pre_registered_agents"][0]["agent_id"]
+
+            agent = tracker.get_agent(agent_id)
+            assert agent["metadata"]["version"] == "1.0"  # type: ignore[index]
+            assert agent["metadata"]["priority"] == "high"  # type: ignore[index]
+
+    async def test_swarm_init_without_templates_backward_compatible(self, test_mcp):
+        """Test that swarm_init without templates works as before."""
+        async with Client(test_mcp) as client:
+            result = await client.call_tool(
+                "swarm_init",
+                {
+                    "topology": "mesh",
+                    "max_agents": 5,
+                },
+            )
+
+            assert result.data["status"] == "success"
+            assert "pre_registered_agents" not in result.data
+            assert "pre_registered_count" not in result.data
+
 
 class TestAgentRegister:
     """Test agent_register tool."""

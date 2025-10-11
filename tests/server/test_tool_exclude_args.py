@@ -43,9 +43,7 @@ async def test_add_tool_method_exclude_args():
     """Test that tool exclude_args work with the add_tool method."""
     mcp = FastMCP("Test Server")
 
-    def create_item(
-        name: str, value: int, state: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    def create_item(name: str, value: int, state: dict[str, Any] | None = None) -> dict[str, Any]:
         """Create a new item."""
         if state:
             # State was read
@@ -70,9 +68,7 @@ async def test_tool_functionality_with_exclude_args():
     """Test that tool functionality is preserved when using exclude_args."""
     mcp = FastMCP("Test Server")
 
-    def create_item(
-        name: str, value: int, state: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    def create_item(name: str, value: int, state: dict[str, Any] | None = None) -> dict[str, Any]:
         """Create a new item."""
         if state:
             # state was read
@@ -88,7 +84,5 @@ async def test_tool_functionality_with_exclude_args():
 
     # Use the tool to verify functionality is preserved
     async with Client(mcp) as client:
-        result = await client.call_tool(
-            "create_item", {"name": "test_item", "value": 42}
-        )
+        result = await client.call_tool("create_item", {"name": "test_item", "value": 42})
         assert result.data == {"name": "test_item", "value": 42}

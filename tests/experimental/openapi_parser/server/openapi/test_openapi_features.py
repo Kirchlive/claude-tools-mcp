@@ -136,9 +136,7 @@ class TestParameterHandling:
                 tools = await mcp_client.list_tools()
 
                 # Find the search tool
-                search_tool = next(
-                    tool for tool in tools if tool.name == "search_items"
-                )
+                search_tool = next(tool for tool in tools if tool.name == "search_items")
                 assert search_tool is not None
 
                 # Check that parameters are included in the tool's input schema
@@ -163,9 +161,7 @@ class TestParameterHandling:
                     "Limit parameter should have description"
                 )
                 assert properties["limit"]["description"] == "Maximum number of results"
-                assert "description" in properties["tags"], (
-                    "Tags parameter should have description"
-                )
+                assert "description" in properties["tags"], "Tags parameter should have description"
                 assert properties["tags"]["description"] == "Filter by tags"
 
                 # Check that required parameters are marked as required
@@ -185,9 +181,7 @@ class TestParameterHandling:
                 tools = await mcp_client.list_tools()
 
                 # Find the user post tool
-                user_post_tool = next(
-                    tool for tool in tools if tool.name == "get_user_post"
-                )
+                user_post_tool = next(tool for tool in tools if tool.name == "get_user_post")
                 assert user_post_tool is not None
 
                 # Check that path parameters are included
@@ -245,9 +239,7 @@ class TestRequestBodyHandling:
                                                 "type": "object",
                                                 "properties": {
                                                     "theme": {"type": "string"},
-                                                    "notifications": {
-                                                        "type": "boolean"
-                                                    },
+                                                    "notifications": {"type": "boolean"},
                                                 },
                                                 "description": "User preferences",
                                             },
@@ -350,9 +342,7 @@ class TestResponseSchemas:
                                                     "type": "object",
                                                     "properties": {
                                                         "bio": {"type": "string"},
-                                                        "avatar_url": {
-                                                            "type": "string"
-                                                        },
+                                                        "avatar_url": {"type": "string"},
                                                     },
                                                 },
                                             },

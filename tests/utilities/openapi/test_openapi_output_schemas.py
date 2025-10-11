@@ -95,9 +95,7 @@ class TestExtractOutputSchema:
 
         assert result == {
             "type": "object",
-            "properties": {
-                "result": {"type": "string", "description": "ID of created resource"}
-            },
+            "properties": {"result": {"type": "string", "description": "ID of created resource"}},
             "required": ["result"],
             "x-fastmcp-wrap-result": True,
         }

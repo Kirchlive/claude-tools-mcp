@@ -158,9 +158,7 @@ async def inspect_fastmcp_v2(mcp: FastMCP[Any]) -> FastMCPInfo:
                 name=resource.name,
                 description=resource.description,
                 mime_type=resource.mime_type,
-                annotations=resource.annotations.model_dump()
-                if resource.annotations
-                else None,
+                annotations=resource.annotations.model_dump() if resource.annotations else None,
                 tags=list(resource.tags) if resource.tags else None,
                 enabled=resource.enabled,
                 title=resource.title,
@@ -179,9 +177,7 @@ async def inspect_fastmcp_v2(mcp: FastMCP[Any]) -> FastMCPInfo:
                 description=template.description,
                 mime_type=template.mime_type,
                 parameters=template.parameters,
-                annotations=template.annotations.model_dump()
-                if template.annotations
-                else None,
+                annotations=template.annotations.model_dump() if template.annotations else None,
                 tags=list(template.tags) if template.tags else None,
                 enabled=template.enabled,
                 title=template.title,

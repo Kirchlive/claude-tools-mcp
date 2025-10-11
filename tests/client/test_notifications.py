@@ -31,9 +31,7 @@ class RecordingMessageHandler(MessageHandler):
             NotificationRecording(method=message.root.method, notification=message)
         )
 
-    def get_notifications(
-        self, method: str | None = None
-    ) -> list[NotificationRecording]:
+    def get_notifications(self, method: str | None = None) -> list[NotificationRecording]:
         """Get all recorded notifications, optionally filtered by method."""
         if method is None:
             return self.notifications
@@ -413,10 +411,5 @@ class TestMessageHandlerGeneral:
 
             notification = notifications[0]
             assert isinstance(notification.notification, mcp.types.ServerNotification)
-            assert isinstance(
-                notification.notification.root, mcp.types.ToolListChangedNotification
-            )
-            assert (
-                notification.notification.root.method
-                == "notifications/tools/list_changed"
-            )
+            assert isinstance(notification.notification.root, mcp.types.ToolListChangedNotification)
+            assert notification.notification.root.method == "notifications/tools/list_changed"

@@ -24,9 +24,7 @@ async def main(enable_posting: bool = False):
         # 1. Check connection status (resource)
         print("1. Checking connection status...")
         result = await client.read_resource("atproto://profile/status")
-        status: ProfileInfo = (
-            json.loads(result[0].text) if result else cast(ProfileInfo, {})
-        )
+        status: ProfileInfo = json.loads(result[0].text) if result else cast(ProfileInfo, {})
 
         if status.get("connected"):
             print(f"✅ Connected as: @{status['handle']}")
@@ -56,9 +54,7 @@ async def main(enable_posting: bool = False):
         # 3. Search for posts
         print("\n3. Searching for posts about 'Bluesky'...")
         result = await client.call_tool("search", {"query": "Bluesky", "limit": 5})
-        search: SearchResult = (
-            json.loads(result[0].text) if result else cast(SearchResult, {})
-        )
+        search: SearchResult = json.loads(result[0].text) if result else cast(SearchResult, {})
 
         if search.get("success") and search["posts"]:
             print(f"✅ Found {search['count']} posts")
@@ -101,9 +97,7 @@ async def main(enable_posting: bool = False):
                 "post",
                 {
                     "text": "Check out FastMCP and follow @alternatebuild.dev for updates!",
-                    "links": [
-                        {"text": "FastMCP", "url": "https://github.com/jlowin/fastmcp"}
-                    ],
+                    "links": [{"text": "FastMCP", "url": "https://github.com/jlowin/fastmcp"}],
                     "mentions": [
                         {
                             "handle": "alternatebuild.dev",
@@ -180,9 +174,7 @@ async def main(enable_posting: bool = False):
                     print("   ✅ Reposted!")
 
                 # Follow
-                result = await client.call_tool(
-                    "follow", {"handle": "alternatebuild.dev"}
-                )
+                result = await client.call_tool("follow", {"handle": "alternatebuild.dev"})
                 if json.loads(result[0].text).get("success"):
                     print("   ✅ Followed @alternatebuild.dev!")
 
@@ -192,12 +184,8 @@ async def main(enable_posting: bool = False):
                 "create_thread",
                 {
                     "posts": [
-                        {
-                            "text": "Let me share some thoughts about the ATProto MCP server 🧵"
-                        },
-                        {
-                            "text": "First, it makes posting from the terminal incredibly smooth"
-                        },
+                        {"text": "Let me share some thoughts about the ATProto MCP server 🧵"},
+                        {"text": "First, it makes posting from the terminal incredibly smooth"},
                         {
                             "text": "The unified post API means one tool handles everything",
                             "links": [
@@ -207,9 +195,7 @@ async def main(enable_posting: bool = False):
                                 }
                             ],
                         },
-                        {
-                            "text": "And now with create_thread, multi-post threads are trivial!"
-                        },
+                        {"text": "And now with create_thread, multi-post threads are trivial!"},
                     ]
                 },
             )

@@ -136,9 +136,7 @@ class TestDeprecatedImportArgOrder:
         # Test the new argument order: import_server(server, prefix)
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
-            await main_app.import_server(
-                sub_app, "sub"
-            )  # New order: server first, prefix second
+            await main_app.import_server(sub_app, "sub")  # New order: server first, prefix second
 
             # Check that no deprecation warning was raised for argument order
             import_warnings = [

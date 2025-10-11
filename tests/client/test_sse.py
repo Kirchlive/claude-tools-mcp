@@ -143,9 +143,7 @@ class TestTimeout:
             with pytest.raises(McpError, match="Timed out"):
                 await client.call_tool("sleep", {"seconds": 0.1}, timeout=0.03)
 
-    async def test_timeout_tool_call_overrides_client_timeout_if_lower(
-        self, sse_server: str
-    ):
+    async def test_timeout_tool_call_overrides_client_timeout_if_lower(self, sse_server: str):
         async with Client(
             transport=SSETransport(sse_server),
             timeout=2,

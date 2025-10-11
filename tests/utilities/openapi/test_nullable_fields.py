@@ -177,9 +177,7 @@ class TestHandleNullableFields:
             "oneOf": [{"type": "string"}, {"type": "integer"}],
             "nullable": True,
         }
-        expected = {
-            "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]
-        }
+        expected = {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}
         result = _handle_nullable_fields(input_schema)
         assert result == expected
 
@@ -189,9 +187,7 @@ class TestHandleNullableFields:
             "anyOf": [{"type": "string"}, {"type": "integer"}],
             "nullable": True,
         }
-        expected = {
-            "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]
-        }
+        expected = {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}
         result = _handle_nullable_fields(input_schema)
         assert result == expected
 
@@ -234,9 +230,7 @@ class TestHandleNullableFields:
         expected = {
             "type": "object",
             "properties": {
-                "value": {
-                    "anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]
-                }
+                "value": {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]}
             },
         }
         result = _handle_nullable_fields(input_schema)

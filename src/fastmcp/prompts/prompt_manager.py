@@ -46,9 +46,7 @@ class PromptManager:
         """Adds a mounted server as a source for prompts."""
         self._mounted_servers.append(server)
 
-    async def _load_prompts(
-        self, *, apply_filtering: bool = False
-    ) -> dict[str, Prompt]:
+    async def _load_prompts(self, *, apply_filtering: bool = False) -> dict[str, Prompt]:
         """
         The single, consolidated recursive method for fetching prompts. The 'apply_filtering'
         parameter determines the communication path.
@@ -71,9 +69,7 @@ class PromptManager:
                 child_dict = {p.key: p for p in child_results}
                 if mounted.prefix:
                     for prompt in child_dict.values():
-                        prefixed_prompt = prompt.model_copy(
-                            key=f"{mounted.prefix}_{prompt.key}"
-                        )
+                        prefixed_prompt = prompt.model_copy(key=f"{mounted.prefix}_{prompt.key}")
                         all_prompts[prefixed_prompt.key] = prefixed_prompt
                 else:
                     all_prompts.update(child_dict)
@@ -130,9 +126,7 @@ class PromptManager:
                 DeprecationWarning,
                 stacklevel=2,
             )
-        prompt = FunctionPrompt.from_function(
-            fn, name=name, description=description, tags=tags
-        )
+        prompt = FunctionPrompt.from_function(fn, name=name, description=description, tags=tags)
         return self.add_prompt(prompt)  # type: ignore
 
     def add_prompt(self, prompt: Prompt) -> Prompt:
@@ -170,9 +164,7 @@ class PromptManager:
 
             try:
                 messages = await prompt.render(arguments)
-                return GetPromptResult(
-                    description=prompt.description, messages=messages
-                )
+                return GetPromptResult(description=prompt.description, messages=messages)
 
             # Pass through PromptErrors as-is
             except PromptError as e:
@@ -198,9 +190,7 @@ class PromptManager:
                 else:
                     continue
             try:
-                return await mounted.server._get_prompt_middleware(
-                    prompt_key, arguments
-                )
+                return await mounted.server._get_prompt_middleware(prompt_key, arguments)
             except NotFoundError:
                 continue
 

@@ -137,9 +137,7 @@ def complex_schema() -> dict[str, Any]:
                                 "properties": {
                                     "items": {
                                         "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/OrderItem"
-                                        },
+                                        "items": {"$ref": "#/components/schemas/OrderItem"},
                                     },
                                     "notes": {"type": "string"},
                                 },
@@ -161,9 +159,7 @@ def parsed_complex_routes(complex_schema):
 @pytest.fixture
 def complex_route_map(parsed_complex_routes):
     """Return a dictionary of routes by operation ID."""
-    return {
-        r.operation_id: r for r in parsed_complex_routes if r.operation_id is not None
-    }
+    return {r.operation_id: r for r in parsed_complex_routes if r.operation_id is not None}
 
 
 @pytest.fixture
@@ -177,9 +173,7 @@ def schema_with_invalid_reference() -> dict[str, Any]:
                 "get": {
                     "summary": "Endpoint with broken reference",
                     "operationId": "brokenRef",
-                    "parameters": [
-                        {"$ref": "#/components/parameters/NonExistentParam"}
-                    ],
+                    "parameters": [{"$ref": "#/components/parameters/NonExistentParam"}],
                     "responses": {"200": {"description": "Something"}},
                 }
             }
@@ -301,9 +295,7 @@ def test_complex_schema_ref_rewriting(parsed_complex_routes):
         if isinstance(value, dict):
             for k, v in value.items():
                 if k == "$ref":
-                    assert not v.startswith("#/components/"), (
-                        f"reference '{v}' was not rewritten"
-                    )
+                    assert not v.startswith("#/components/"), f"reference '{v}' was not rewritten"
                 else:
                     no_components(v)
         elif isinstance(value, list):
@@ -409,9 +401,7 @@ def test_parser_handles_broken_references(schema_with_invalid_reference):
 
     # Verify that the route with broken parameter reference is still included
     # though it may not have the parameter properly
-    broken_route = next(
-        (r for r in routes if r.path == "/broken-ref" and r.method == "GET"), None
-    )
+    broken_route = next((r for r in routes if r.path == "/broken-ref" and r.method == "GET"), None)
 
     # The route should still be present
     assert broken_route is not None
@@ -482,9 +472,7 @@ def test_http_get_method_path(parsed_http_methods_routes):
 
 def test_http_post_method_presence(parsed_http_methods_routes):
     """Test that POST method is correctly extracted."""
-    post_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "POST"), None
-    )
+    post_route = next((r for r in parsed_http_methods_routes if r.method == "POST"), None)
 
     assert post_route is not None
     assert post_route.operation_id == "createResource"
@@ -492,9 +480,7 @@ def test_http_post_method_presence(parsed_http_methods_routes):
 
 def test_http_post_method_path(parsed_http_methods_routes):
     """Test that POST method path is correctly extracted."""
-    post_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "POST"), None
-    )
+    post_route = next((r for r in parsed_http_methods_routes if r.method == "POST"), None)
 
     assert post_route is not None
     assert post_route.path == "/resource"
@@ -518,9 +504,7 @@ def test_http_put_method_path(parsed_http_methods_routes):
 
 def test_http_delete_method_presence(parsed_http_methods_routes):
     """Test that DELETE method is correctly extracted."""
-    delete_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "DELETE"), None
-    )
+    delete_route = next((r for r in parsed_http_methods_routes if r.method == "DELETE"), None)
 
     assert delete_route is not None
     assert delete_route.operation_id == "deleteResource"
@@ -528,9 +512,7 @@ def test_http_delete_method_presence(parsed_http_methods_routes):
 
 def test_http_delete_method_path(parsed_http_methods_routes):
     """Test that DELETE method path is correctly extracted."""
-    delete_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "DELETE"), None
-    )
+    delete_route = next((r for r in parsed_http_methods_routes if r.method == "DELETE"), None)
 
     assert delete_route is not None
     assert delete_route.path == "/resource"
@@ -538,9 +520,7 @@ def test_http_delete_method_path(parsed_http_methods_routes):
 
 def test_http_patch_method_presence(parsed_http_methods_routes):
     """Test that PATCH method is correctly extracted."""
-    patch_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "PATCH"), None
-    )
+    patch_route = next((r for r in parsed_http_methods_routes if r.method == "PATCH"), None)
 
     assert patch_route is not None
     assert patch_route.operation_id == "patchResource"
@@ -548,9 +528,7 @@ def test_http_patch_method_presence(parsed_http_methods_routes):
 
 def test_http_patch_method_path(parsed_http_methods_routes):
     """Test that PATCH method path is correctly extracted."""
-    patch_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "PATCH"), None
-    )
+    patch_route = next((r for r in parsed_http_methods_routes if r.method == "PATCH"), None)
 
     assert patch_route is not None
     assert patch_route.path == "/resource"
@@ -558,9 +536,7 @@ def test_http_patch_method_path(parsed_http_methods_routes):
 
 def test_http_head_method_presence(parsed_http_methods_routes):
     """Test that HEAD method is correctly extracted."""
-    head_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "HEAD"), None
-    )
+    head_route = next((r for r in parsed_http_methods_routes if r.method == "HEAD"), None)
 
     assert head_route is not None
     assert head_route.operation_id == "headResource"
@@ -568,9 +544,7 @@ def test_http_head_method_presence(parsed_http_methods_routes):
 
 def test_http_head_method_path(parsed_http_methods_routes):
     """Test that HEAD method path is correctly extracted."""
-    head_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "HEAD"), None
-    )
+    head_route = next((r for r in parsed_http_methods_routes if r.method == "HEAD"), None)
 
     assert head_route is not None
     assert head_route.path == "/resource"
@@ -578,9 +552,7 @@ def test_http_head_method_path(parsed_http_methods_routes):
 
 def test_http_options_method_presence(parsed_http_methods_routes):
     """Test that OPTIONS method is correctly extracted."""
-    options_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "OPTIONS"), None
-    )
+    options_route = next((r for r in parsed_http_methods_routes if r.method == "OPTIONS"), None)
 
     assert options_route is not None
     assert options_route.operation_id == "optionsResource"
@@ -588,9 +560,7 @@ def test_http_options_method_presence(parsed_http_methods_routes):
 
 def test_http_options_method_path(parsed_http_methods_routes):
     """Test that OPTIONS method path is correctly extracted."""
-    options_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "OPTIONS"), None
-    )
+    options_route = next((r for r in parsed_http_methods_routes if r.method == "OPTIONS"), None)
 
     assert options_route is not None
     assert options_route.path == "/resource"
@@ -598,9 +568,7 @@ def test_http_options_method_path(parsed_http_methods_routes):
 
 def test_http_trace_method_presence(parsed_http_methods_routes):
     """Test that TRACE method is correctly extracted."""
-    trace_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "TRACE"), None
-    )
+    trace_route = next((r for r in parsed_http_methods_routes if r.method == "TRACE"), None)
 
     assert trace_route is not None
     assert trace_route.operation_id == "traceResource"
@@ -608,9 +576,7 @@ def test_http_trace_method_presence(parsed_http_methods_routes):
 
 def test_http_trace_method_path(parsed_http_methods_routes):
     """Test that TRACE method path is correctly extracted."""
-    trace_route = next(
-        (r for r in parsed_http_methods_routes if r.method == "TRACE"), None
-    )
+    trace_route = next((r for r in parsed_http_methods_routes if r.method == "TRACE"), None)
 
     assert trace_route is not None
     assert trace_route.path == "/resource"
@@ -659,7 +625,5 @@ def test_external_reference_raises_clear_error(schema_with_external_reference):
 
     error_message = str(exc_info.value)
     assert "External or non-local reference not supported" in error_message
-    assert (
-        "http://cyaninc.com/json-schemas/market-v1/product-constraints" in error_message
-    )
+    assert "http://cyaninc.com/json-schemas/market-v1/product-constraints" in error_message
     assert "FastMCP only supports local schema references" in error_message

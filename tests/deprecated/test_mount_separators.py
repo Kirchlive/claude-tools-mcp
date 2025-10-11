@@ -20,8 +20,7 @@ def test_mount_resource_separator_deprecation_warning():
     # Check that we get both the argument order warning and the resource_separator warning
     warning_messages = [str(w.message) for w in warnings]
     assert any(
-        "resource_separator parameter is deprecated and ignored" in msg
-        for msg in warning_messages
+        "resource_separator parameter is deprecated and ignored" in msg for msg in warning_messages
     )
     assert any("Mount prefixes are now optional" in msg for msg in warning_messages)
 
@@ -36,9 +35,7 @@ async def test_mount_tool_separator_deprecation_warning():
 
     # Check that we get both the argument order warning and the tool_separator warning
     warning_messages = [str(w.message) for w in warnings]
-    assert any(
-        "tool_separator parameter is deprecated" in msg for msg in warning_messages
-    )
+    assert any("tool_separator parameter is deprecated" in msg for msg in warning_messages)
     assert any("Mount prefixes are now optional" in msg for msg in warning_messages)
 
     # Verify the separator is ignored and the default is used
@@ -61,9 +58,7 @@ async def test_mount_prompt_separator_deprecation_warning():
 
     # Check that we get both the argument order warning and the prompt_separator warning
     warning_messages = [str(w.message) for w in warnings]
-    assert any(
-        "prompt_separator parameter is deprecated" in msg for msg in warning_messages
-    )
+    assert any("prompt_separator parameter is deprecated" in msg for msg in warning_messages)
     assert any("Mount prefixes are now optional" in msg for msg in warning_messages)
 
     # Verify the separator is ignored and the default is used
@@ -87,9 +82,7 @@ async def test_import_server_separator_deprecation_warnings():
 
     # Check that we get both warnings
     warning_messages = [str(w.message) for w in warnings]
-    assert any(
-        "tool_separator parameter is deprecated" in msg for msg in warning_messages
-    )
+    assert any("tool_separator parameter is deprecated" in msg for msg in warning_messages)
     assert any("Import prefixes are now optional" in msg for msg in warning_messages)
 
     main_app = FastMCP("MainApp")
@@ -97,9 +90,7 @@ async def test_import_server_separator_deprecation_warnings():
         await main_app.import_server("sub", sub_app, resource_separator="+")  # type: ignore[arg-type]
 
     warning_messages = [str(w.message) for w in warnings]
-    assert any(
-        "resource_separator parameter is deprecated" in msg for msg in warning_messages
-    )
+    assert any("resource_separator parameter is deprecated" in msg for msg in warning_messages)
     assert any("Import prefixes are now optional" in msg for msg in warning_messages)
 
     main_app = FastMCP("MainApp")
@@ -107,7 +98,5 @@ async def test_import_server_separator_deprecation_warnings():
         await main_app.import_server("sub", sub_app, prompt_separator="-")  # type: ignore[arg-type]
 
     warning_messages = [str(w.message) for w in warnings]
-    assert any(
-        "prompt_separator parameter is deprecated" in msg for msg in warning_messages
-    )
+    assert any("prompt_separator parameter is deprecated" in msg for msg in warning_messages)
     assert any("Import prefixes are now optional" in msg for msg in warning_messages)

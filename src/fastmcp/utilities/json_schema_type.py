@@ -46,6 +46,7 @@ from typing import (
     Any,
     ForwardRef,
     Literal,
+    NotRequired,
     Union,
 )
 
@@ -59,7 +60,7 @@ from pydantic import (
     StringConstraints,
     model_validator,
 )
-from typing_extensions import NotRequired, TypedDict
+from typing_extensions import TypedDict
 
 __all__ = ["json_schema_to_type", "JSONSchema"]
 
@@ -552,9 +553,7 @@ def _create_dataclass(
 
         if default_val is not MISSING:
             if isinstance(default_val, dict | list):
-                field_def = field(
-                    default_factory=lambda d=default_val: deepcopy(d), metadata=meta
-                )
+                field_def = field(default_factory=lambda d=default_val: deepcopy(d), metadata=meta)
             else:
                 field_def = field(default=default_val, metadata=meta)
         else:
@@ -578,7 +577,7 @@ def _create_dataclass(
             return _merge_defaults(data, original_schema)
         return data
 
-    setattr(cls, "_apply_defaults", _apply_defaults)
+    cls._apply_defaults = _apply_defaults
 
     # Store completed class
     _classes[cache_key] = cls
@@ -606,11 +605,7 @@ def _merge_defaults(
     elif parent_default:
         result = dict(parent_default)
         for key, value in data.items():
-            if (
-                isinstance(value, dict)
-                and key in result
-                and isinstance(result[key], dict)
-            ):
+            if isinstance(value, dict) and key in result and isinstance(result[key], dict):
                 # recursively merge nested dicts
                 result[key] = _merge_defaults(value, {"properties": {}}, result[key])
             else:
@@ -641,8 +636,6 @@ def _merge_defaults(
             elif "default" in prop_schema:
                 nested_default = prop_schema["default"]
 
-            result[prop_name] = _merge_defaults(
-                result[prop_name], prop_schema, nested_default
-            )
+            result[prop_name] = _merge_defaults(result[prop_name], prop_schema, nested_default)
 
     return result

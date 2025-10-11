@@ -30,9 +30,7 @@ class TestLegacyResourcePrefixes:
     def test_remove_resource_prefix_legacy(self):
         """Test that remove_resource_prefix uses the legacy format when resource_prefix_format is 'protocol'."""
         with temporary_settings(resource_prefix_format="protocol"):
-            result = remove_resource_prefix(
-                "prefix+resource://path/to/resource", "prefix"
-            )
+            result = remove_resource_prefix("prefix+resource://path/to/resource", "prefix")
             assert result == "resource://path/to/resource"
 
             # URI without the prefix should be returned as is

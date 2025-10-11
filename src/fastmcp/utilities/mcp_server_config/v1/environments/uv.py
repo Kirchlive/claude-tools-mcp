@@ -155,9 +155,7 @@ class UVEnvironment(Environment):
         except subprocess.CalledProcessError as e:
             # If project already exists, that's fine - continue
             if "already initialized" in e.stderr.lower():
-                logger.debug(
-                    f"Project already initialized at {output_dir}, continuing..."
-                )
+                logger.debug(f"Project already initialized at {output_dir}, continuing...")
             else:
                 logger.error(f"Failed to initialize project: {e.stderr}")
                 raise RuntimeError(f"Failed to initialize project: {e.stderr}") from e
@@ -251,9 +249,7 @@ class UVEnvironment(Environment):
                 )
             except subprocess.CalledProcessError as e:
                 logger.error(f"Failed to add editable packages: {e.stderr}")
-                raise RuntimeError(
-                    f"Failed to add editable packages: {e.stderr}"
-                ) from e
+                raise RuntimeError(f"Failed to add editable packages: {e.stderr}") from e
 
         # Final sync to install everything
         logger.info("Installing dependencies...")

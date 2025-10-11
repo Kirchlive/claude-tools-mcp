@@ -124,9 +124,7 @@ class TestConfigWithClient:
             # Resource results should have text content
             assert hasattr(results[0], "text") or hasattr(results[0], "contents")
             # Get the text content from the resource
-            text = getattr(results[0], "text", None) or getattr(
-                results[0], "contents", ""
-            )
+            text = getattr(results[0], "text", None) or getattr(results[0], "contents", "")
             assert "Welcome to FastMCP!" in str(text)
 
 

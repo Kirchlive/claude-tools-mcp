@@ -166,9 +166,7 @@ class TestRenderPrompt:
         result = await manager.render_prompt("fn")
         assert result.description == "An example prompt."
         assert result.messages == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, world!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, world!"))
         ]
 
     async def test_render_prompt_with_args(self):
@@ -184,9 +182,7 @@ class TestRenderPrompt:
         result = await manager.render_prompt("fn", arguments={"name": "World"})
         assert result.description == "An example prompt."
         assert result.messages == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, World!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, World!"))
         ]
 
     async def test_render_prompt_callable_object(self):
@@ -205,9 +201,7 @@ class TestRenderPrompt:
         result = await manager.render_prompt("MyPrompt", arguments={"name": "World"})
         assert result.description == "A callable object that can be used as a prompt."
         assert result.messages == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, World!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, World!"))
         ]
 
     async def test_render_prompt_callable_object_async(self):
@@ -226,9 +220,7 @@ class TestRenderPrompt:
         result = await manager.render_prompt("MyPrompt", arguments={"name": "World"})
         assert result.description == "A callable object that can be used as a prompt."
         assert result.messages == [
-            PromptMessage(
-                role="user", content=TextContent(type="text", text="Hello, World!")
-            )
+            PromptMessage(role="user", content=TextContent(type="text", text="Hello, World!"))
         ]
 
     async def test_render_unknown_prompt(self):
@@ -256,9 +248,7 @@ class TestRenderPrompt:
             return f"Hello, {args}!"
 
         manager = PromptManager()
-        with pytest.raises(
-            ValueError, match=r"Functions with \*args are not supported as prompts"
-        ):
+        with pytest.raises(ValueError, match=r"Functions with \*args are not supported as prompts"):
             manager.add_prompt(Prompt.from_function(fn))
 
     async def test_prompt_with_varkwargs_not_allowed(self):
@@ -334,9 +324,7 @@ class TestPromptTags:
         manager = PromptManager()
         manager.add_prompt(Prompt.from_function(greeting, tags={"greeting", "simple"}))
         manager.add_prompt(Prompt.from_function(weather, tags={"weather", "location"}))
-        manager.add_prompt(
-            Prompt.from_function(summary, tags={"summary", "nlp", "simple"})
-        )
+        manager.add_prompt(Prompt.from_function(summary, tags={"summary", "nlp", "simple"}))
 
         # Filter prompts by tags
         prompts = await manager.get_prompts()

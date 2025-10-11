@@ -23,14 +23,11 @@ from fastmcp.server.auth.providers.github import GitHubProvider
 from fastmcp.utilities.tests import HeadlessOAuth, run_server_in_process
 
 FASTMCP_TEST_AUTH_GITHUB_CLIENT_ID = os.getenv("FASTMCP_TEST_AUTH_GITHUB_CLIENT_ID")
-FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET = os.getenv(
-    "FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET"
-)
+FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET = os.getenv("FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET")
 
 # Skip tests if no GitHub OAuth credentials are available
 pytestmark = pytest.mark.xfail(
-    not FASTMCP_TEST_AUTH_GITHUB_CLIENT_ID
-    or not FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET,
+    not FASTMCP_TEST_AUTH_GITHUB_CLIENT_ID or not FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET,
     reason="FASTMCP_TEST_AUTH_GITHUB_CLIENT_ID and FASTMCP_TEST_AUTH_GITHUB_CLIENT_SECRET environment variables are not set or empty",
 )
 
@@ -246,9 +243,7 @@ async def test_github_oauth_authorization_redirect(github_server: str):
             "code_challenge_method": "S256",
         }
 
-        auth_response = await http_client.get(
-            auth_url, params=auth_params, follow_redirects=False
-        )
+        auth_response = await http_client.get(auth_url, params=auth_params, follow_redirects=False)
 
         # Should redirect to GitHub
         assert auth_response.status_code == 302

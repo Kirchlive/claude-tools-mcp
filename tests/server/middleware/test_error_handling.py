@@ -266,9 +266,7 @@ class TestRetryMiddleware:
 
     def test_calculate_delay(self):
         """Test delay calculation."""
-        middleware = RetryMiddleware(
-            base_delay=1.0, backoff_multiplier=2.0, max_delay=10.0
-        )
+        middleware = RetryMiddleware(base_delay=1.0, backoff_multiplier=2.0, max_delay=10.0)
 
         assert middleware._calculate_delay(0) == 1.0
         assert middleware._calculate_delay(1) == 2.0
@@ -384,9 +382,7 @@ def error_handling_server():
 class TestErrorHandlingMiddlewareIntegration:
     """Integration tests for error handling middleware with real FastMCP server."""
 
-    async def test_error_handling_middleware_logs_real_errors(
-        self, error_handling_server, caplog
-    ):
+    async def test_error_handling_middleware_logs_real_errors(self, error_handling_server, caplog):
         """Test that error handling middleware logs real errors from tools."""
         from fastmcp.client import Client
 
@@ -397,14 +393,10 @@ class TestErrorHandlingMiddlewareIntegration:
                 async with Client(error_handling_server) as client:
                     # Test different types of errors
                     with pytest.raises(Exception):
-                        await client.call_tool(
-                            "failing_operation", {"error_type": "value"}
-                        )
+                        await client.call_tool("failing_operation", {"error_type": "value"})
 
                     with pytest.raises(Exception):
-                        await client.call_tool(
-                            "failing_operation", {"error_type": "file"}
-                        )
+                        await client.call_tool("failing_operation", {"error_type": "file"})
 
         log_text = caplog.text
 
@@ -414,9 +406,7 @@ class TestErrorHandlingMiddlewareIntegration:
         error_count = log_text.count("Error in tools/call:")
         assert error_count == 2
 
-    async def test_error_handling_middleware_tracks_error_statistics(
-        self, error_handling_server
-    ):
+    async def test_error_handling_middleware_tracks_error_statistics(self, error_handling_server):
         """Test that error handling middleware accurately tracks error statistics."""
         from fastmcp.client import Client
 
@@ -463,9 +453,7 @@ class TestErrorHandlingMiddlewareIntegration:
 
                     # Failed operation (should generate error log)
                     with pytest.raises(Exception):
-                        await client.call_tool(
-                            "failing_operation", {"error_type": "value"}
-                        )
+                        await client.call_tool("failing_operation", {"error_type": "value"})
 
                     # Another successful operation
                     await client.call_tool("reliable_operation", {"data": "test2"})
@@ -476,9 +464,7 @@ class TestErrorHandlingMiddlewareIntegration:
         error_count = log_text.count("Error in tools/call:")
         assert error_count == 1
 
-    async def test_error_handling_middleware_custom_callback(
-        self, error_handling_server
-    ):
+    async def test_error_handling_middleware_custom_callback(self, error_handling_server):
         """Test error handling middleware with custom error callback."""
         from fastmcp.client import Client
 
@@ -493,9 +479,7 @@ class TestErrorHandlingMiddlewareIntegration:
                 }
             )
 
-        error_handling_server.add_middleware(
-            ErrorHandlingMiddleware(error_callback=error_callback)
-        )
+        error_handling_server.add_middleware(ErrorHandlingMiddleware(error_callback=error_callback))
 
         async with Client(error_handling_server) as client:
             # Generate some errors
@@ -511,15 +495,11 @@ class TestErrorHandlingMiddlewareIntegration:
         assert captured_errors[1]["error_type"] == "ToolError"
         assert all(error["method"] == "tools/call" for error in captured_errors)
 
-    async def test_error_handling_middleware_transform_errors(
-        self, error_handling_server
-    ):
+    async def test_error_handling_middleware_transform_errors(self, error_handling_server):
         """Test error transformation functionality."""
         from fastmcp.client import Client
 
-        error_handling_server.add_middleware(
-            ErrorHandlingMiddleware(transform_errors=True)
-        )
+        error_handling_server.add_middleware(ErrorHandlingMiddleware(transform_errors=True))
 
         async with Client(error_handling_server) as client:
             # All errors should still be raised, but potentially transformed
@@ -533,9 +513,7 @@ class TestErrorHandlingMiddlewareIntegration:
 class TestRetryMiddlewareIntegration:
     """Integration tests for retry middleware with real FastMCP server."""
 
-    async def test_retry_middleware_with_transient_failures(
-        self, error_handling_server, caplog
-    ):
+    async def test_retry_middleware_with_transient_failures(self, error_handling_server, caplog):
         """Test retry middleware with operations that have transient failures."""
         from fastmcp.client import Client
 
@@ -555,9 +533,7 @@ class TestRetryMiddlewareIntegration:
                     success_count = 0
                     for _ in range(5):
                         try:
-                            await client.call_tool(
-                                "intermittent_operation", {"fail_rate": 0.7}
-                            )
+                            await client.call_tool("intermittent_operation", {"fail_rate": 0.7})
                             success_count += 1
                         except Exception:
                             pass  # Some failures expected even with retries
@@ -566,17 +542,13 @@ class TestRetryMiddlewareIntegration:
         # Note: Retry logs might not appear if the underlying errors are wrapped by FastMCP
         # The key is that some operations should succeed due to retries
 
-    async def test_retry_middleware_with_permanent_failures(
-        self, error_handling_server
-    ):
+    async def test_retry_middleware_with_permanent_failures(self, error_handling_server):
         """Test that retry middleware doesn't retry non-retryable errors."""
         from fastmcp.client import Client
 
         # Configure retry middleware for connection errors only
         error_handling_server.add_middleware(
-            RetryMiddleware(
-                max_retries=3, base_delay=0.01, retry_exceptions=(ConnectionError,)
-            )
+            RetryMiddleware(max_retries=3, base_delay=0.01, retry_exceptions=(ConnectionError,))
         )
 
         async with Client(error_handling_server) as client:
@@ -595,9 +567,7 @@ class TestRetryMiddlewareIntegration:
         # Add both middleware
         error_handling_server.add_middleware(ErrorHandlingMiddleware())
         error_handling_server.add_middleware(
-            RetryMiddleware(
-                max_retries=2, base_delay=0.01, retry_exceptions=(ConnectionError,)
-            )
+            RetryMiddleware(max_retries=2, base_delay=0.01, retry_exceptions=(ConnectionError,))
         )
 
         with caplog_for_fastmcp(caplog):
@@ -605,17 +575,13 @@ class TestRetryMiddlewareIntegration:
                 async with Client(error_handling_server) as client:
                     # Try intermittent operation
                     try:
-                        await client.call_tool(
-                            "intermittent_operation", {"fail_rate": 0.9}
-                        )
+                        await client.call_tool("intermittent_operation", {"fail_rate": 0.9})
                     except Exception:
                         pass  # May still fail even with retries
 
                     # Try permanent failure
                     with pytest.raises(Exception):
-                        await client.call_tool(
-                            "failing_operation", {"error_type": "value"}
-                        )
+                        await client.call_tool("failing_operation", {"error_type": "value"})
 
         log_text = caplog.text
 

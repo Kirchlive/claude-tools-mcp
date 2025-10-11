@@ -18,9 +18,7 @@ class TestContextDeprecations:
 
         # Patch the dependency function to return a mock request
         mock_request = MagicMock(spec=Request)
-        with patch(
-            "fastmcp.server.dependencies.get_http_request", return_value=mock_request
-        ):
+        with patch("fastmcp.server.dependencies.get_http_request", return_value=mock_request):
             # Check that the deprecation warning is raised
             with pytest.warns(
                 DeprecationWarning, match="Context.get_http_request\\(\\) is deprecated"
@@ -38,9 +36,7 @@ class TestContextDeprecations:
 
         # Patch the dependency function to return a mock request
         mock_request = MagicMock(spec=Request)
-        with patch(
-            "fastmcp.server.dependencies.get_http_request", return_value=mock_request
-        ):
+        with patch("fastmcp.server.dependencies.get_http_request", return_value=mock_request):
             # Capture and check the specific warning message
             with warnings.catch_warnings(record=True) as w:
                 warnings.simplefilter("always")
@@ -49,16 +45,11 @@ class TestContextDeprecations:
                 assert len(w) == 1
                 warning = w[0]
                 assert issubclass(warning.category, DeprecationWarning)
-                assert "Context.get_http_request() is deprecated" in str(
+                assert "Context.get_http_request() is deprecated" in str(warning.message)
+                assert "Use get_http_request() from fastmcp.server.dependencies instead" in str(
                     warning.message
                 )
-                assert (
-                    "Use get_http_request() from fastmcp.server.dependencies instead"
-                    in str(warning.message)
-                )
-                assert "https://gofastmcp.com/servers/context#http-requests" in str(
-                    warning.message
-                )
+                assert "https://gofastmcp.com/servers/context#http-requests" in str(warning.message)
 
 
 @pytest.fixture
